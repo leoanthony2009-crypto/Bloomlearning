@@ -10,6 +10,14 @@ export function letterBlock(letter) {
   return svg;
 }
 
+// What AI adds: a loose sheet, dashed and unfinished, beside blocks that are solid.
+export function draftSheet() {
+  const svg = shape('svg', { class: 'draft-sheet', viewBox: '2 0 107 110', 'aria-hidden': 'true', focusable: 'false' });
+  svg.append(shape('path', { class: 'sheet-edge', d: 'M24 9H78L98 29V103H24Z' }), shape('path', { class: 'sheet-fold', d: 'M78 9V29H98' }),
+    shape('path', { class: 'sheet-text', d: 'M38 42H84M38 56H84M38 70H78M38 84H56' }));
+  return svg;
+}
+
 export function frameworkFrame({ pillars }) {
   const held = pillars.filter(p => p.id !== 'responsibility'), frame = pillars.find(p => p.id === 'responsibility');
   return h('div.frame', { role: 'group', 'aria-label': 'The four pillars. Responsibility surrounds Agency, Design and Learning.' },

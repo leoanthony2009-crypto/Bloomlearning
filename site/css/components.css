@@ -58,26 +58,28 @@ li::marker{color:var(--teal-line)}
 .pause-letter{display:block;width:4.75rem;max-width:100%;margin-bottom:var(--s1);--block-gap:var(--surface)}
 .pause-name{font-weight:600;line-height:1.3}
 .pause-text{margin-top:.25rem;font-size:var(--t-small);line-height:1.5}
-.pause-ai span{font-size:var(--t-small);font-weight:600;color:var(--ochre-deep)}
+.pause-ai .pause-name{color:var(--ochre-deep)}
+.draft-sheet{display:block;width:100%;height:auto;fill:none;stroke:var(--ochre-deep);stroke-width:3;stroke-linejoin:round;stroke-linecap:round}.sheet-edge{stroke-dasharray:7 6}.sheet-text{stroke-width:4}
 .pause-caption{max-width:46rem;text-wrap:balance;font-size:var(--t-small);color:var(--text-quiet)}
 @media (min-width:60em){
-  .pause{display:grid;grid-template-columns:2fr minmax(5.5rem,.7fr) 3fr}
+  .pause{display:grid;grid-template-columns:2fr 1fr 3fr}
   .pause-when{height:2.5rem}
   .pause-part ol{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;border-top:var(--line) solid var(--ink)}
   .pause-step{padding:var(--s2) var(--s3) 0 0;position:relative}
   .pause-step::before{content:"";position:absolute;left:0;top:calc(-1*var(--line) - 5px);width:13px;height:13px;border-radius:50%;background:var(--ink)}
-  .pause-ai{margin-top:2.5rem;border-top:var(--line) solid var(--ink)}
-  .pause-ai span{display:block;margin:.5rem var(--s3) 0 0;padding-top:.375rem;border-top:var(--line) dashed var(--ochre)}
+  .pause-ai{position:relative;margin-top:2.5rem;padding:var(--s2) var(--s3) 0 0;border-top:var(--line) solid var(--ink)}
+  .pause-ai::before{content:"";position:absolute;left:0;top:calc(-1*var(--line) - 6px);width:15px;height:15px;border:3px solid var(--ochre-deep);border-radius:50%;background:var(--surface)}
 }
 @media (max-width:59.99em){
   .pause{border-left:var(--line) solid var(--ink)}
   .pause-part,.pause-ai{padding-left:var(--s3)}
+  .pause-ai{position:relative;display:grid;grid-template-columns:3.5rem 1fr;column-gap:var(--s2)}
+  .pause-ai::before{content:"";position:absolute;left:-10px;top:1.6rem;width:15px;height:15px;border:3px solid var(--ochre-deep);border-radius:50%;background:var(--surface)}
   .pause-when{color:var(--text-quiet)}
   .pause-step{position:relative;display:grid;grid-template-columns:3.5rem 1fr;column-gap:var(--s2);padding-block:var(--s2)}
   .pause-step::before{content:"";position:absolute;left:calc(-1*var(--s3) - 8px);top:2rem;width:13px;height:13px;border-radius:50%;background:var(--ink)}
   .pause-letter{width:3.5rem;margin:0;grid-row:span 2}
   .pause-ai{margin:var(--s2) 0 var(--s3)}
-  .pause-ai span{display:block;margin-left:calc(-1*var(--s3) + 6px);padding:var(--s2) 0 var(--s2) calc(var(--s3) - 9px);border-left:var(--line) dashed var(--ochre)}
 }
 /* Fields */
 .field{display:grid;gap:.375rem}
@@ -184,8 +186,8 @@ dialog{color:var(--text);border:0}dialog::backdrop{background:rgb(22 48 71/.6)}
 /* The PAUSE stage on the home page */
 .stage .pause-letter{width:clamp(4.5rem,11.5vw,10.5rem);--block-gap:var(--ink)}
 .stage .pause-text,.stage .pause-caption,.stage .pause-when{color:var(--on-ink)}
-.stage .pause-ai span{color:#E9C063}.stage .pause-step::before{background:var(--white)}
+.stage .pause-ai .pause-name{color:#E9C063}.stage .draft-sheet{stroke:#E9C063}.stage .pause-ai::before{border-color:#E9C063;background:var(--ink)}.stage .pause-step::before{background:var(--white)}
 .stage .pause,.stage .pause-part ol,.stage .pause-ai{border-color:var(--white)}
-@media (min-width:60em){.stage .pause-step{padding-top:var(--s3)}.stage .pause-name{font-size:1.25rem;margin-top:var(--s1)}}
-@media (max-width:59.99em){.stage .pause-step{grid-template-columns:4.5rem 1fr;align-items:center;column-gap:var(--s2)}.stage .pause-letter{width:4.5rem}.stage .pause-name{align-self:end}.stage .pause-text{align-self:start}.stage .pause-step::before{top:calc(50% - 6px)}}
+@media (min-width:60em){.stage .pause-step,.stage .pause-ai{padding-top:var(--s3)}.stage .pause-name{font-size:1.25rem;margin-top:var(--s1)}}
+@media (max-width:59.99em){.stage .pause-step,.stage .pause-ai{grid-template-columns:4.5rem 1fr;align-items:center;column-gap:var(--s2)}.stage .pause-letter{width:4.5rem}.stage .pause-name{align-self:end}.stage .pause-text{align-self:start}.stage .pause-step::before{top:calc(50% - 6px)}.stage .pause-ai::before{top:calc(50% - 7px)}}
 .model .model-title{font:600 var(--t-lead)/1.3 var(--serif);margin:0}
