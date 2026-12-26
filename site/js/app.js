@@ -1,0 +1,49 @@
+// Router and page frame. Addresses are plain hashes: #lab-01, #lab-01-pause, #privacy.
+import { h, fill } from './lib/dom.js';
+import { SITE } from './config.js';
+import { LABS } from '../labs/index.js';
+import { createStore } from './lib/store.js';
+import { lessonsOf } from './lib/completion.js';
+import { siteHeader, siteFooter, lessonFooter } from './components/shell.js';
+import { home } from './views/home.js';
+import { overview } from './views/overview.js';
+import { resources } from './views/resources.js';
+import { feedback } from './views/feedback.js';
+import { privacy } from './views/privacy.js';
+import { lesson } from './views/lesson.js';
+
+const app = document.getElementById('app'); let first = true;
+
+const labs = await Promise.all(LABS.map(async ({ manifest, load }) => { const course = await load(); return { manifest, course, store: createStore(course) }; }));
+
+function route() {
+  const hash = location.hash.slice(1);
+  if (!hash || hash === 'home' || hash === 'pause') return { view: home({ labs }), lab: labs[0], scrollTo: hash === 'pause' && 'pause' };
+  if (hash === 'privacy') return { view: privacy({ labs, refreshPage }), lab: labs[0] };
+  const entry = labs.find(l => hash === l.manifest.slug || hash.startsWith(l.manifest.slug + '-'));
+  if (entry) {
+    const { manifest: lab, course, store } = entry; const page = hash.slice(lab.slug.length + 1);
+    const ctx = { lab, course, store, go: id => { location.hash = `${lab.slug}-${id}`; } };
+    if (!page) return { view: overview(ctx), lab: entry };
+    if (page === 'resources') return { view: resources(ctx), lab: entry };
+    if (page === 'feedback') return { view: feedback(ctx), lab: entry };
+    if (lessonsOf(course).some(l => l.id === page)) return { view: lesson(ctx, page), lab: entry };
+  }
+  return { lab: labs[0], view: { title: 'Page not found', main: [h('div.wrap.page.narrow', null, h('h1', null, 'That page is not here'), h('p', null, 'The link may be old. ', h('a', { href: '#home' }, 'Go to the home page')))] } };
+}
+
+function render(message) {
+  document.querySelectorAll('dialog').forEach(d => d.remove());
+  const { view, lab, scrollTo: anchor } = route();
+  document.title = [view.title, SITE.name].filter(Boolean).join(' | ');
+  if (view.course) fill(app, view.header, view.layout, lessonFooter(lab.manifest));
+  else fill(app, siteHeader(lab.manifest, view.at), h('main', { id: 'main', tabindex: -1 }, message && h('div.wrap', null, h('p.notice', { role: 'status' }, message)), view.main), siteFooter(lab.manifest));
+  if (anchor) { document.getElementById(anchor)?.scrollIntoView(); }
+  else if (!first) { scrollTo(0, 0); const t = app.querySelector('h1'); t.tabIndex = -1; t.focus({ preventScroll: true }); }
+  first = false;
+}
+const refreshPage = message => render(typeof message === 'string' ? message : undefined);
+
+addEventListener('hashchange', () => render());
+document.querySelector('.skip').addEventListener('click', e => { e.preventDefault(); document.getElementById('main').focus(); });
+render();

@@ -1,13 +1,48 @@
 [build]
-  publish = "."
+  # Only the site folder is published. Sources, notes and archives in the repository stay private to it.
+  publish = "site"
   functions = "netlify/functions"
 
+# Addresses printed on earlier certificates and QR codes keep working.
 [[redirects]]
   from = "/verify"
-  to = "/Verify.dc.html"
+  to = "/verify.html"
   status = 200
 
 [[redirects]]
+  from = "/Verify.dc.html"
+  to = "/verify"
+  status = 301
+
+# Earlier share links carried the learner's name in the address. They now go to the register instead.
+[[redirects]]
+  from = "/Certificate.dc.html"
+  query = {id = ":id"}
+  to = "/verify?id=:id"
+  status = 301
+[[redirects]]
   from = "/certificate"
-  to = "/Certificate.dc.html"
-  status = 200
+  query = {id = ":id"}
+  to = "/verify?id=:id"
+  status = 301
+[[redirects]]
+  from = "/Certificate.dc.html"
+  to = "/verify"
+  status = 301
+[[redirects]]
+  from = "/certificate"
+  to = "/verify"
+  status = 301
+
+[[headers]]
+  for = "/*"
+  [headers.values]
+    # The browser refuses scripts, fonts, images and requests from any other site.
+    Content-Security-Policy = "default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data: blob:; connect-src 'self'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'"
+    Referrer-Policy = "strict-origin-when-cross-origin"
+    X-Content-Type-Options = "nosniff"
+
+[[headers]]
+  for = "/fonts/*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"

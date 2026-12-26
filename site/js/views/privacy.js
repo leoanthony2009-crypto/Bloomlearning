@@ -1,0 +1,14 @@
+import { h } from '../lib/dom.js';
+import { confirmDialog } from '../components/fields.js';
+
+export function privacy({ labs, refreshPage }) {
+  const withProgress = labs.filter(l => l.store.hasProgress());
+  return { title: 'Privacy', at: 'privacy', main: [h('div.wrap.page.narrow', null, h('h1', null, 'How your information is handled'), h('p.lead', null, 'Your learning stays on your device. Two optional steps can send information, and only when you press the button.'),
+    h('section', null, h('h2', null, 'Clear this device'), withProgress.length
+      ? [h('p', null, 'Do this when you finish on a shared computer or phone. It removes your name, notes, answers, progress and certificate from this browser.'), h('div.actions', null, h('button.btn.btn-danger', { type: 'button', onclick: () => confirmDialog({ title: 'Clear everything saved here?', text: 'Your name, notes, answers, progress and certificate will be removed from this browser. This cannot be undone. Download your certificate first if you want to keep it.', confirm: 'Clear everything', onConfirm: () => { labs.forEach(l => l.store.clear()); refreshPage('Everything has been cleared from this browser.'); } }) }, 'Clear my progress and notes'))]
+      : h('p', null, 'Nothing is saved in this browser at the moment.')),
+    h('section', null, h('h2', null, 'What stays in this browser'), h('ul', null, ['Lessons you have completed', 'Your notes, practice answers and knowledge check answers', 'Your safe-use commitment', 'Your name, if you enter one for a certificate', 'A feedback draft, until you clear it'].map(t => h('li', null, t))), h('p', null, 'BLOOM Learning Labs cannot see any of this. Anyone who uses the same browser can.')),
+    h('section', null, h('h2', null, 'What is sent, if you choose'), h('h3', null, 'Registering a certificate'), h('p', null, 'Sends your name and the issue date, so that others can verify the certificate online. Anyone with the credential ID can see them.'), h('h3', null, 'Sending feedback'), h('p', null, 'Sends your rating, the part you found most useful, your comment and the course code. It does not include your name.'), h('p', null, 'Both go to BLOOM Learning Labs through its website host, Netlify. No deletion date is set for either at present.')),
+    h('section', null, h('h2', null, 'What the website host sees'), h('p', null, 'Like any website, this one is delivered by a host, Netlify, which handles your IP address and browser type to send you the pages and to receive a form. This site adds no analytics, cookies or advertising, and loads nothing from other companies.')),
+    h('section', null, h('h2', null, 'Children’s information'), h('p', null, 'Never enter identifiable or sensitive student information here or in any AI tool. Every case in the course is fictional. For a real concern, follow your school’s approved safeguarding procedure.')))] };
+}

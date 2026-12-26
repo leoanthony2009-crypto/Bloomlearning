@@ -1,0 +1,42 @@
+import { h } from '../lib/dom.js';
+import { courseId, pathway } from '../components/shell.js';
+import { pauseDiagram, pauseCaption } from '../components/pause.js';
+import { completedCount, lessonsOf, nextLesson } from '../lib/completion.js';
+
+// Start or resume, worded from what is actually saved in this browser.
+export function startAction(lab, course, store) {
+  if (!store?.hasProgress()) return { href: `#${lab.slug}-${lab.modules[0].lessons[0].id}`, label: 'Start learning', note: 'No account needed. Progress is saved in this browser.' };
+  const n = completedCount(course, store.state), total = lessonsOf(course).length, next = nextLesson(course, store.state);
+  return { href: `#${lab.slug}-${next.id}`, label: n === total ? 'View my certificate' : 'Resume learning', note: n === total ? `You have completed all ${total} lessons.` : `${n} of ${total} lessons completed. Next: ${next.title}.`, next: n < total && `Next: ${next.title}.` };
+}
+
+// One catalogue entry per lab. Everything in it comes from the lab's manifest.
+const catalogueEntry = ({ manifest: lab, course, store }) => h('li', null, h('article.entry', null,
+  h('div.entry-main', null, courseId(lab), h('h3', null, h('a', { href: `#${lab.slug}` }, lab.title)), h('p', null, lab.summary)),
+  h('dl.entry-facts', null, [['Time', `About ${lab.minutes} minutes`], ['Lessons', `${lessonsOf(lab).length}, in ${lab.modules.length} modules`], ['For', lab.audienceShort], ['Record', 'Certificate of completion']].map(([k, v]) => h('div', null, h('dt', null, k), h('dd', null, v)))),
+  pathway(course, store.state)));
+
+const METHOD = [
+  ['Understand', 'Get the idea clearly, in a few minutes.'],
+  ['Try', 'Think a fictional case through before you see an answer.'],
+  ['Reflect', 'Compare your judgement with the model thinking.'],
+  ['Apply', 'Leave with one safe step for your own practice.'],
+];
+const PROMISES = [
+  ['Your thinking stays yours.', 'Notes and answers are kept in your browser. You can begin without giving your name.'],
+  ['Every case is fictional.', 'No lesson asks about a real child, family or colleague, and none needs one.'],
+  ['Certificates say what is true.', 'They record that you completed the course. They are not accredited CPD.'],
+];
+
+export function home({ labs }) {
+  const [{ manifest: lab, course, store }] = labs; const go = startAction(lab, course, store);
+  return { title: '', at: 'home', main: [
+    h('section.hero.wrap', null, h('h1', null, 'Professional learning for the adults children rely on.'),
+      h('div.hero-row', null, h('p.lead', null, 'Short, practical courses for educators in Trinidad and Tobago and the wider Caribbean.'),
+        h('div', null, h('div.actions', null, h('a.btn.btn-primary.btn-large', { href: go.href }, go.label), h('a.quiet-link', { href: `#${lab.slug}` }, `About ${lab.number}`)), h('p.start-note', null, go.note)))),
+    h('section.stage', { id: 'pause', 'aria-labelledby': 'pause-title' }, h('div.wrap', null, h('div.stage-head', null, h('h2', { id: 'pause-title' }, 'AI supports. Humans lead.'), h('p', null, 'PAUSE is the five-step check at the heart of Lab 01. Two steps come before you type a word. Three come after AI has answered.')), pauseDiagram(lab.pause), pauseCaption())),
+    h('section.wrap.catalogue', { 'aria-labelledby': 'courses-title' }, h('div.section-head', null, h('h2', { id: 'courses-title' }, 'Courses'), h('p', null, 'New labs join this catalogue once they are ready to take.')), h('ul.entries', null, labs.map(catalogueEntry))),
+    h('section.wrap.method', null, h('h2', null, 'Judgement grows with practice.'), h('ol', null, METHOD.map(([t, d]) => h('li', null, h('h3', null, t), h('p', null, d))))),
+    h('section.promises', null, h('div.wrap', null, h('h2', null, 'Built for work that depends on trust.'), h('ul', null, PROMISES.map(([t, d]) => h('li', null, h('h3', null, t), h('p', null, d)))))),
+  ] };
+}

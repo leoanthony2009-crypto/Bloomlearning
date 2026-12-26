@@ -1,0 +1,68 @@
+// What the catalogue and course overview need. Lesson content loads separately, when a learner starts.
+export default {
+  slug: 'lab-01',
+  number: 'Lab 01',
+  strand: 'Pastoral practice',
+  code: 'BRFS-AI-PAST-01',
+  version: 'v1.0',
+  credentialPrefix: 'BLL01',
+  storageKey: 'poui-lab-01-v1', // unchanged from the first release: see js/lib/store.js
+  title: 'Exploring AI as a Pastoral Resource',
+  subtitle: 'Opportunities, boundaries & safeguarding for educators',
+  question: 'How can AI support pastoral work without replacing the human relationship at its heart?',
+  summary: 'Explore practical uses of generative AI for preparation, reflection, communication and professional learning, and the boundaries that keep children safe.',
+  audience: 'Teachers, pastoral leads, heads of year/form, guidance officers, school leaders and any educator with pastoral responsibilities in Trinidad & Tobago and the wider Caribbean.',
+  audienceShort: 'Educators with pastoral responsibilities',
+  minutes: 30,
+  outcomes: [
+    'Identify at least three appropriate ways generative AI can support pastoral work.',
+    'Recognise key risks: inaccurate output, bias, privacy, inappropriate disclosure and over-reliance on AI.',
+    'Apply the PAUSE framework before using AI for a pastoral-related activity.',
+    'Distinguish AI-assisted preparation from situations requiring human professional judgement, safeguarding or specialist support.',
+    'Use the POUI method to work through a fictional pastoral scenario without entering identifiable or sensitive student information.',
+  ],
+  modules: [
+    { title: 'Welcome', minutes: 3, lessons: [
+      { id: 'welcome', minutes: 1, title: 'Welcome & course promise' },
+      { id: 'opening', minutes: 2, title: 'Opening question & learning outcomes' }] },
+    { title: 'AI basics', minutes: 3, lessons: [
+      { id: 'aibasics', minutes: 3, title: 'What AI can do — and cannot know' }] },
+    { title: 'PAUSE', minutes: 4, lessons: [
+      { id: 'pause', minutes: 1.5, title: 'PAUSE: the five-step check' },
+      { id: 'pausesteps', minutes: 2.5, title: 'PAUSE step by step' }] },
+    { title: 'Practice', minutes: 13, lessons: [
+      { id: 'uses', minutes: 3, title: 'Four appropriate uses' },
+      { id: 'poui', minutes: 6, title: 'POUI practice: a fictional Form 3 scenario', requires: ['poui'] },
+      { id: 'humanai', minutes: 3, title: 'Human or AI? Decision challenge' },
+      { id: 'boundary', minutes: 1, title: 'The boundary' }] },
+    { title: 'Assessment', minutes: 7, lessons: [
+      { id: 'quiz', minutes: 3, title: 'Knowledge check', requires: ['quiz'] },
+      { id: 'results', minutes: 1, title: 'Your results', requires: ['quiz'] },
+      { id: 'commit', minutes: 2, title: 'One safe practice', requires: ['commit'] },
+      { id: 'cert', minutes: 1, title: 'Completion certificate', final: true }] },
+  ],
+  // Every rule must be met before a certificate can be made. js/lib/completion.js evaluates them.
+  completion: [
+    { type: 'lessons', label: 'Work through lessons 1 to 12' },
+    { type: 'activity', key: 'poui', label: 'Complete the fictional Form 3 scenario' },
+    { type: 'activity', key: 'quiz', label: 'Finish the knowledge check, with both critical items correct' },
+    { type: 'activity', key: 'commit', label: 'Write one safe-use commitment' },
+  ],
+  recommended: '80% overall in the knowledge check is the recommended standard. It is not a condition of completion.',
+  downloads: [
+    { id: 'poster', title: 'PAUSE poster', file: 'BLOOM-PAUSE-poster.pdf', preview: 'poster.webp', format: 'A4 PDF, one page', text: 'The five checks for a staffroom or office wall.' },
+    { id: 'handout', title: 'Participant handout', file: 'BLOOM-PAUSE-handout.pdf', preview: 'handout.webp', format: 'A4 PDF, one page', text: 'PAUSE in full, what AI can and should not do, and space to write your commitment by hand.' },
+  ],
+  external: {
+    name: 'POUI GPT', url: 'https://chatgpt.com/g/g-696d4b9b682c8191b00cce3da28a61bc-poui-gpt-1-3', host: 'chatgpt.com, run by OpenAI',
+  },
+  pause: {
+    before: [
+      { letter: 'P', name: 'Protect privacy', short: 'Never enter identifiable or sensitive information. In a small community, removing a name is not enough.' },
+      { letter: 'A', name: 'Ask why AI is needed', short: 'What am I actually trying to achieve?' }],
+    after: [
+      { letter: 'U', name: 'Use professional judgement', short: 'Output is a suggestion, not a decision.' },
+      { letter: 'S', name: 'Safeguard through human systems', short: 'Follow approved procedure, immediately.' },
+      { letter: 'E', name: 'Ensure human connection remains central', short: 'AI works behind the scenes, never in the relationship.' }],
+  },
+};

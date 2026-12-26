@@ -1,0 +1,65 @@
+// The shared frame: masthead, footer, course navigation.
+import { h, fill } from '../lib/dom.js';
+import { SITE } from '../config.js';
+import { lessonsOf, lessonStatus, completedCount } from '../lib/completion.js';
+
+export const wordmark = () => h('a.wordmark', { href: '#home' }, h('b', null, 'BLOOM'), ' ', h('span', null, 'Learning Labs'), h('span.sr-only', null, ' home'));
+
+// `at` names the current section, so the masthead can show where the visitor is.
+export const siteHeader = (lab, at) => h('header.site-header', null, h('div.wrap', null, wordmark(),
+  h('nav', { 'aria-label': 'Site' }, h('ul', null,
+    [['course', `#${lab.slug}`, 'Course'], ['resources', `#${lab.slug}-resources`, 'Resources'], ['privacy', '#privacy', 'Privacy']].map(([key, href, label]) => h('li', null, h('a', { href, 'aria-current': key === at ? 'page' : null }, label)))))));
+
+const footLinks = (title, items) => h('nav', { 'aria-label': title }, h('p.foot-title', null, title), h('ul', null, items.map(([href, label]) => h('li', null, h('a', { href }, label)))));
+// `base` is the site root, needed when the footer appears on a page of its own such as /verify.
+export const siteFooter = (lab, base = '') => h('footer.site-footer', null, h('div.wrap', null,
+  h('p.footer-mission', null, SITE.mission),
+  footLinks('Learn', [[`${base}#home`, 'All courses'], [`${base}#${lab.slug}`, lab.title], [`${base}#${lab.slug}-resources`, 'Poster and handout']]),
+  footLinks('This site', [[`${base}#privacy`, 'Privacy and your data'], [`${base}#${lab.slug}-feedback`, 'Give feedback']]),
+  h('p.footer-base', null, 'Never enter identifiable or sensitive student information, here or in any AI tool.', h('span', null, `${lab.number}: ${lab.code}, ${lab.version}`))));
+// Inside a lesson the footer is one line, so nothing competes with the work.
+export const lessonFooter = lab => h('footer.lesson-footer', null, h('p', null, 'Never enter identifiable or sensitive student information, here or in any AI tool.'), h('p', null, `${lab.number}: ${lab.code}, ${lab.version}`));
+
+export const courseId = lab => h('p.course-id', null, h('b', null, lab.number), h('span', { 'aria-hidden': true }, ' / '), lab.strand);
+
+export const STATUS = { complete: 'Completed', unfinished: 'Unfinished', todo: '' };
+
+export function lessonList(course, state, currentId) {
+  return h('ol.modules', null, course.modules.map(m => {
+    const here = m.lessons.some(l => l.id === currentId); const done = m.lessons.filter(l => lessonStatus(course, l, state) === 'complete').length;
+    return h('li', null, h('details', { open: here }, h('summary', null, h('span', null, m.title), h('span.module-count', null, `${done} of ${m.lessons.length}`, h('span.sr-only', null, ' lessons completed'))),
+      h('ol', null, m.lessons.map(l => {
+        const st = lessonStatus(course, l, state); const now = l.id === currentId;
+        const tag = [now && 'You are here', STATUS[st] || (l.requires?.includes(l.id) && 'Required activity')].filter(Boolean).join('. ');
+        return h('li', null, h('a', { href: `#${course.slug}-${l.id}`, class: `is-${st}`, 'aria-current': now ? 'page' : null }, h('span.state-mark', { 'aria-hidden': true }), h('span', null, l.title, tag && h('span.lesson-tag', null, tag))));
+      }))));
+  }));
+}
+
+export function progressMeter(course, state) {
+  const n = completedCount(course, state), total = lessonsOf(course).length;
+  return h('div.meter', null, h('span.meter-text', null, `${n} of ${total}`, h('span.meter-long', null, ' lessons completed')),
+    h('span.meter-ticks', { 'aria-hidden': true }, lessonsOf(course).map(l => h('i', { class: lessonStatus(course, l, state) === 'complete' ? 'on' : null }))));
+}
+
+// The course as a line of modules, each as long as the time it takes. Lessons already done are filled.
+export function pathway(course, state) {
+  return h('ol.pathway', { 'aria-label': 'Course pathway' }, course.modules.map(m => {
+    const li = h('li', null, h('span.path-bar', { 'aria-hidden': true }, m.lessons.map(l => h('i', { class: lessonStatus(course, l, state) === 'complete' ? 'on' : null }))),
+      h('span.path-name', null, m.title), h('span.path-time', null, `${m.minutes} minutes`));
+    li.style.setProperty('--share', m.minutes); return li;
+  }));
+}
+
+export function courseHeader(course, state, openList, { lessonTitle, toggle }) {
+  const root = h('header.course-header');
+  const draw = () => fill(root, h('div.bar', null, toggle, h('button.btn.lessons-btn', { type: 'button', 'aria-haspopup': 'dialog', onclick: openList }, 'Lessons'), wordmark(), h('p.here', null, h('a', { href: `#${course.slug}` }, course.number), h('span', { 'aria-hidden': true }, '/'), h('span.here-title', null, lessonTitle)), progressMeter(course, state()), h('a.exit', { href: `#${course.slug}` }, 'Save and exit')));
+  draw(); return { root, draw };
+}
+
+export function lessonDrawer(course, state, currentId) {
+  const close = () => d.close();
+  const d = h('dialog.drawer', { 'aria-label': 'Lesson list', onclick: e => { if (e.target === d || e.target.closest('a')) close(); }, onclose: () => d.remove() },
+    h('div.drawer-body', null, h('div.drawer-head', null, h('h2', null, 'Lessons'), h('button.btn', { type: 'button', onclick: close }, 'Close')), lessonList(course, state, currentId), h('p', null, h('a', { href: `#${course.slug}-resources` }, 'Poster and handout'))));
+  document.body.append(d); d.showModal();
+}

@@ -1,0 +1,27 @@
+/* BLOOM Learning Labs design tokens. */
+@font-face{font-family:'Source Serif 4';font-weight:600;font-display:swap;src:url(../fonts/source-serif-4-latin-600-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2212}
+@font-face{font-family:'Source Serif 4';font-weight:600;font-display:swap;src:url(../fonts/source-serif-4-latin-ext-600-normal.woff2) format('woff2');unicode-range:U+0100-0130,U+0132-0151,U+0154-02BA,U+1E00-1EFF}
+@font-face{font-family:'Source Sans 3';font-weight:400;font-display:swap;src:url(../fonts/source-sans-3-latin-400-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2212}
+@font-face{font-family:'Source Sans 3';font-weight:400;font-display:swap;src:url(../fonts/source-sans-3-latin-ext-400-normal.woff2) format('woff2');unicode-range:U+0100-0130,U+0132-0151,U+0154-02BA,U+1E00-1EFF}
+@font-face{font-family:'Source Sans 3';font-weight:600;font-display:swap;src:url(../fonts/source-sans-3-latin-600-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2212}
+@font-face{font-family:'Source Sans 3';font-weight:600;font-display:swap;src:url(../fonts/source-sans-3-latin-ext-600-normal.woff2) format('woff2');unicode-range:U+0100-0130,U+0132-0151,U+0154-02BA,U+1E00-1EFF}
+/* Fallbacks sized to match, so text does not jump when the fonts arrive. */
+@font-face{font-family:'Serif fallback';src:local('Georgia');size-adjust:97%}
+@font-face{font-family:'Sans fallback';src:local('Arial'),local('Roboto');size-adjust:92%}
+:root{
+  /* colour: primitives */
+  --ivory:#F4F1EA; --sand:#EAE5D9; --white:#FFFFFF; --ink:#163047; --slate:#4A5B69;
+  --teal:#1A6B69; --teal-deep:#124F4E; --teal-line:#1F7E7C; --teal-tint:#DDEAE6;
+  --ochre:#CD9B34; --ochre-deep:#7A4F10; --ochre-tint:#F6EBD0; --red:#A3271B; --red-tint:#F8E6E2; --sand-deep:#DED7C7;
+  /* colour: roles */
+  --bg:var(--ivory); --surface:var(--white); --text:var(--ink); --text-quiet:var(--slate);
+  --action:var(--teal); --action-hover:var(--teal-deep); --rule:#C9CFD0; --control:#6A7985; --focus:var(--ink);
+  --panel:var(--white); --track:#D3D6D3; --on-ink:#D5DDE2; --rule-ink:#4C6377;
+  /* type */
+  --serif:'Source Serif 4','Serif fallback',Georgia,serif; --sans:'Source Sans 3','Sans fallback',system-ui,sans-serif;
+  --t-small:1rem; --t-body:1.125rem; --t-lead:1.375rem; --t-h2:1.75rem; --t-h1:clamp(2rem,1.45rem + 2.4vw,2.875rem); --t-section:clamp(min(2.125rem,11vw),1.4rem + 2.9vw,3.75rem); --t-display:clamp(min(2.625rem,13vw),1rem + 6.6vw,5.875rem);
+  /* space: 8px rhythm */
+  --s1:.5rem; --s2:1rem; --s3:1.5rem; --s4:2rem; --s5:3rem; --s6:4rem; --s7:6rem;
+  /* shape and measure */
+  --radius:4px; --radius-lg:8px; --line:3px; --measure:39rem; --page:76rem; --gutter:clamp(1rem,4vw,2.5rem); --target:2.75rem;
+}
