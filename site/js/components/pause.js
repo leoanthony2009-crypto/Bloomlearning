@@ -1,8 +1,10 @@
 import { h } from '../lib/dom.js';
+import { letterBlock } from './framework-frame.js';
+
 // BLOOM's signature diagram. The solid line is the educator's responsibility: it runs unbroken from
 // before the prompt to after the output. AI is the short dashed line beside it.
 export function pauseDiagram(pause, { level = 3, detail = true } = {}) {
-  const step = s => h('li.pause-step', null, h('span.pause-letter', { 'aria-hidden': true }, s.letter), h('p.pause-name', null, s.name), detail && h('p.pause-text', null, s.short));
+  const step = s => h('li.pause-step', null, h('span.pause-letter', null, letterBlock(s.letter)), h('p.pause-name', null, s.name), detail && h('p.pause-text', null, s.short));
   const H = `h${level}`;
   return h('div.pause', null,
     h('div.pause-part', { style: null }, h(`${H}.pause-when`, null, 'Before the prompt'), h('ol', null, pause.before.map(step))),
