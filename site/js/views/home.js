@@ -34,7 +34,7 @@ export function home({ labs }) {
   const [{ manifest: lab, course, store }] = labs; const go = startAction(lab, course, store);
   return { title: '', at: 'home', main: [
     h('section.hero.wrap', null, h('h1', null, 'Professional learning for the adults children rely on.'),
-      h('div.hero-row', null, h('p.lead', null, 'Short, practical courses for educators in Trinidad and Tobago and the wider Caribbean.'),
+      h('div.hero-row', null, h('p.lead', null, 'Short, practical courses for staff in primary schools in England.'),
         h('div', null, h('div.actions', null, h('a.btn.btn-primary.btn-large', { href: go.href }, go.label), h('a.quiet-link', { href: `#${lab.slug}` }, `About ${lab.number}`)), h('p.start-note', null, go.note)))),
     lab.pause && h('section.stage', { id: 'pause', 'aria-labelledby': 'pause-title' }, h('div.wrap', null, h('div.stage-head', null, h('h2', { id: 'pause-title' }, lab.home.title), h('p', null, lab.home.text)), pauseGate(lab.pause), pauseDiagram(lab.pause), pauseCaption())),
     h('section.wrap.catalogue', { 'aria-labelledby': 'courses-title' }, h('div.section-head', null, h('h2', { id: 'courses-title' }, 'Courses'), h('p', null, 'New labs join this catalogue once they are ready to take.')), h('ul.entries', null, labs.map(catalogueEntry))),

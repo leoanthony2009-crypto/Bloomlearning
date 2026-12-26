@@ -16,7 +16,7 @@ export const FRAMEWORK = {
   ],
   redLines: [
     { name: 'People decide', text: 'AI never makes or ranks a safeguarding, special educational needs, health, discipline, staffing or other high-stakes decision. A real concern about a child goes straight to the human route, before any AI tool is opened.', passes: 'No activity asks AI what to do about a child or colleague. The human route is visible wherever a concern could arise.' },
-    { name: 'No real data', text: 'No real or recognisable information about a child, family or colleague goes into an AI tool. Removing a name is not enough in a small community. Labs use fictional cases.', passes: 'Every case is labelled fictional. Every text box says not to enter real details.' },
+    { name: 'No real data', text: 'No real or recognisable information about a child, family or colleague goes into an AI tool. Removing a name is not enough in a small school. Labs use fictional cases.', passes: 'Every case is labelled fictional. Every text box says not to enter real details.' },
     { name: 'Think first', text: 'The learner makes an attempt before seeing AI output or a model answer. AI never writes the learner’s reflection, judgement or commitment.', passes: 'Each AI draft or model answer appears only after the learner has responded.' },
     { name: 'No tool for its own sake', text: 'Every use of AI answers a stated need. If a simpler route works as well, use it.', passes: 'The need is stated before the tool. A no-AI route reaches the same outcome.' },
   ],
@@ -55,23 +55,15 @@ export const FRAMEWORK = {
     { pillar: 'All four', name: 'The AI Fluency Framework, Dakan, Feller and Anthropic, 2025', url: 'https://assets.claude.com/334975cdec18f744b4fa511dc8518bd8d119d29d.pdf', gives: 'A supporting reference for working well with AI.', limit: 'BLOOM is informed by it and does not follow its structure.' },
   ],
   checked: '26 December 2026',
-  // Remove `draft` only when a named local reviewer has approved the safeguarding wording.
-  draft: 'Draft safeguarding wording. A named local reviewer must approve it before any lab relies on it.',
-  countries: [
-    { name: 'Trinidad and Tobago', rows: [
-      ['Policy source', [{ name: 'National School Code of Conduct 2026', url: 'https://storage.moe.gov.tt/wpdevelopment/2026/03/NSCC-2026.pdf' }, ', AI section, pages 46 to 48.']],
-      ['If you are worried about a child', ['Tell the principal and follow school procedure. Teachers have a legal reporting duty, including to the police for suspected sexual offences. Police 999. Children’s Authority 996 or 800-2014.']],
-      ['Personal data', ['The Code requires AI systems to comply with the Data Protection Act 2011.']],
-      ['Permitted tools', ['No approved list found in the Code’s AI section. Ask the principal.']],
-      ['Everyday terms', ['Form 3, principal, Student Support Services.']],
-      ['Local reviewer', ['Not yet named.']]] },
-    { name: 'England', rows: [
-      ['Policy source', ['DfE, ', { name: 'Generative AI in education', url: 'https://www.gov.uk/government/publications/generative-artificial-intelligence-in-education/generative-artificial-intelligence-ai-in-education' }, ', updated 12 August 2025.']],
-      ['If you are worried about a child', ['Act immediately. Speak to the designated safeguarding lead or a deputy. Police 999. ', { name: 'Keeping children safe in education 2026', url: 'https://assets.publishing.service.gov.uk/media/6a9081309a177a1decf97b00/Keeping_children_safe_in_education_2026.pdf' }, '.']],
-      ['Personal data', ['DfE recommends not using personal data in generative AI tools.']],
-      ['Permitted tools', ['Use tools the school has approved. Check with its data protection or IT lead.']],
-      ['Everyday terms', ['Year 9, headteacher, designated safeguarding lead.']],
-      ['Local reviewer', ['Not yet named.']]] },
+  // Remove `draft` only when a named designated safeguarding lead has approved the safeguarding wording.
+  draft: 'Draft safeguarding wording. A designated safeguarding lead must approve it before any lab relies on it.',
+  local: [
+    ['Policy source', ['DfE, ', { name: 'Generative AI in education', url: 'https://www.gov.uk/government/publications/generative-artificial-intelligence-in-education/generative-artificial-intelligence-ai-in-education' }, ', updated 12 August 2025.']],
+    ['If you are worried about a child', ['Act immediately. Speak to the designated safeguarding lead or a deputy. In immediate danger, call 999. ', { name: 'Keeping children safe in education 2026', url: 'https://www.gov.uk/government/publications/keeping-children-safe-in-education--2' }, '.']],
+    ['Personal data', ['DfE recommends not using personal data in generative AI tools.']],
+    ['Permitted tools', ['Use tools the school has approved. Check with its data protection or IT lead.']],
+    ['Everyday terms', ['Year 5, pupil, headteacher, designated safeguarding lead, SENCO.']],
+    ['Reviewer', ['A designated safeguarding lead, not yet named.']],
   ],
   downloads: [
     { file: 'BLOOM-Learning-Framework-booklet.pdf', label: 'Download the booklet', format: 'PDF, 9 pages, A4' },

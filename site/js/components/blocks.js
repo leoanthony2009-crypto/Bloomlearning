@@ -23,6 +23,7 @@ const BLOCKS = {
   pause: (b, { course }) => h('div.block', null, pauseGate(course.pause), pauseDiagram(course.pause, { level: 2 }), pauseCaption()),
   gate: (b, { course }) => h('div.block', null, h('h2', null, b.title), pauseGate(course.pause)),
   concern: (b, { course }) => concernPanel(course.concern, b),
+  guidanceLink: (b, { course }) => h('div.block', null, h('p', null, `${b.text} `, h('a', { href: `#${course.slug}-guidance` }, 'See the national guidance this course follows'), '.')),
   debrief: b => h('div.block', null, h('h2', null, b.title), paragraphs(b.text)),
   external: (b, { course }) => h('aside.block.aside', null, h('h2', null, b.title), paragraphs(b.text), externalNote(course.external), h('p', null, externalLink(course.external))),
   certificate, ...activities,

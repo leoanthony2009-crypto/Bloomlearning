@@ -41,6 +41,7 @@ li::marker{color:var(--teal-line)}
 .concern-draft{width:fit-content;padding:.125rem .625rem;border:1.5px dashed var(--red);border-radius:var(--radius);font-size:var(--t-small);font-weight:600;color:var(--red)}
 .concern-contacts{list-style:none;border-block:1px solid var(--red)}.concern-contacts li+li{border-top:1px solid var(--rule)}
 .concern-contacts li{display:flex;flex-wrap:wrap;align-items:center;column-gap:.5rem}.concern-contacts span{flex:1 1 8rem}
+.concern .phone{white-space:nowrap}
 .concern-contacts a{display:inline-flex;align-items:center;min-height:var(--target);font-weight:600;color:var(--ink)}
 .uses{list-style:none}.uses>li+li{margin-top:var(--s5)}
 .uses h2{font-size:var(--t-lead)}

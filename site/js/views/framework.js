@@ -28,10 +28,10 @@ export function framework() {
     section('What the framework draws on', 'Published work informs the design. It does not prove that BLOOM works, and none of these organisations has reviewed or endorsed it.',
       h('ul.sources', null, F.sources.map(s => h('li', null, h('div', null, h('p.quiet', null, s.pillar), h('p', null, source(s))), pairs([['Contributes', s.gives], ['Its limit here', s.limit]])))),
       h('p.quiet', null, `All sources checked on ${F.checked}. These links open other organisations’ websites.`)),
-    section('What changes by country', 'The pillars stay the same. Policy does not travel, so each lab is checked where it will be used.',
+    section('What applies in England', 'BLOOM labs are written for primary schools in England. The pillars would hold elsewhere. The policy would not, so each lab is checked where it will be used.',
       F.draft && h('p.concern-draft', null, F.draft),
-      h('div.countries', null, F.countries.map(c => h('section', null, h('h3', null, c.name), pairs(c.rows.map(([k, v]) => [k, v.map(x => (x.url ? source(x) : x))])))))),
-    section('What happens next', null, h('div.fw-notes', null, h('p', null, 'Lab 01, on pastoral practice, will be tested by five Caribbean educators before another lab is built. The findings will show what to fix. They will not show whether pupils benefit.')),
+      pairs(F.local.map(([k, v]) => [k, v.map(x => (x.url ? source(x) : x))]), 'lab-rules')),
+    section('What happens next', null, h('div.fw-notes', null, h('p', null, 'Lab 01, on pastoral practice, will be tested by five primary school staff in England before another lab is built. The findings will show what to fix. They will not show whether pupils benefit.')),
       h('h3.fw-take', null, 'Take it with you'), downloads(), h('p.quiet', null, 'Everything in the booklet is also on this page, which works better with a screen reader.')),
   ] };
 }

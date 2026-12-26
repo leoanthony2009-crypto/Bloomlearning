@@ -161,10 +161,9 @@ main:has(>.promises)+.site-footer{margin-top:0}
 @media (min-width:48em){.lab-rules{grid-template-columns:1fr 1fr}.lab-rules.is-three{grid-template-columns:repeat(3,1fr)}}
 .levels section{display:grid;gap:var(--s1) var(--s3);padding-block:var(--s3);border-top:1px solid var(--rule)}.levels section:first-child{border-top:var(--line) solid var(--ink)}.levels dl{display:grid;gap:var(--s1) var(--s3)}
 @media (min-width:60em){.levels section{grid-template-columns:3fr 9fr}.levels dl{grid-template-columns:repeat(3,1fr)}}
-.sources{list-style:none}.sources li{display:grid;gap:var(--s1) var(--s4);padding-block:var(--s2);border-top:1px solid var(--rule)}.sources dl{display:grid;gap:var(--s1) var(--s4)}.sources a,.countries a{overflow-wrap:anywhere}
+.sources{list-style:none}.sources li{display:grid;gap:var(--s1) var(--s4);padding-block:var(--s2);border-top:1px solid var(--rule)}.sources dl{display:grid;gap:var(--s1) var(--s4)}.sources a,.guidance a{overflow-wrap:anywhere}
+.guidance{list-style:none}.guidance li{padding-block:var(--s2);border-top:1px solid var(--rule)}.guidance li>*+*{margin-top:.25rem}
 @media (min-width:60em){.sources li{grid-template-columns:5fr 7fr}.sources dl{grid-template-columns:1fr 1fr}}
-.countries{display:grid;gap:var(--s5)}.countries h3{padding-bottom:var(--s1);border-bottom:var(--line) solid var(--ink)}.countries dl>div{padding-block:.75rem;border-bottom:1px solid var(--rule)}
-@media (min-width:60em){.countries{grid-template-columns:1fr 1fr;grid-template-rows:repeat(7,auto);gap:0 var(--s6)}.countries section{display:grid;grid-row:span 7;grid-template-rows:subgrid}.countries dl{display:grid;grid-row:span 6;grid-template-rows:subgrid}}
 .fw-downloads{list-style:none;display:flex;flex-wrap:wrap;gap:var(--s3) var(--s4);margin-top:var(--s2)!important}.fw-downloads li{display:grid;gap:.375rem;justify-items:start}.fw-downloads span{font-size:var(--t-small);color:var(--text-quiet)}
 .fw-teaser{padding-top:var(--s7);display:grid;gap:var(--s4)}.fw-teaser h2{font-size:var(--t-section);line-height:1.08;letter-spacing:-.015em}.fw-teaser>div:first-child>p{margin-top:var(--s2);max-width:33em}
 .fw-teaser .frame{--frame:var(--teal)}.fw-teaser .frame-bar{color:var(--white)}

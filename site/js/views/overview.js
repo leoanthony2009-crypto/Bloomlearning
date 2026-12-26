@@ -7,6 +7,11 @@ import { downloadsList } from './resources.js';
 
 const mins = n => `${n} ${n === 1 ? 'minute' : 'minutes'}`;
 
+const guidanceList = (g, slug) => { const link = x => h('a', { href: x.url, rel: 'noopener noreferrer' }, x.name);
+  return h('section', { id: `${slug}-guidance` }, h('h2', { tabindex: '-1' }, 'The guidance it follows'), h('p', null, g.note),
+    h('ul.guidance', null, g.items.map(x => h('li', null, h('h3', null, link(x)), h('p', null, x.use), h('p.quiet', null, x.status)))),
+    h('h3', null, 'A change on the way'), h('p', null, `${g.coming.text} `, link(g.coming), '.'), h('p.quiet', null, `All links checked on ${g.checked}. They open other organisations’ websites.`)); };
+
 export function overview({ lab, course, store }) {
   const go = startAction(lab, course, store), begun = store.hasProgress(); let n = 0;
   const lessonRow = l => { const st = lessonStatus(course, l, store.state); n++;
@@ -22,6 +27,7 @@ export function overview({ lab, course, store }) {
         h('section', null, h('h2', null, 'Course content'), h('p', null, 'Lessons run in order, and you can open any of them to look ahead.'),
           h('ol.outline', null, course.modules.map((m, i) => h('li', null, h('div.outline-head', null, h('h3', null, h('span.quiet', null, `Module ${i + 1} `), m.title), h('span.quiet', null, mins(m.minutes))), h('ol.rows', { start: n + 1 }, m.lessons.map(lessonRow)))))),
         h('section', null, h('h2', null, 'Who it is for'), h('p', null, lab.audience)),
+        guidanceList(lab.guidance, lab.slug),
         h('section', null, h('h2', null, 'Resources'), downloadsList(lab))),
       h('aside.overview-side', { 'aria-label': 'Start and complete the course' }, h('div.start-card', null,
         begun && progressMeter(course, store.state), h('a.btn.btn-primary.btn-large', { href: go.href }, go.label), (!begun || go.next) && h('p.start-note', null, begun ? go.next : go.note),

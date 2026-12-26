@@ -27,6 +27,7 @@ function route() {
     const { manifest: lab, course, store } = entry; const page = hash.slice(lab.slug.length + 1);
     const ctx = { lab, course, store, go: id => { location.hash = `${lab.slug}-${id}`; } };
     if (!page) return { view: overview(ctx), lab: entry };
+    if (page === 'guidance') return { view: overview(ctx), lab: entry, scrollTo: hash };
     if (page === 'resources') return { view: resources(ctx), lab: entry };
     if (page === 'feedback') return { view: feedback(ctx), lab: entry };
     if (lessonsOf(course).some(l => l.id === page)) return { view: lesson(ctx, page), lab: entry };
@@ -40,7 +41,7 @@ function render(message) {
   document.title = [view.title, SITE.name].filter(Boolean).join(' | ');
   if (view.course) fill(app, view.header, view.layout, lessonFooter(lab.manifest));
   else fill(app, siteHeader(lab.manifest, view.at), h('main', { id: 'main', tabindex: -1 }, message && h('div.wrap', null, h('p.notice', { role: 'status' }, message)), view.main), siteFooter(lab.manifest));
-  if (anchor) { document.getElementById(anchor)?.scrollIntoView(); }
+  if (anchor) { const part = document.getElementById(anchor); part?.scrollIntoView(); part?.querySelector('h2[tabindex]')?.focus({ preventScroll: true }); }
   else if (!first) { scrollTo(0, 0); const t = app.querySelector('h1'); t.tabIndex = -1; t.focus({ preventScroll: true }); }
   first = false;
 }
