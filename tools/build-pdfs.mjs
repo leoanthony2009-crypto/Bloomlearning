@@ -2,7 +2,7 @@
 // Usage: node tools/build-pdfs.mjs   (needs Playwright with Chromium)
 import { chromium } from 'playwright'; import http from 'node:http'; import fs from 'node:fs'; import path from 'node:path'; import { fileURLToPath } from 'node:url';
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..'), out = path.join(root, 'site/labs/lab-01/downloads');
-const types = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.woff2': 'font/woff2' };
+const types = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.woff2': 'font/woff2', '.svg': 'image/svg+xml' };
 const server = http.createServer((q, r) => { const f = path.join(root, path.normalize(decodeURIComponent(q.url))); if (!f.startsWith(root) || !fs.existsSync(f)) { r.writeHead(404); return r.end(); } r.writeHead(200, { 'content-type': types[path.extname(f)] || 'application/octet-stream' }); fs.createReadStream(f).pipe(r); }).listen(4377);
 const browser = await chromium.launch(); const page = await browser.newPage({ viewport: { width: 794, height: 1123 } });
 for (const name of ['poster', 'handout']) {

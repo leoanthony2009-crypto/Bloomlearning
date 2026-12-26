@@ -6,6 +6,22 @@ const FACES = {
   sans: { css: "400 {s}px 'Source Sans 3', Arial, sans-serif", pdf: 'BloomSans', file: 'document-sans-400.ttf' },
   bold: { css: "600 {s}px 'Source Sans 3', Arial, sans-serif", pdf: 'BloomSansBold', file: 'document-sans-600.ttf' },
 };
+// The logo's block B, in its own 120-unit square, with see-through strokes already mixed into flat colours for the PDF.
+const CREAM = '#F7F5F0', AQUA = '#2DB5A8';
+const LETTER = [['m', 44.5, 40.1], ['l', 71, 40.1], ['c', 82.7, 40.1, 89, 45.3, 89, 53.5], ['c', 89, 59.5, 85.1, 63.5, 78.9, 65.1], ['c', 86.9, 66.7, 91.5, 71.7, 91.5, 78.9], ['c', 91.5, 87.9, 84.1, 93.1, 71.7, 93.1], ['l', 44.5, 93.1], ['l', 44.5, 87.5], ['l', 49.5, 87.5], ['l', 49.5, 45.7], ['l', 44.5, 45.7], ['z'],
+  ['m', 58.9, 46.5], ['l', 58.9, 62.9], ['l', 69.3, 62.9], ['c', 75.9, 62.9, 79.5, 59.7, 79.5, 54.6], ['c', 79.5, 49.5, 75.9, 46.5, 69.3, 46.5], ['z'], ['m', 58.9, 69.1], ['l', 58.9, 86.7], ['l', 70.7, 86.7], ['c', 78.3, 86.7, 82.1, 83.3, 82.1, 77.9], ['c', 82.1, 72.5, 78.3, 69.1, 70.7, 69.1], ['z']];
+const points = (...p) => p.map(([x, y], i) => [i ? 'l' : 'm', x, y]);
+const box = (x, y, w, h) => [...points([x, y], [x + w, y], [x + w, y + h], [x, y + h]), ['z']];
+const MARK = [
+  { d: [...points([18.2, 22.6], [89.2, 18.6], [102, 29.6], [32, 29.6]), ['z']], fill: '#24415A', stroke: CREAM, w: 4.5 },
+  { d: points([27.2, 23.4], [83.2, 20.2]), stroke: '#2CA49C', w: 2.6 },
+  { d: [...points([18.2, 22.6], [32, 29.6], [32, 103.6], [18.2, 91.6]), ['z']], fill: CREAM, stroke: CREAM, w: 4.5 },
+  { d: points([24.6, 33.1], [24.6, 90.6]), stroke: '#AFB4B6', w: 1.6 },
+  { d: box(31, 28.6, 72, 76), fill: '#1B3347', stroke: CREAM, w: 4.5 }, { d: box(36.5, 34.1, 61, 65), stroke: '#205762', w: 1.3 },
+  { d: LETTER.map(([c, ...n]) => [c, ...n.map((v, i) => v + (i % 2 ? 2.2 : 2.4))]), fill: '#205762' }, { d: LETTER, fill: CREAM },
+];
+const mark = (ops, x, y, k) => MARK.forEach(p => ops.push({ t: 'path', d: p.d.map(([c, ...n]) => [c, ...n.map((v, i) => (i % 2 ? y : x) + v * k)]), fill: p.fill, stroke: p.stroke, w: p.w && p.w * k }));
+
 let ruler;
 const width = (t, face, size) => { ruler ||= document.createElement('canvas').getContext('2d'); ruler.font = FACES[face].css.replace('{s}', '100'); return ruler.measureText(t).width * size / 100; };
 function wrap(t, face, size, max) {
@@ -29,8 +45,9 @@ export function layout({ name, id, issuedOn, commitment, course, qr }) {
   const line = (x1, y1, x2, y2, w, color, dash) => ops.push({ t: 'line', x1, y1, x2, y2, w, color, dash });
   ops.push({ t: 'rect', x: 0, y: 0, w: 297, h: 210, color: WHITE });
 
-  text('BLOOM', L, 27, 8, 'serif'); const w = width('BLOOM', 'serif', 8);
-  line(L + w + 3.4, 20.6, L + w + 3.4, 27.6, 0.3, INK); text('Learning Labs', L + w + 6.8, 27, 6, 'sans');
+  const tile = 17, N = L + tile + 5; ops.push({ t: 'rect', x: L, y: 15, w: tile, h: tile, color: '#15293A' }); mark(ops, L + tile * 0.11, 15 + tile * 0.11, tile * 0.78 / 120);
+  text('BLOOM', N, 26.4, 8, 'serif'); const w = width('BLOOM', 'serif', 8);
+  line(N + w + 3.4, 20, N + w + 3.4, 27, 0.3, INK); text('Learning Labs', N + w + 6.8, 26.4, 6, 'sans');
   text('Certificate of completion', L, 52, 7.4, 'serif', DEEP);
   text('This records that', L, 66, 4.6, 'sans', SOFT);
   let size = 17; while (size > 9 && width(name, 'serif', size) > MAIN) size -= 0.5;
@@ -64,7 +81,7 @@ export function layout({ name, id, issuedOn, commitment, course, qr }) {
 function badge(ops, cx, cy, d, number) {
   const k = d / 500, X = x => cx + (x - 250) * k, Y = y => cy + (y - 250) * k;
   ops.push({ t: 'poly', points: HEXAGON.map(([x, y]) => [X(x), Y(y)]), color: DEEP });
-  for (const x of [204, 260]) ops.push({ t: 'rect', x: X(x), y: Y(104), w: 36 * k, h: 92 * k, color: WHITE });
+  mark(ops, X(180), Y(75), 1.16 * k);
   const t = (s, y, size, face) => ops.push({ t: 'text', text: s, x: cx, y: Y(y), size: size * k, face, color: WHITE, align: 'center' });
   t('PAUSE', 278, 78, 'serif'); t('Course completed', 326, 36, 'bold'); t(number, 372, 34, 'sans');
 }
@@ -74,6 +91,7 @@ export function toSvg(ops, label) {
   const svg = el('svg', { viewBox: '0 0 297 210', role: 'img', 'aria-label': label, class: 'certificate-art' });
   for (const o of ops) {
     if (o.t === 'rect') svg.append(el('rect', { x: o.x, y: o.y, width: o.w, height: o.h, fill: o.color }));
+    if (o.t === 'path') svg.append(el('path', { d: o.d.map(([c, ...n]) => c.toUpperCase() + n.map(v => +v.toFixed(3)).join(' ')).join(''), fill: o.fill || 'none', 'fill-rule': 'evenodd', stroke: o.stroke, 'stroke-width': o.w, 'stroke-linejoin': 'round', 'stroke-linecap': 'round' }));
     if (o.t === 'poly') svg.append(el('polygon', { points: o.points.map(p => p.join()).join(' '), fill: o.color }));
     if (o.t === 'line') svg.append(el('line', { x1: o.x1, y1: o.y1, x2: o.x2, y2: o.y2, stroke: o.color, 'stroke-width': o.w, 'stroke-dasharray': o.dash?.join(' ') }));
     if (o.t === 'text') { const e = el('text', { x: o.x, y: o.y, 'font-size': o.size, class: `face-${o.face}`, fill: o.color, 'text-anchor': o.align === 'center' ? 'middle' : 'start' }); e.textContent = o.text; svg.append(e); }
@@ -96,6 +114,11 @@ export async function toPdf(ops, { title }) {
   pdf.setProperties({ title, author: SITE.name, creator: SITE.name }); pdf.setLanguage?.('en-GB');
   for (const o of ops) {
     if (o.t === 'rect') { pdf.setFillColor(o.color); pdf.rect(o.x, o.y, o.w, o.h, 'F'); }
+    if (o.t === 'path') {
+      const trace = () => pdf.path(o.d.map(([c, ...n]) => ({ op: c === 'z' ? 'h' : c, c: n })));
+      if (o.fill) { pdf.setFillColor(o.fill); trace(); pdf.fillEvenOdd(); }
+      if (o.stroke) { pdf.setDrawColor(o.stroke); pdf.setLineWidth(o.w); pdf.setLineDashPattern([], 0); pdf.setLineJoin('round'); pdf.setLineCap('round'); trace(); pdf.stroke(); pdf.setLineCap('butt'); }
+    }
     if (o.t === 'poly') { pdf.setFillColor(o.color); const [a, ...rest] = o.points; let p = a; pdf.lines(rest.map(q => { const d = [q[0] - p[0], q[1] - p[1]]; p = q; return d; }), a[0], a[1], [1, 1], 'F', true); }
     if (o.t === 'line') { pdf.setDrawColor(o.color); pdf.setLineWidth(o.w); pdf.setLineDashPattern(o.dash || [], 0); pdf.line(o.x1, o.y1, o.x2, o.y2); }
     if (o.t === 'text') { pdf.setFont(FACES[o.face].pdf, 'normal'); pdf.setFontSize(o.size * 72 / 25.4); pdf.setTextColor(o.color); pdf.text(o.text, o.x, o.y, { align: o.align }); }
