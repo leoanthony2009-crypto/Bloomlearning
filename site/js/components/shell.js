@@ -3,10 +3,12 @@ import { h, fill } from '../lib/dom.js';
 import { SITE } from '../config.js';
 import { lessonsOf, lessonStatus, completedCount } from '../lib/completion.js';
 
-export const wordmark = () => h('a.wordmark', { href: '#home' }, h('b', null, 'BLOOM'), ' ', h('span', null, 'Learning Labs'), h('span.sr-only', null, ' home'));
+// The full logo is drawn for navy, so it sits on the navy masthead. The white lesson bar uses the block with the name set beside it.
+export const logo = (href = '#home') => h('a.logo', { href }, h('img', { src: 'logo.svg', alt: 'BLOOM Learning Labs home', width: 456, height: 88 }));
+export const wordmark = () => h('a.wordmark', { href: '#home' }, h('img', { src: 'icon.svg', alt: '', width: 40, height: 40 }), h('b', null, 'BLOOM'), ' ', h('span', null, 'Learning Labs'), h('span.sr-only', null, ' home'));
 
 // `at` names the current section, so the masthead can show where the visitor is.
-export const siteHeader = (lab, at) => h('header.site-header', null, h('div.wrap', null, wordmark(),
+export const siteHeader = (lab, at) => h('header.site-header', null, h('div.wrap', null, logo(),
   h('nav', { 'aria-label': 'Site' }, h('ul', null,
     [['course', `#${lab.slug}`, 'Course'], ['resources', `#${lab.slug}-resources`, 'Resources'], ['privacy', '#privacy', 'Privacy']].map(([key, href, label]) => h('li', null, h('a', { href, 'aria-current': key === at ? 'page' : null }, label)))))));
 

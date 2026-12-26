@@ -1,5 +1,5 @@
 import { h, fill, focusOn } from './lib/dom.js';
-import { wordmark, siteFooter } from './components/shell.js';
+import { logo, siteFooter } from './components/shell.js';
 import { LABS } from '../labs/index.js';
 import { verifyCertificate } from './lib/services.js';
 import { isLocalId } from './lib/certificate.js';
@@ -20,7 +20,7 @@ async function check() {
   else if (status === 'preview') say('Checking is switched off in this preview', 'No request was made.');
   else say('The register could not be reached', 'Check your connection and try again.');
 }
-fill(app, h('header.site-header', null, h('div.wrap', null, (() => { const w = wordmark(); w.href = './'; return w; })())),
+fill(app, h('header.site-header', null, h('div.wrap', null, logo('./'))),
   h('main', { id: 'main', tabindex: -1 }, h('div.wrap.page.narrow', null, h('h1', null, 'Verify a certificate'),
     h('form', { novalidate: true, onsubmit: e => { e.preventDefault(); check(); } }, h('div.field', null, h('label', { for: 'cred' }, 'Credential ID'), h('p.field-privacy', { id: 'cred-help' }, 'Printed on the certificate, for example BLL01-ABC234.'), input, err), h('div.actions', null, h('button.btn.btn-primary', { type: 'submit' }, 'Check'))), out)), siteFooter(lab, './'));
 if (input.value) check();
