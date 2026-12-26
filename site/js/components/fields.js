@@ -53,4 +53,11 @@ export function confirmDialog({ title, text, confirm, cancel = 'Keep my progress
       h('button.btn.btn-danger', { type: 'button', onclick: () => { d.close(); d.remove(); onConfirm(); } }, confirm)));
   document.body.append(d); d.showModal();
 }
+// Something to read again without losing your place.
+export function infoDialog({ title, body }) {
+  const opener = document.activeElement; const id = nextId('dialog');
+  const d = h('dialog.dialog', { 'aria-labelledby': id, onclose: () => { d.remove(); if (opener?.isConnected) opener.focus({ preventScroll: true }); } },
+    h('h2', { id }, title), body, h('div.actions', null, h('button.btn.btn-primary', { type: 'button', onclick: () => d.close() }, 'Back to my answer')));
+  document.body.append(d); d.showModal();
+}
 export { focusOn };

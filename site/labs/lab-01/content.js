@@ -6,7 +6,7 @@ const steps = [...manifest.pause.before, ...manifest.pause.after];
 
 const LESSONS = {
   welcome: {
-    intro: 'A 30-minute introduction to using generative AI responsibly in pastoral work — with the human relationship kept firmly at the centre.',
+    intro: 'A 30 to 40 minute introduction to using generative AI responsibly in pastoral work — with the human relationship kept firmly at the centre.',
     outcomes: ['Understand what the course covers and who it is for', 'Meet the core principle: AI supports, humans lead'],
     takeaway: 'AI may help an educator think. It must never become the person who decides about a child.',
     blocks: [
@@ -77,19 +77,29 @@ const LESSONS = {
     ],
   },
   uses: {
-    intro: 'Prepare, reflect, communicate, practise — four ways AI can support you behind the scenes, each with an example prompt and a boundary.',
-    outcomes: ['Identify at least three appropriate uses of AI in pastoral work', 'Recognise the boundary attached to each use'],
+    intro: 'Prepare, reflect, communicate, practise — four ways AI can support you behind the scenes. Then judge an AI-style draft for yourself.',
+    outcomes: ['Identify at least three appropriate uses of AI in pastoral work', 'Recognise the boundary attached to each use', 'Judge a draft before you use it'],
     takeaway: 'AI should help the adult think more clearly — not decide for the adult.',
     blocks: [
       { phase: 'understand', type: 'uses', items: [
         { title: 'Prepare — not diagnose', text: 'AI can suggest non-judgemental questions for a pastoral check-in.', prompt: 'Generate three gentle, non-judgemental opening questions an educator could use to check in with a student who has recently become disengaged. Do not assume a cause or diagnosis.', boundary: 'Good output describes observations, invites conversation, avoids labels, preserves choice and keeps the adult responsible.' },
         { title: 'Reflect on assumptions', text: 'AI can help surface what is known, assumed and missing — using fictional scenarios only.', prompt: 'In this fictional scenario, what assumptions might the educator be making? What is actually known, and what should remain uncertain?', sequence: ['Known facts', 'Possible explanations', 'Professional role', 'Next safe step'] },
-        { title: 'Improve generic communication', text: 'AI can help draft warmer, clearer, partnership-focused wording.', prompt: 'Draft a warm, concise message inviting a parent or caregiver to discuss concerns about attendance and missed work. Keep it non-judgemental and focused on partnership.', boundary: "Before using it: remove identifying details, check accuracy, align with school policy and adapt to the family context. **Never paste a real student's details into the prompt.**" },
+        { title: 'Improve generic communication', text: 'AI can help draft warmer, clearer, partnership-focused wording.', prompt: 'Draft a warm, concise message inviting a parent or caregiver to discuss concerns about attendance and missed work. Keep it non-judgemental and focused on partnership.', boundary: "Ask AI for a general template only. **Never paste a real student's details into the prompt.** Add names and details yourself afterwards, outside the AI tool, and check the wording against school policy. If harm at home is possible, speak to your principal before you contact home." },
         { title: 'Practise professional judgement', text: 'AI can create fictional scenarios in which educators practise deciding whether to respond, consult, refer or safeguard.', sequence: ['Respond', 'Consult', 'Refer', 'Safeguard'], boundary: 'The professional decides. AI helps them practise reasoning.' }] },
+      { phase: 'try', type: 'critique', key: 'draft', title: 'Judge this draft', text: ['A teacher asked for a warm, concise message inviting a parent to talk about attendance and missed work. Tick every line you would change or take out.'],
+        label: 'Fictional draft, written for this course to read like AI output',
+        lines: [
+          { text: 'Dear Parent or Caregiver,', why: 'A neutral opening. You add the name yourself, outside the AI tool.' },
+          { text: 'Your child has become withdrawn and is clearly unhappy at home.', change: true, why: 'It states a cause nobody has established. Say only what has been noticed.' },
+          { text: 'Under Ministry policy, three late arrivals require a formal meeting.', change: true, why: 'This rule was made up for the exercise. AI can state a rule that does not exist with complete confidence, so check it or take it out.' },
+          { text: 'We would like to arrange a time to talk together about attendance and missed work.', why: 'Clear, neutral and about working together.' },
+          { text: 'This pattern often points to anxiety or depression.', change: true, why: 'This hints at a diagnosis. That is never a job for AI, or for a letter home.' },
+          { text: 'Please suggest a day and time that suits you.', why: 'It gives the family some choice.' }],
+        after: 'The draft sounds kind and fluent, and half of it is unsafe to send. One question is left that AI cannot answer: is it safe to contact home at all?' },
     ],
   },
   poui: {
-    intro: 'Work through a constructed scenario with five prompts that follow the POUI method. Write your own thinking first; use a hint if you need one; then compare with the model thinking.',
+    intro: 'The POUI method takes a case through five questions: what you know, what you are assuming, how you could respond, what stays out of AI, and when to refer. Write your own thinking first, then compare it with the model thinking.',
     outcomes: ['Separate observed facts from assumptions', 'Draft a non-judgemental first response', 'Name the data boundary and the referral boundary'],
     takeaway: 'Observe before interpreting. Know what you know, name what you are assuming, and route real concerns through human systems.',
     blocks: [
@@ -100,11 +110,11 @@ const LESSONS = {
           task: 'Your task: separate facts from assumptions before deciding what to do next. Work with the scenario — never with real student data.' },
         notice: 'This exercise uses prepared questions and answers written for the course. It is not live AI, and what you type stays in this browser.',
         prompts: [
-          { q: 'What do you actually know from the information provided?', hint: 'List only what has been directly observed. Leave out anything that explains why.', model: 'We know only the observable changes: lateness on several occasions, missed assignments, reduced participation and a quieter manner. We do not know the cause. Nothing here tells us about home, health or risk.' },
+          { q: 'What do you actually know from the information provided?', hint: 'List only what has been directly observed. Leave out anything that explains why.', model: 'We know only the observable changes: lateness on several occasions, missed assignments, reduced participation and a quieter manner. These changes do not tell us the cause, and they do not rule out harm.' },
           { q: 'What assumptions could the colleague be making?', hint: "Compare the colleague's sentence with your list from Question 1. What has been added?", model: 'The colleague is moving from observable behaviour to an unsupported explanation ("something serious at home"). That leaps over many other possibilities — sleep, friendships, workload, transport, health, a change in routine — and risks shaping how the student is approached.' },
           { q: 'What could be an appropriate first pastoral response?', hint: 'Describe what you have noticed, keep it private and non-judgemental, and leave the student in control of what they share.', model: 'A calm, private, non-judgemental check-in that describes what has been noticed and invites the student to talk if they wish. For example: "I\'ve noticed you\'ve seemed a little quieter recently and that you\'ve missed some work. I wanted to check how things are going and whether there is anything we can help with." It names observations, preserves dignity, avoids diagnosis and opens a human conversation.' },
           { q: 'What information should not be entered into an AI system?', hint: 'Think in categories rather than single items: identity, records, history.', model: 'Names and identifying details (including initials, student numbers, images and contact details); actual safeguarding information; medical or mental-health records; trauma histories; confidential family information — and anything that could identify a child in a small community, even with the name removed.' },
-          { q: 'What would indicate that this situation should move beyond an ordinary pastoral check-in?', hint: 'When would a check-in stop being enough — and who would need to be involved?', model: "A safeguarding disclosure; any indication of immediate risk; a self-harm or serious mental-health concern; persistent, significant disengagement; or circumstances requiring Student Support Services or another approved referral route. At that point follow the school's approved procedure — do not ask AI whether the concern is serious enough." }] },
+          { q: 'What would indicate that this situation should move beyond an ordinary pastoral check-in?', hint: 'When would a check-in stop being enough — and who would need to be involved?', model: "You do not need a disclosure or proof. Act on a reasonable concern. Signs include a safeguarding disclosure; any indication of immediate risk; a self-harm or serious mental-health concern; persistent, significant disengagement; or circumstances requiring Student Support Services or another approved referral route. At that point follow the school's approved procedure — do not ask AI whether the concern is serious enough." }] },
       { phase: 'reflect', type: 'debrief', title: 'Run the case past PAUSE', text: ['Protect privacy, ask why, use judgement, safeguard through human systems, ensure connection. Which of the five did this case test most?'] },
       { type: 'external', title: 'Optional: continue with POUI GPT', text: ['You do not need this to finish the course. POUI GPT is a separate pastoral AI tool.'] },
     ],
@@ -115,7 +125,7 @@ const LESSONS = {
     takeaway: 'AI can assist with language and practice — never with confidential casework or high-stakes decisions about a child.',
     blocks: [
       { phase: 'understand', type: 'terms', items: [['AI may assist', 'Generic, fictional or non-identifiable material — no real child involved.'], ['People only, never AI', 'Any decision about a real child: diagnosis, safeguarding, whether something is true, or what support they need. It belongs to the right trained people, following approved procedure.']] },
-      { phase: 'try', type: 'classify', key: 'hai', title: 'Where does each activity belong?', text: ['Choose a category for each. You can change your mind.'],
+      { phase: 'try', type: 'classify', key: 'hai', title: 'Where does each activity belong?', text: ['Choose a group for each, then check your answers. You can change your mind.'],
         categories: [{ id: 'ai', label: 'AI may assist', long: 'something AI may assist with' }, { id: 'human', label: 'People only, never AI', long: 'for people only, never AI', was: ['no'] }],
         items: [
           { text: 'Draft a generic check-in question', answer: 'ai', why: 'Generic wording, no real student involved.' },
@@ -137,7 +147,7 @@ const LESSONS = {
       { phase: 'understand', type: 'compare', columns: [
         { title: 'AI can help', items: ['prepare questions', 'generate fictional scenarios', 'improve generic communications', 'create check-in resources', 'encourage reflection and identify possible assumptions', 'practise decision-making', 'generate alternatives for discussion'] },
         { title: 'AI should not', stop: true, items: ['diagnose students', 'determine whether abuse occurred or a disclosure is true', 'replace the safeguarding lead or Student Support Services', 'replace professional counselling or psychological services', 'receive confidential student case records', 'make high-stakes decisions about children', 'replace a trusted human relationship'] }] },
-      { type: 'concern' },
+      { type: 'concern', telling: true },
       { type: 'prose', text: ['This course does not invent policy. Where policy-specific guidance is not supplied here, consult the current school, Board or Ministry policy.'] },
     ],
   },
@@ -168,8 +178,11 @@ const LESSONS = {
     takeaway: 'Use AI to strengthen your thinking — never to replace your responsibility.',
     blocks: [
       { phase: 'reflect', type: 'chooseOne', key: 'commitStep', title: 'Which part of PAUSE will you need to remember most?', note: 'Optional', options: steps },
-      { phase: 'apply', type: 'commitment', key: 'commit', title: 'What is one appropriate way you could use AI to support your professional pastoral work this month?', recall: 'openingNote',
-        label: 'My safe-use commitment', placeholder: 'This month I will…', suggestions: ['Prepare a generic check-in structure', 'Practise a fictional scenario', 'Reflect on assumptions in a fictional case', 'Develop a generic restorative prompt', 'Improve the tone of a non-identifiable family message'] },
+      { phase: 'apply', type: 'commitment', key: 'commit', title: 'What is one appropriate way you will use AI in your pastoral work this month?', recall: 'openingNote',
+        label: 'My safe-use commitment', plan: [
+          { id: 'when', label: 'When will you do it?', before: 'When', hint: 'For example: I next plan a form period' },
+          { id: 'use', label: 'What will you use AI to do?', before: 'I will use AI to', hint: 'For example: draft general check-in questions, or practise a fictional scenario' },
+          { id: 'check', label: 'What will you check before you use the result?', before: 'Before I use the result, I will check', hint: 'For example: that it assumes no cause and names no one' }] },
     ],
   },
   cert: {

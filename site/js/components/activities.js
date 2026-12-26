@@ -1,6 +1,6 @@
 // Interactive blocks. Each takes (block, ctx) and returns an element. ctx = { store, course, go, refresh, lesson }.
 import { h, fill, rich, paragraphs, bullets, focusOn, nextId } from '../lib/dom.js';
-import { noteField, radioGroup, stepper } from './fields.js';
+import { infoDialog, noteField, radioGroup, stepper } from './fields.js';
 import { quizResult } from '../lib/completion.js';
 import { concernPanel } from './concern.js';
 
@@ -26,7 +26,7 @@ export function order(b, { store }) {
       done ? null : h('div.order-options', null, b.shuffled.map(L => h('button.btn', { type: 'button', 'data-letter': L, 'aria-disabled': got.includes(L) ? 'true' : null, onclick: () => pick(L) }, h('b', null, L), ' ', b.steps.find(s => s.letter === L).label))),
       h('p.response', { role: 'status' }, done ? b.done : miss),
       done ? h('button.btn-text', { type: 'button', onclick: () => { store.set({ [b.key]: [] }); miss = ''; draw(b.shuffled[0]); } }, 'Try again') : '');
-    if (focusLetter) root.querySelector(`[data-letter="${focusLetter}"]`)?.focus();
+    if (focusLetter) focusOn(root.querySelector(done ? '.response' : `[data-letter="${focusLetter}"]`));
   };
   const pick = L => {
     const got = store.state[b.key]; if (got.includes(L)) return;
@@ -38,34 +38,52 @@ export function order(b, { store }) {
   draw(); return root;
 }
 
+// Nothing is marked until the learner asks, so moving through the options with the arrow keys gives nothing away.
 export function classify(b, { store }) {
-  const tally = h('p.tally', { role: 'status' });
-  const count = () => {
-    const a = store.state[b.key]; const n = Object.keys(a).length;
-    tally.textContent = n ? `${b.items.filter((it, i) => a[i] === it.answer).length} right of ${n} answered` : `${b.items.length} activities`;
+  const tally = h('p.tally', { role: 'status' }); const answers = () => store.state[b.key]; const replies = [];
+  const count = checked => {
+    const n = Object.keys(answers()).length, left = b.items.length - n;
+    tally.textContent = !checked ? `${n} of ${b.items.length} chosen` : !n ? 'Choose a group for at least one activity first.' : `${b.items.filter((it, i) => answers()[i] === it.answer).length} right of ${n} answered.${left ? ` ${left} still to choose.` : ''}`;
+  };
+  const show = (it, i) => {
+    const v = answers()[i]; if (!v) return; const ok = v === it.answer;
+    replies[i].className = `classify-reply ${ok ? 'is-right' : 'is-wrong'}`;
+    fill(replies[i], h('strong', null, ok ? 'Right. ' : `Not quite: this is ${b.categories.find(c => c.id === it.answer).long}. `), it.why);
   };
   const rows = b.items.map((it, i) => {
-    const reply = h('p.classify-reply', { role: 'status' });
-    const show = v => {
-      if (!v) return; const ok = v === it.answer;
-      reply.className = `classify-reply ${ok ? 'is-right' : 'is-wrong'}`;
-      fill(reply, h('strong', null, ok ? 'Right. ' : `Not quite: this is ${b.categories.find(c => c.id === it.answer).long}. `), it.why);
-    };
-    show(store.state[b.key][i]);
-    return h('div.classify-row', null, radioGroup({ legend: it.text, value: store.state[b.key][i], cls: 'segmented', options: b.categories.map(c => ({ value: c.id, label: c.label })),
-      onChange: v => { store.set(s => ({ [b.key]: { ...s[b.key], [i]: v } })); show(v); count(); } }), reply);
+    replies[i] = h('p.classify-reply');
+    return h('div.classify-row', null, radioGroup({ legend: it.text, value: answers()[i], cls: 'segmented', options: b.categories.map(c => ({ value: c.id, label: c.label })),
+      onChange: v => { store.set(s => ({ [b.key]: { ...s[b.key], [i]: v } })); fill(replies[i]); count(); } }), replies[i]);
   });
   count();
-  return h('div.block', null, h('h2', null, b.title), paragraphs(b.text), tally, rows);
+  return h('div.block', null, h('h2', null, b.title), paragraphs(b.text), rows,
+    h('div.actions', null, h('button.btn.btn-primary', { type: 'button', onclick: () => { b.items.forEach(show); count(true); } }, 'Check my answers'), tally));
 }
 
-export function guidedPrompts(b, { store, refresh }) {
+// A fluent, flawed draft. The learner marks what they would change, then compares line by line.
+export function critique(b, { store }) {
+  const root = h('div.block.critique'); const marked = () => store.state[b.key];
+  const draw = checked => {
+    const right = b.lines.filter((l, i) => !!marked()[i] === !!l.change).length;
+    fill(root, h('h2', null, b.title), paragraphs(b.text), h('p.quiet', null, b.label),
+      h('fieldset.choices.draft', null, h('legend.sr-only', null, 'Lines you would change or take out'), b.lines.map((l, i) => h('div.draft-line', null,
+        h('label.choice', null, h('input', { type: 'checkbox', checked: !!marked()[i], onchange: e => { store.set(s => { const next = { ...s[b.key] }; if (e.target.checked) next[i] = true; else delete next[i]; return { [b.key]: next }; }); } }), h('span.choice-text', null, l.text)),
+        checked && h('p.classify-reply', null, h('strong', null, `${l.change ? 'Change it' : 'Keep it'}. `), l.why)))),
+      h('div.actions', null, h('button.btn.btn-primary', { type: 'button', onclick: () => { draw(true); focusOn(root.querySelector('.tally')); } }, checked ? 'Compare again' : 'Compare my choices')),
+      checked ? [h('p.tally', null, `You agreed with the review on ${right} of ${b.lines.length} lines.`), h('p', null, b.after)] : '');
+  };
+  draw(); return root;
+}
+
+export function guidedPrompts(b, { store, refresh, lesson }) {
   const answers = () => store.state[b.key];
   let current = Math.max(0, b.prompts.findIndex((_, i) => !answers()[i]?.revealed)); let nudge = false;
   const panel = h('div.practice-prompt'); const sc = b.scenario;
   const wide = matchMedia('(min-width: 64em)').matches;
-  const caseFile = h('details.case', { open: true }, h('summary', null, h('span', null, sc.title), h('span.case-label', null, sc.label)),
-    h('div.case-body', null, h('p', null, sc.lead), bullets(sc.facts), h('p', null, sc.quoteIntro), h('blockquote', null, `“${sc.quote}”`), h('p.case-task', null, sc.task)));
+  const caseBody = () => h('div.case-body', null, h('p', null, sc.lead), bullets(sc.facts), h('p', null, sc.quoteIntro), h('blockquote', null, `“${sc.quote}”`), h('p.case-task', null, sc.task));
+  // On a small screen the case scrolls away, so a button that stays in view brings it back.
+  const caseAgain = h('button.btn.case-again', { type: 'button', 'aria-haspopup': 'dialog', onclick: () => infoDialog({ title: `${sc.title}: ${sc.label.toLowerCase()}`, body: caseBody() }) }, 'Read the case again');
+  const caseFile = h('details.case', { open: true }, h('summary', null, h('span', null, sc.title), h('span.case-label', null, sc.label)), caseBody());
   const draw = focus => {
     const i = current, p = b.prompts[i], a = answers()[i] || {}; const last = i === b.prompts.length - 1;
     const allDone = b.prompts.every((_, n) => answers()[n]?.revealed);
@@ -74,7 +92,9 @@ export function guidedPrompts(b, { store, refresh }) {
     const field = noteField({ id: `${b.key}-${i + 1}`, label: 'Your thinking', value: a.answer, rows: 5, describe: nudge ? nudgeId : null, onInput: v => store.setItem(b.key, i, { answer: v }) });
     const reveal = () => {
       if ((answers()[i]?.answer || '').trim().length < 10) { nudge = true; draw('field'); return; }
-      nudge = false; store.setItem(b.key, i, { revealed: true, hint: true }); refresh(); draw('model');
+      nudge = false; store.setItem(b.key, i, { revealed: true, hint: true });
+      if (b.prompts.every((_, n) => answers()[n]?.revealed)) store.set(s => ({ completed: { ...s.completed, [lesson.id]: true } }));
+      refresh(); draw('model');
     };
     fill(panel, 
       stepper({ label: 'Prompts', noun: 'Prompt', count: b.prompts.length, current: i, onPick: move,
@@ -93,7 +113,7 @@ export function guidedPrompts(b, { store, refresh }) {
   };
   draw();
   if (!wide && answers()[0]?.answer) caseFile.open = false;
-  return h('div.practice', null, h('div.practice-case', null, caseFile), h('div.practice-work', null, h('p.quiet', null, b.notice), panel));
+  return h('div.practice', null, h('div.practice-case', null, caseFile), h('div.practice-work', null, caseAgain, h('p.quiet', null, b.notice), panel));
 }
 
 export function quiz(b, { store, course, refresh, go }) {
@@ -142,14 +162,26 @@ export function results(b, { store, course, go, findBlock }) {
     h('ol.review', null, q.questions.map((x, i) => h('li', null, h('p.review-q', null, x.q), h('p', null, h('strong', null, a[i].pick === x.answer ? 'Correct. ' : 'Not correct. '), a[i].pick === x.answer ? x.options[x.answer] : `You chose “${x.options[a[i].pick]}”. The answer is “${x.options[x.answer]}”.`)))));
 }
 
+// Three short answers make one sentence: when, what for, and what will be checked. It counts once all three are there.
 export function commitment(b, { store, refresh }) {
-  const s = store.state; const had = s[b.recall]?.trim(); let area; let met = !!s[b.key].trim();
-  const write = v => { store.set({ [b.key]: v.slice(0, 600) }); if (!!v.trim() !== met) { met = !!v.trim(); refresh(); } };
-  const field = noteField({ id: 'commit-text', privacy: ['Describe your own practice.', ' Leave out names and anything about a real child, family or colleague.'], label: b.label, value: s[b.key], rows: 3, placeholder: b.placeholder, onInput: write }); area = field.area; area.maxLength = 600;
+  const s = store.state; const had = s[b.recall]?.trim(); const earlier = b.plan.some(p => s.plan[p.id]) ? '' : s[b.key]; // from the first release: kept until three answers replace it
+  let met = !!s[b.key].trim();
+  const whole = h('p.commitment-line', { role: 'status' });
+  const say = () => fill(whole, store.state[b.key] && [h('strong', null, `${b.label}: `), store.state[b.key]]);
+  const write = (id, v) => {
+    const plan = { ...store.state.plan, [id]: v.slice(0, 160) }; const parts = b.plan.map(p => tidy(plan[p.id], p.before));
+    const text = parts.every(Boolean) ? `${b.plan[0].before} ${parts[0]}, ${b.plan[1].before} ${parts[1]}. ${b.plan[2].before} ${parts[2]}.` : earlier;
+    store.set({ plan, [b.key]: text }); say(); if (!!text !== met) { met = !!text; refresh(); }
+  };
+  say();
   return h('div.block', null, h('h2', null, b.title),
     had && h('p.recall', null, 'At the start you wrote: ', h('q', null, had), ' Does your commitment answer it?'),
-    h('p', { id: 'commit-start' }, 'Choose a starting point, or write your own.'),
-    h('ul.suggestions', { 'aria-labelledby': 'commit-start' }, b.suggestions.map(t => h('li', null, h('button.btn-text', { type: 'button', onclick: () => {
-      const now = area.value.trim(); area.value = !now || b.suggestions.includes(now) ? t : `${now} ${t}`; field.recheck(area.value); write(area.value); area.focus(); } }, t)))),
-    field, h('p.quiet', null, 'Your commitment is printed on your certificate. It stays in this browser and is never sent.'));
+    h('p.field-privacy', null, h('strong', null, 'Describe your own practice.'), ' Leave out names and anything about a real child, family or colleague.'),
+    b.plan.map(p => { const f = noteField({ id: `commit-${p.id}`, privacy: ['', p.hint], label: p.label, value: s.plan[p.id], rows: 2, onInput: v => write(p.id, v) }); f.area.maxLength = 160; return f; }),
+    whole, h('p.quiet', null, 'Your commitment is printed on your certificate. It stays in this browser and is never sent.'));
 }
+// Fits an answer into the sentence: no repeated opening words, no closing full stop, no stray capital.
+const tidy = (v, before) => {
+  let t = (v || '').trim().replace(/\s+/g, ' ').replace(/[.,;\s]+$/, ''); if (t.toLowerCase().startsWith(`${before.toLowerCase()} `)) t = t.slice(before.length + 1);
+  return /^[A-Z][a-z]/.test(t) ? t[0].toLowerCase() + t.slice(1) : t;
+};

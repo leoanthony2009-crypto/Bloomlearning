@@ -39,17 +39,39 @@ export const localId = course => `${course.credentialPrefix}-L0001`;
 export const isLocalId = id => /-L\d+$/.test(id);
 export const verifyUrl = id => `${location.origin}/verify?id=${encodeURIComponent(id)}`;
 
+// The lettering in the logo, as flat move, line and curve steps that both the page and the PDF can draw.
+export async function logoLettering() {
+  const r = await fetch(new URL('../../logo-light.svg', import.meta.url)); if (!r.ok) throw new Error('logo');
+  const svg = new DOMParser().parseFromString(await r.text(), 'image/svg+xml');
+  return [...svg.querySelectorAll('.lettering')].map(p => steps(p.getAttribute('d')));
+}
+function steps(d) {
+  const out = []; let x = 0, y = 0, sx = 0, sy = 0; const to = (c, ...n) => { out.push([c, ...n]); [x, y] = n.slice(-2); };
+  for (const [, c, rest] of d.matchAll(/([MHVLQZ])([^MHVLQZ]*)/g)) {
+    const n = (rest.match(/-?[\d.]+/g) || []).map(Number);
+    if (c === 'Z') { out.push(['z']); [x, y] = [sx, sy]; continue; }
+    const size = { M: 2, L: 2, H: 1, V: 1, Q: 4 }[c];
+    for (let i = 0; i < n.length; i += size) {
+      const [p, q, u, v] = n.slice(i, i + size);
+      if (c === 'M' && !i) { to('m', p, q); [sx, sy] = [p, q]; } else if (c === 'H') to('l', p, y); else if (c === 'V') to('l', x, p); else if (c !== 'Q') to('l', p, q);
+      else to('c', x + (p - x) * 2 / 3, y + (q - y) * 2 / 3, u + (p - u) * 2 / 3, v + (q - v) * 2 / 3, u, v);
+    }
+  }
+  return out;
+}
+
 // data: { name, id, issuedOn, commitment, course, qr: module matrix or null }
-export function layout({ name, id, issuedOn, commitment, course, qr }) {
+export function layout({ name, id, issuedOn, commitment, course, qr, lettering }) {
   const ops = []; const L = 22, MAIN = 176, R = 246;
   const text = (t, x, y, size, face = 'sans', color = INK, align = 'left') => ops.push({ t: 'text', text: t, x, y, size, face, color, align });
   const lines = (t, x, y, size, lead, max, face, color, limit = 9) => { const all = wrap(t, face, size, max); const ls = all.slice(0, limit); if (all.length > limit) ls[limit - 1] = ls[limit - 1].replace(/\W*\S*$/, '…'); ls.forEach((l, i) => text(l, x, y + i * lead, size, face, color)); return y + ls.length * lead; };
   const line = (x1, y1, x2, y2, w, color, dash) => ops.push({ t: 'line', x1, y1, x2, y2, w, color, dash });
   ops.push({ t: 'rect', x: 0, y: 0, w: 297, h: 210, color: WHITE });
 
-  const tile = 17, N = L + tile + 5; ops.push({ t: 'rect', x: L, y: 15, w: tile, h: tile, color: '#15293A' }); mark(ops, L + tile * 0.11, 15 + tile * 0.11, tile * 0.78 / 120);
-  text('BLOOM', N, 26.4, 8, 'serif'); const w = width('BLOOM', 'serif', 8);
-  line(N + w + 3.4, 20, N + w + 3.4, 27, 0.3, INK); text('Learning Labs', N + w + 6.8, 26.4, 6, 'sans');
+  const tile = 17; ops.push({ t: 'rect', x: L, y: 15, w: tile, h: tile, color: '#15293A' }); mark(ops, L + tile * 0.11, 15 + tile * 0.11, tile * 0.78 / 120);
+  // The logo's own lettering, from logo-light.svg, set beside the block at the same scale as in the logo.
+  const k = tile / 88, X = L - 20 * k, Y = 15 - 17 * k;
+  lettering.forEach(d => ops.push({ t: 'path', fill: INK, d: d.map(([c, ...n]) => [c, ...n.map((v, i) => (i % 2 ? Y : X) + v * k)]) })); line(X + 297 * k, Y + 36 * k, X + 297 * k, Y + 84 * k, 0.3, INK);
   text('Certificate of completion', L, 52, 7.4, 'serif', DEEP);
   text('This records that', L, 66, 4.6, 'sans', SOFT);
   let size = 17; while (size > 9 && width(name, 'serif', size) > MAIN) size -= 0.5;
@@ -59,16 +81,16 @@ export function layout({ name, id, issuedOn, commitment, course, qr }) {
   text('completed', L, y, 4.6, 'sans', SOFT);
   y = lines(course.title, L, y + 10.5, 9, 10, MAIN, 'serif', INK);
   text(`${course.number}, ${course.strand.toLowerCase()}`, L, y - 2.2, 4.6);
-  y = lines('They worked through every lesson, a guided fictional scenario and a knowledge check, with both critical privacy and safeguarding questions answered correctly.', L, y + 7, 4.2, 5.8, 164, 'sans', INK);
+  y = lines(course.certificate.statement, L, y + 7, 4.2, 5.8, 164, 'sans', INK);
   if (commitment) lines(`Their safe-use commitment: “${commitment}”`, L, y + 2, 4.2, 5.6, 164, 'sans', SOFT, 3);
 
   // The PAUSE line: solid for the educator, dashed beside it where AI drafts.
-  const ly = 165; line(L, ly, 275, ly, 0.9, INK); line(98, ly + 2.4, 130, ly + 2.4, 0.5, OCHRE, [1.8, 1.4]);
-  [['P', L], ['A', 62], ['U', 142], ['S', 186], ['E', 230]].forEach(([c, x]) => text(c, x, ly - 3, 8, 'serif'));
+  if (course.pause) { const ly = 165; line(L, ly, 275, ly, 0.9, INK); line(98, ly + 2.4, 130, ly + 2.4, 0.5, OCHRE, [1.8, 1.4]);
+  [['P', L], ['A', 62], ['U', 142], ['S', 186], ['E', 230]].forEach(([c, x]) => text(c, x, ly - 3, 8, 'serif')); }
   [['Issued', issuedOn, L], ['Learning time', `About ${course.minutes} minutes, self-paced`, 72], isLocalId(id) ? ['Online record', 'Not registered online', 142] : ['Credential ID', id, 142], ['Course', `${course.code} ${course.version}`, 200]].forEach(([k, v, x]) => { text(k, x, 178, 3.6, 'sans', SOFT); text(v, x, 183.4, 4.2, 'bold'); });
   lines('Records course completion only. It is not accredited CPD and does not confer clinical, counselling, safeguarding-specialist or regulated professional competence.', L, 195, 3.5, 4.6, 253, 'sans', SOFT);
 
-  badge(ops, R, 48, 50, course.number);
+  badge(ops, R, 48, 50, course);
   if (qr) {
     const s = 26, m = s / qr.length, x0 = R - s / 2, y0 = 88;
     qr.forEach((row, r) => row.forEach((on, c) => on && ops.push({ t: 'rect', x: x0 + c * m, y: y0 + r * m, w: m * 1.02, h: m * 1.02, color: INK })));
@@ -80,12 +102,12 @@ export function layout({ name, id, issuedOn, commitment, course, qr }) {
   return ops;
 }
 
-function badge(ops, cx, cy, d, number) {
+function badge(ops, cx, cy, d, course) {
   const k = d / 500, X = x => cx + (x - 250) * k, Y = y => cy + (y - 250) * k;
   ops.push({ t: 'poly', points: HEXAGON.map(([x, y]) => [X(x), Y(y)]), color: DEEP });
   mark(ops, X(180), Y(75), 1.16 * k);
   const t = (s, y, size, face) => ops.push({ t: 'text', text: s, x: cx, y: Y(y), size: size * k, face, color: WHITE, align: 'center' });
-  t('PAUSE', 278, 78, 'serif'); t('Course completed', 326, 36, 'bold'); t(number, 372, 34, 'sans');
+  t(course.certificate.badge, 278, 78, 'serif'); t('Course completed', 326, 36, 'bold'); t(course.number, 372, 34, 'sans');
 }
 
 export function toSvg(ops, label) {

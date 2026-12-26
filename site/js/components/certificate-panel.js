@@ -1,6 +1,6 @@
 import { h, fill, focusOn } from '../lib/dom.js';
 import { requirements, isComplete } from '../lib/completion.js';
-import { layout, toSvg, toPdf, qrMatrix, isLocalId, localId, verifyUrl, printable } from '../lib/certificate.js';
+import { layout, logoLettering, toSvg, toPdf, qrMatrix, isLocalId, localId, verifyUrl, printable } from '../lib/certificate.js';
 import { REGISTER, registrationOpen } from '../config.js';
 import { registerCertificate } from '../lib/services.js';
 import { saveFile } from '../lib/save-file.js';
@@ -24,7 +24,7 @@ export function certificate(_, { store, course, go, refresh }) {
     const registered = credId && !isLocalId(credId) && name;
     if (registered && (!issuedOn || !completed.cert)) store.set({ issuedOn: issuedOn || 'See online record', completed: { ...completed, cert: true } });
     const made = registered || (credId && name && issuedOn && completed.cert && !editing);
-    fill(root, h('h2', null, 'Everything is done'), checklist(course, s()), made ? finished() : nameForm());
+    fill(root, made ? [h('h2', null, 'Well done. Your certificate is ready.'), finished()] : [h('h2', null, 'Everything is done'), h('p', null, 'Add your name to make your certificate.'), checklist(course, s()), nameForm()]);
     if (focus) focusOn(root.querySelector(`[data-focus="${focus}"]`));
   };
 
@@ -44,7 +44,7 @@ export function certificate(_, { store, course, go, refresh }) {
 
   const finished = () => {
     const st = s(), local = isLocalId(st.credId); const status = h('p.response', { role: 'status' }); const art = h('div.certificate-frame');
-    const ops = async () => layout({ name: st.name, id: st.credId, issuedOn: st.issuedOn, commitment: st.commit.trim(), course, qr: local ? null : await qrMatrix(verifyUrl(st.credId)) });
+    const ops = async () => layout({ name: st.name, id: st.credId, issuedOn: st.issuedOn, commitment: st.commit.trim(), course, lettering: await logoLettering(), qr: local ? null : await qrMatrix(verifyUrl(st.credId)) });
     document.fonts.load("600 20px 'Source Serif 4'").catch(() => {}).then(() => document.fonts.ready).then(ops).then(o => fill(art, toSvg(o, `Certificate of completion for ${st.name}, ${course.title}, issued ${st.issuedOn}, ${local ? 'not registered online' : `credential ID ${st.credId}`}`)));
     const run = (busy, done, job) => async e => {
       const b = e.currentTarget; b.setAttribute('aria-disabled', 'true'); status.textContent = busy;
@@ -59,6 +59,7 @@ export function certificate(_, { store, course, go, refresh }) {
       h('p.quiet', null, 'The certificate and badge record course completion. They are not accredited CPD or evidence of professional competence.'),
       local ? h('p', null, h('button.btn-text', { type: 'button', onclick: () => { editing = true; draw(); root.querySelector('#learner-name').focus(); } }, 'Correct the name')) : '',
       registration(st, local),
+      h('details.disclosure', null, h('summary', null, 'What you completed'), checklist(course, st)),
       h('section.finish', null, h('h2', null, 'Before you go'), h('p', null, 'On a shared device, clear your name, notes and answers when you have saved your certificate.'),
         h('div.actions', null, h('a.btn', { href: `#${course.slug}-feedback` }, 'Give feedback (optional)'), h('a.btn', { href: '#privacy' }, 'Clear this device'))));
   };

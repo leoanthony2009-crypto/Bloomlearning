@@ -8,7 +8,7 @@ const text = (v, max = 4000) => (typeof v === 'string' ? v.slice(0, max) : '');
 
 export const emptyState = () => ({
   screen: '', name: '', openingNote: '', forget: '', completed: {}, poui: {}, hai: {}, quiz: {},
-  commit: '', commitStep: '', order: [], credId: '', issuedOn: '',
+  commit: '', plan: {}, draft: {}, commitStep: '', order: [], credId: '', issuedOn: '',
   rating: { stars: 0, useful: '', text: '', sent: false },
 });
 
@@ -28,6 +28,7 @@ export function sanitise(raw, course) {
   s.screen = lessons.some(l => l.id === screen) ? screen : '';
   s.name = text(raw.name, 120).trim();
   s.openingNote = text(raw.openingNote); s.commit = text(raw.commit, 600);
+  for (const id of ['when', 'use', 'check']) { const v = text(raw.plan?.[id], 160); if (v) s.plan[id] = v; }
   s.credId = /^BLL01-([A-Z2-9]{6}|L\d{4,})$/.test(raw.credId) ? raw.credId : '';
   s.issuedOn = text(raw.issuedOn, 40);
   for (const { type, block } of activitiesOf(course)) {
@@ -51,6 +52,7 @@ const SANITISERS = {
     const valid = Number.isInteger(v.pick) && v.pick >= 0 && v.pick < q.options.length;
     return valid ? { pick: v.pick, revealed: v.revealed === true } : null;
   }),
+  critique: (raw, b) => byIndex(raw, b.lines, v => v === true),
   order: (raw, b) => (Array.isArray(raw) && raw.every((v, i) => v === b.steps[i]?.letter) ? raw.slice(0, b.steps.length) : []),
   chooseOne: (raw, b) => (b.options.some(o => o.letter === raw) ? raw : ''),
 };

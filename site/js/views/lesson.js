@@ -13,7 +13,7 @@ export function lesson({ course, store, go }, id) {
   const nav = h('nav.course-nav', { 'aria-label': 'Course lessons', id: 'course-nav' }), foot = h('div.lesson-foot'), notice = h('div');
   const toggle = h('button.nav-toggle', { type: 'button', 'aria-expanded': navOpen, 'aria-controls': 'course-nav', onclick: () => { navOpen = !navOpen; toggle.setAttribute('aria-expanded', navOpen); layout.classList.toggle('nav-closed', !navOpen); drawNav(); } }, h('span.sr-only', null, 'Lesson list'));
   const header = courseHeader(course, state, () => lessonDrawer(course, state(), id), { lessonTitle: L.title, toggle });
-  const status = h('dd');
+  const status = h('span.lesson-status');
 
   const met = () => (L.requires || []).every(k => activityMet(course, k, state()));
   const drawFoot = () => {
@@ -26,7 +26,7 @@ export function lesson({ course, store, go }, id) {
   };
   const drawNav = () => fill(nav, navOpen && h('p.side-title', null, h('a', { href: `#${course.slug}` }, course.title)), navOpen && lessonList(course, state(), id), navOpen && h('p.side-link', null, h('a', { href: `#${course.slug}-resources` }, 'Poster and handout')), navOpen && store.persistent && h('p.side-note', null, 'Saved in this browser as you go.'));
   const drawNotice = () => fill(notice, !store.persistent && h('p.notice', { role: 'status' }, h('strong', null, 'Your progress cannot be saved. '), 'This browser is blocking storage. You can still take the course, but keep this page open and download your certificate before you leave.'));
-  const drawStatus = () => { status.textContent = STATUS[lessonStatus(course, L, state())] || 'Not completed yet'; };
+  const drawStatus = () => { status.textContent = STATUS[lessonStatus(course, L, state())] || ''; };
   const refresh = () => { header.draw(); drawStatus(); drawNav(); drawFoot(); drawNotice(); };
   const ctx = { store, course, lesson: L, go, refresh, findBlock: key => all.flatMap(l => l.blocks).find(b => b.key === key) };
 
@@ -38,7 +38,8 @@ export function lesson({ course, store, go }, id) {
   const layout = h('div.course', { class: navOpen ? null : 'nav-closed' }, h('div.course-side', null, nav),
     h('main.lesson', { id: 'main', tabindex: -1 }, notice,
       h('header.lesson-head', null, h('h1', null, L.title), h('p.lead', null, L.intro),
-        h('dl.props', null, h('div', null, h('dt', null, 'Lesson'), h('dd', null, `${i + 1} of ${all.length}, in ${mod.title}`)), h('div', null, h('dt', null, 'Time'), h('dd', null, `About ${L.minutes} ${L.minutes === 1 ? 'minute' : 'minutes'}`)), h('div', null, h('dt', null, 'Status'), status), h('div', null, h('dt', null, 'You will'), h('dd', null, bullets(L.outcomes))))),
+        h('p.lesson-meta', null, h('span', null, `Lesson ${i + 1} of ${all.length}, in ${mod.title}`), h('span', null, `About ${L.minutes} ${L.minutes === 1 ? 'minute' : 'minutes'}`), status),
+        h('details.lesson-aims', null, h('summary', null, 'What you will learn'), bullets(L.outcomes))),
       groups.map(g => h('div.phase', { class: `phase-${g.phase}` }, h('p.phase-name', null, PHASE[g.phase]), h('div.phase-body', { class: g.blocks.some(b => b.wide) ? 'is-wide' : null }, g.blocks.map(b => drawBlock(b, ctx)), g.extra))),
       foot));
   refresh();

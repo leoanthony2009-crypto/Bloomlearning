@@ -22,7 +22,7 @@ const BLOCKS = {
   uses: b => h('ol.block.uses', null, b.items.map(u => h('li', null, h('h2', null, u.title), h('p', null, u.text), u.prompt && h('figure.prompt', null, h('figcaption', null, 'Example prompt'), h('blockquote', null, u.prompt)), u.sequence && sequence(u.sequence), paragraphs(u.boundary)))),
   pause: (b, { course }) => h('div.block', null, pauseGate(course.pause), pauseDiagram(course.pause, { level: 2 }), pauseCaption()),
   gate: (b, { course }) => h('div.block', null, h('h2', null, b.title), pauseGate(course.pause)),
-  concern: (b, { course }) => concernPanel(course.concern),
+  concern: (b, { course }) => concernPanel(course.concern, b),
   debrief: b => h('div.block', null, h('h2', null, b.title), paragraphs(b.text)),
   external: (b, { course }) => h('aside.block.aside', null, h('h2', null, b.title), paragraphs(b.text), externalNote(course.external), h('p', null, externalLink(course.external))),
   certificate, ...activities,
