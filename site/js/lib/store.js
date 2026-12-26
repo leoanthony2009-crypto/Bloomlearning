@@ -9,7 +9,7 @@ const text = (v, max = 4000) => (typeof v === 'string' ? v.slice(0, max) : '');
 export const emptyState = () => ({
   screen: '', name: '', openingNote: '', forget: '', completed: {}, poui: {}, hai: {}, quiz: {},
   commit: '', plan: {}, draft: {}, redraft: {}, commitStep: '', order: [], credId: '', issuedOn: '',
-  rating: { stars: 0, useful: '', text: '', sent: false },
+  rating: { stars: 0, useful: '', next: '', text: '', sent: false },
 });
 
 // Everything read back is checked, so damaged or hand-edited storage cannot break the course
@@ -37,7 +37,7 @@ export function sanitise(raw, course) {
     if (block.rewrite) s[block.rewrite.key] = rewritten(raw[block.rewrite.key]);
   }
   const r = raw.rating || {};
-  s.rating = { stars: [1, 2, 3, 4, 5].includes(r.stars) ? r.stars : 0, useful: text(r.useful, 60), text: text(r.text, 600), sent: r.sent === true && r.synced !== false };
+  s.rating = { stars: [1, 2, 3, 4, 5].includes(r.stars) ? r.stars : 0, useful: text(r.useful, 60), next: text(r.next, 100), text: text(r.text, 600), sent: r.sent === true && r.synced !== false };
   return s;
 }
 

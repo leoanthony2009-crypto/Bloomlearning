@@ -60,8 +60,8 @@ export function certificate(_, { store, course, go, refresh }) {
       local ? h('p', null, h('button.btn-text', { type: 'button', onclick: () => { editing = true; draw(); root.querySelector('#learner-name').focus(); } }, 'Correct the name')) : '',
       registration(st, local),
       h('details.disclosure', null, h('summary', null, 'What you completed'), checklist(course, st)),
-      h('section.finish', null, h('h2', null, 'Before you go'), h('p', null, 'On a shared device, clear your name, notes and answers when you have saved your certificate.'),
-        h('div.actions', null, h('a.btn', { href: `#${course.slug}-feedback` }, 'Give feedback (optional)'), h('a.btn', { href: '#privacy' }, 'Clear this device'))));
+      h('section.finish', null, h('h2', null, 'Before you go'), h('p', null, 'Tell us how the course was and which one we should make next. It takes about a minute.'), h('p', null, 'On a shared device, clear your name, notes and answers when you have saved your certificate.'),
+        h('div.actions', null, h('a.btn', { href: `#${course.slug}-feedback` }, 'Give feedback'), h('a.btn', { href: '#privacy' }, 'Clear this device'))));
   };
 
   const registration = (st, local) => {

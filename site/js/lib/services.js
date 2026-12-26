@@ -16,10 +16,10 @@ export async function registerCertificate({ name, date }) {
   } catch { return { status: 'failed' }; }
 }
 
-export async function sendFeedback({ stars, useful, text, course }) {
+export async function sendFeedback({ stars, useful, next, text, course }) {
   if (!isLive) return { status: 'preview' };
   try {
-    const body = new URLSearchParams({ 'form-name': 'course-rating', stars: String(stars), useful, text, course });
+    const body = new URLSearchParams({ 'form-name': 'course-rating', stars: String(stars), useful, next, text, course });
     const r = await withTimeout('/', { method: 'POST', headers: { 'content-type': 'application/x-www-form-urlencoded' }, body: body.toString() });
     return { status: r.ok ? 'sent' : 'failed' };
   } catch { return { status: 'failed' }; }
