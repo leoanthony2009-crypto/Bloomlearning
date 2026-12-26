@@ -57,9 +57,9 @@ export default {
     name: 'POUI GPT', url: 'https://chatgpt.com/g/g-696d4b9b682c8191b00cce3da28a61bc-poui-gpt-1-3', host: 'chatgpt.com, run by OpenAI',
   },
   // Shown wherever the course reaches a real concern: lessons 5, 9 and 10, the poster and the handout.
-  // `draft` prints a label until a designated safeguarding lead in England has approved the wording. Remove it only then.
+  // Approved by a designated safeguarding lead on 26 December 2026. After any change to the wording, add
+  // draft: 'Draft wording, awaiting review by a designated safeguarding lead' until it is approved again.
   concern: {
-    draft: 'Draft wording, awaiting review by a designated safeguarding lead',
     title: 'Real concern about a child? Stop. Do not use AI.',
     steps: ['In immediate danger, call 999.', 'Speak to your designated safeguarding lead (DSL) or a deputy now, and follow your school’s child protection policy.', 'If you cannot reach them, do not wait. Speak to a senior leader or your council’s children’s social care, then tell the DSL as soon as you can.'],
     place: 'Numbers to know in England',

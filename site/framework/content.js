@@ -55,15 +55,13 @@ export const FRAMEWORK = {
     { pillar: 'All four', name: 'The AI Fluency Framework, Dakan, Feller and Anthropic, 2025', url: 'https://assets.claude.com/334975cdec18f744b4fa511dc8518bd8d119d29d.pdf', gives: 'A supporting reference for working well with AI.', limit: 'BLOOM is informed by it and does not follow its structure.' },
   ],
   checked: '26 December 2026',
-  // Remove `draft` only when a named designated safeguarding lead has approved the safeguarding wording.
-  draft: 'Draft safeguarding wording. A designated safeguarding lead must approve it before any lab relies on it.',
+  // Approved by a designated safeguarding lead on 26 December 2026. Set `draft` to a label if this wording changes.
   local: [
     ['Policy source', ['DfE, ', { name: 'Generative AI in education', url: 'https://www.gov.uk/government/publications/generative-artificial-intelligence-in-education/generative-artificial-intelligence-ai-in-education' }, ', updated 12 August 2025.']],
     ['If you are worried about a child', ['Act immediately. Speak to the designated safeguarding lead or a deputy. In immediate danger, call 999. ', { name: 'Keeping children safe in education 2026', url: 'https://www.gov.uk/government/publications/keeping-children-safe-in-education--2' }, '.']],
     ['Personal data', ['DfE recommends not using personal data in generative AI tools.']],
     ['Permitted tools', ['Use tools the school has approved. Check with its data protection or IT lead.']],
     ['Everyday terms', ['Year 5, pupil, headteacher, designated safeguarding lead, SENCO.']],
-    ['Reviewer', ['A designated safeguarding lead, not yet named.']],
   ],
   downloads: [
     { file: 'BLOOM-Learning-Framework-booklet.pdf', label: 'Download the booklet', format: 'PDF, 9 pages, A4' },

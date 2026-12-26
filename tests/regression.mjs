@@ -50,7 +50,7 @@ const suites = {
   async 'written for England'() {
     const t = await open({ hash: 'lab-01-boundary' }); const panel = await t.page.locator('.concern').innerText();
     ok('The panel names the DSL, 999, children’s social care and the route for staff concerns', ['designated safeguarding lead', '999', 'children’s social care', 'chair of governors', '0800 028 0285'].every(x => panel.includes(x)), panel);
-    await t.link('See the national guidance this course follows').click(); await t.page.waitForURL(/lab-01-guidance/); ok('The guidance link lands on its heading', await t.page.evaluate(() => document.activeElement.textContent) === 'The guidance it follows');
+    await t.link('See the national guidance this course follows').click(); await t.page.waitForURL(/lab-01-guidance/); await t.page.waitForSelector('#lab-01-guidance'); ok('The guidance link lands on its heading', await t.page.evaluate(() => document.activeElement.textContent) === 'The guidance it follows');
     ok('Five sources, each with a status and an https link', await t.page.locator('.guidance li').count() === 5 && await t.page.locator('.guidance li a[href^="https://"]').count() === 5);
     let left = []; for (const hash of ['', 'lab-01', 'framework', 'privacy', 'lab-01-resources', ...['welcome', 'opening', 'aibasics', 'pause', 'pausesteps', 'uses', 'poui', 'humanai', 'boundary', 'quiz', 'commit'].map(l => 'lab-01-' + l)]) { await t.page.goto(BASE + '#' + hash); await t.page.waitForTimeout(60); const hit = (await t.page.locator('body').innerText()).match(/Trinidad|Tobago|Caribbean|\bForm \d|Ministry|\bprincipal\b|Student Support|\bstudents?\b/i); if (hit && !(hash === 'framework' && /student/i.test(hit[0]))) left.push(hash + ': ' + hit[0]); }
     ok('No wording is left from the earlier Trinidad and Tobago edition', !left.length, left.join('; '));
@@ -58,12 +58,14 @@ const suites = {
     await t.ctx.close(); },
   async 'real concerns'() {
     const t = await open(); ok('Footer carries the copyright line', await t.text('© 2026 The Bloom Foundation')); ok('Home asks the safeguarding question before PAUSE', await t.text('Is a real child possibly at risk?'));
-    for (const id of ['pausesteps', 'boundary']) { await t.page.goto(BASE + '#lab-01-' + id); ok(`Reporting duty, numbers and draft label shown: ${id}`, await t.text('must report it to the police') && await t.link('0808 800 5000').getAttribute('href') === 'tel:08088005000' && await t.text('awaiting review by a designated safeguarding lead')); }
+    for (const id of ['pausesteps', 'boundary']) { await t.page.goto(BASE + '#lab-01-' + id); ok(`Reporting duty and numbers shown, with no draft label: ${id}`, await t.text('must report it to the police') && await t.link('0808 800 5000').getAttribute('href') === 'tel:08088005000' && !(await t.text('Draft wording'))); }
     await t.page.goto(BASE + '#lab-01-pause'); ok('The question comes before the diagram', await t.page.evaluate(() => !!(document.querySelector('.pause-gate').compareDocumentPosition(document.querySelector('.pause')) & 4))); await t.ctx.close();
   },
+  async 'browser tab icon'() {
+    const t = await open(); for (const p of ['', 'verify.html']) { await t.page.goto(BASE + p); const icons = await t.page.evaluate(() => Promise.all([...document.querySelectorAll('link[rel$=icon]')].map(async l => { const i = new Image(); i.src = l.href; await i.decode(); return i.naturalWidth; }))); ok(`Three icons load on ${p || 'home'}`, icons.length === 3 && icons.every(w => w > 0), icons); } await t.ctx.close(); },
   async 'learning framework'() {
     const t = await open(); await t.link('Read the framework').click(); await t.page.waitForURL(/#framework$/); await t.page.waitForSelector('.fw-top'); ok('Home leads to the framework', await t.h1() === 'The BLOOM Learning Framework' && await t.page.locator('.site-header [aria-current=page]').innerText() === 'Framework');
-    ok('It says it is a draft, and that no one has endorsed it', await t.text('Draft version 0.2') && await t.text('Draft safeguarding wording. A designated safeguarding lead must approve it') && await t.text('none of these organisations has reviewed or endorsed it'));
+    ok('It says it is a draft, and that no one has endorsed it', await t.text('Draft version 0.2') && !(await t.text('Draft safeguarding wording')) && await t.text('none of these organisations has reviewed or endorsed it'));
     for (const [n, f, min] of [['Download the booklet', 'booklet.pdf', 50000], ['Download the poster', 'poster.pdf', 10000], ['Download the graphic', 'graphic.png', 10000]]) { const [d] = await Promise.all([t.page.waitForEvent('download'), t.link(n).click()]); await d.saveAs(`${outDir}/framework-${f}`); ok(`Framework ${f} downloads`, fs.statSync(`${outDir}/framework-${f}`).size > min && d.suggestedFilename().endsWith(f)); }
     ok('The framework sends nothing and has no errors', t.sent.length === 0 && !t.errors.length, t.errors); await t.ctx.close();
   },
