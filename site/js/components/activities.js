@@ -2,6 +2,7 @@
 import { h, fill, rich, paragraphs, bullets, focusOn, nextId } from '../lib/dom.js';
 import { noteField, radioGroup, stepper } from './fields.js';
 import { quizResult } from '../lib/completion.js';
+import { concernPanel } from './concern.js';
 
 export function note(b, { store }) {
   return h('div.block', null, h('h2', null, b.title), paragraphs(b.text), noteField({ label: b.label, value: store.state[b.key], onInput: v => store.set({ [b.key]: v }) }));
@@ -39,17 +40,16 @@ export function order(b, { store }) {
 
 export function classify(b, { store }) {
   const tally = h('p.tally', { role: 'status' });
-  const right = (it, v) => v === it.answer || v === it.also;
   const count = () => {
     const a = store.state[b.key]; const n = Object.keys(a).length;
-    tally.textContent = n ? `${b.items.filter((it, i) => a[i] && right(it, a[i])).length} right of ${n} answered` : `${b.items.length} activities`;
+    tally.textContent = n ? `${b.items.filter((it, i) => a[i] === it.answer).length} right of ${n} answered` : `${b.items.length} activities`;
   };
   const rows = b.items.map((it, i) => {
     const reply = h('p.classify-reply', { role: 'status' });
     const show = v => {
-      if (!v) return; const ok = right(it, v);
+      if (!v) return; const ok = v === it.answer;
       reply.className = `classify-reply ${ok ? 'is-right' : 'is-wrong'}`;
-      fill(reply, h('strong', null, ok ? (v === it.also ? 'Also accepted. ' : 'Right. ') : `Not quite: this is ${b.categories.find(c => c.id === it.answer).long}. `), it.why);
+      fill(reply, h('strong', null, ok ? 'Right. ' : `Not quite: this is ${b.categories.find(c => c.id === it.answer).long}. `), it.why);
     };
     show(store.state[b.key][i]);
     return h('div.classify-row', null, radioGroup({ legend: it.text, value: store.state[b.key][i], cls: 'segmented', options: b.categories.map(c => ({ value: c.id, label: c.label })),
@@ -96,7 +96,7 @@ export function guidedPrompts(b, { store, refresh }) {
   return h('div.practice', null, h('div.practice-case', null, caseFile), h('div.practice-work', null, h('p.quiet', null, b.notice), panel));
 }
 
-export function quiz(b, { store, refresh, go }) {
+export function quiz(b, { store, course, refresh, go }) {
   const root = h('div.block.quiz'); const answers = () => store.state[b.key]; const letters = 'ABCD';
   let current = b.questions.findIndex((_, i) => !answers()[i]?.revealed); if (current < 0) current = 0; let nudge = false;
   const draw = focus => {
@@ -107,17 +107,18 @@ export function quiz(b, { store, refresh, go }) {
       stepper({ label: 'Questions', noun: 'Question', count: b.questions.length, current: i, onPick: move,
         stateOf: n => { const x = answers()[n]; return x?.revealed ? (x.pick === b.questions[n].answer ? { kind: 'done', label: 'answered correctly' } : { kind: 'missed', label: 'answered, not correct' }) : { kind: x ? 'started' : 'todo', label: x ? 'chosen, not checked' : 'not answered' }; } }),
       radioGroup({ value: a.pick, disabled: a.revealed, legendClass: 'question', error: nudge && 'Choose an answer first.',
-        legend: [h('span.question-meta', null, `Question ${i + 1} of ${b.questions.length}`, q.critical && `. ${q.critical}: must be correct to complete`), h('span', { 'data-focus': 'question' }, q.q)],
+        legend: [h('span.question-meta', null, `Question ${i + 1} of ${b.questions.length}`, a.revealed && q.critical && `. ${q.critical}`), h('span', { 'data-focus': 'question' }, q.q)],
         options: q.options.map((label, n) => ({ value: n, mark: letters[n], label, cls: a.revealed ? (n === q.answer ? 'is-answer' : n === a.pick ? 'is-missed' : 'is-other') : null, note: a.revealed ? (n === q.answer ? 'Correct answer' : n === a.pick ? 'Your answer' : null) : null })),
         onChange: v => { nudge = false; store.setItem(b.key, i, { pick: v, revealed: false }); root.querySelector('.field-error')?.remove(); root.querySelector('.has-error')?.classList.remove('has-error'); } }),
-      ...(a.revealed ? [h('div.model', { 'data-focus': 'feedback', class: right ? 'is-right' : 'is-wrong' }, h('h2.model-title', null, right ? 'Correct' : `Not quite. The answer is ${letters[q.answer]}.`), h('p', null, q.why))] : []),
+      ...(a.revealed ? [h('div.model', { 'data-focus': 'feedback', class: right ? 'is-right' : 'is-wrong' }, h('h2.model-title', null, right ? 'Correct' : `Not quite. The answer is ${letters[q.answer]}.`), h('p', null, q.why), q.critical && !right && h('p.again', null, h('strong', null, 'You need this one to complete the course. '), left < 0 ? 'You can answer it again from your results.' : 'You can answer it again from your results, once you have checked all five.')),
+        ...(q.concern ? [concernPanel(course.concern)] : [])] : []),
       h('div.actions', null,
         !a.revealed && h('button.btn.btn-primary', { type: 'button', onclick: () => {
           if (answers()[i]?.pick === undefined) { nudge = true; draw(); root.querySelector('input')?.focus(); return; }
           store.setItem(b.key, i, { revealed: true }); refresh(); draw('feedback'); } }, 'Check my answer'),
         a.revealed && left >= 0 && h('button.btn.btn-primary', { type: 'button', onclick: () => move(b.questions.findIndex((_, n) => n > i && !answers()[n]?.revealed) >= 0 ? b.questions.findIndex((_, n) => n > i && !answers()[n]?.revealed) : left) }, 'Next question'),
         a.revealed && left < 0 && h('button.btn.btn-primary', { type: 'button', onclick: () => { store.set(s => ({ completed: { ...s.completed, quiz: true } })); go(b.resultsLesson); } }, 'See my results')),
-      !a.revealed ? h('p.quiet', null, 'One attempt per question. The point is to learn from the answer.') : '');
+      !a.revealed ? h('p.quiet', null, 'One attempt per question. The two needed for completion can be answered again afterwards.') : '');
     if (focus) focusOn(root.querySelector(`[data-focus="${focus}"]`));
   };
   draw(); return root;

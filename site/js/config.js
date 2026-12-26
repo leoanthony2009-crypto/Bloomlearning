@@ -10,3 +10,8 @@ export const SITE = {
 // Add a custom domain here when one is connected.
 export const LIVE_HOSTS = ['bloomlearninglab.netlify.app', 'bloomlearninglabs.netlify.app'];
 export const isLive = LIVE_HOSTS.includes(location.hostname);
+
+// Registering a certificate stores a learner's name, so it is offered only when the site can say
+// who runs BLOOM and who will act on a request to remove a record. Fill in both to open it.
+export const REGISTER = { operator: '', contact: '' };
+export const registrationOpen = !!(REGISTER.operator && REGISTER.contact);

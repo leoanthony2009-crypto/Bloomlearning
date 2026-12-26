@@ -56,13 +56,26 @@ export default {
   external: {
     name: 'POUI GPT', url: 'https://chatgpt.com/g/g-696d4b9b682c8191b00cce3da28a61bc-poui-gpt-1-3', host: 'chatgpt.com, run by OpenAI',
   },
+  // Shown wherever the course reaches a real concern: lessons 5, 9 and 10, the poster and the handout.
+  // `draft` prints a label until a safeguarding authority in Trinidad and Tobago has approved the wording. Remove it only then.
+  concern: {
+    draft: 'Draft wording, awaiting local safeguarding approval',
+    title: 'Real concern about a child? Stop. Do not use AI.',
+    steps: ['In immediate danger, call the police.', 'Tell your principal now, and follow your school’s procedure.'],
+    place: 'In Trinidad and Tobago',
+    contacts: [['Police', ['999']], ['Children’s Authority', ['996', '800-2014']]],
+    duty: 'A teacher with reasonable grounds to believe that a sexual offence has been committed against a child must report it to the police as soon as reasonably practicable. Telling a colleague may not be enough.',
+    source: 'Sexual Offences Act, section 31. Numbers checked in December 2026.',
+    elsewhere: 'Elsewhere in the Caribbean, follow your own country’s law and reporting route.',
+  },
   pause: {
+    gate: { question: 'Is a real child possibly at risk?', answer: 'Do not open AI. Go straight to S.' },
     before: [
       { letter: 'P', name: 'Protect privacy', short: 'Never enter identifiable or sensitive information. In a small community, removing a name is not enough.' },
       { letter: 'A', name: 'Ask why AI is needed', short: 'What am I actually trying to achieve?' }],
     after: [
       { letter: 'U', name: 'Use professional judgement', short: 'Output is a suggestion, not a decision.' },
-      { letter: 'S', name: 'Safeguard through human systems', short: 'Follow approved procedure, immediately.' },
+      { letter: 'S', name: 'Safeguard through human systems', short: 'At any point, follow approved procedure immediately.' },
       { letter: 'E', name: 'Ensure human connection remains central', short: 'AI works behind the scenes, never in the relationship.' }],
   },
 };

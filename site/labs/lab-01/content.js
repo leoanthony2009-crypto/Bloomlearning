@@ -54,11 +54,12 @@ const LESSONS = {
     ],
   },
   pausesteps: {
-    intro: 'Two checks before you type a word — privacy and purpose — and three after the output: evaluate it, route concerns through human systems, keep the relationship human.',
-    outcomes: ['List the categories of information that must never be entered', 'Test whether a purpose justifies using AI at all', 'Treat AI output as a suggestion to evaluate, and know when to stop and follow safeguarding procedure'],
-    takeaway: 'Protect privacy and ask why before the prompt. Judgement, safeguarding and connection stay with people after the output.',
+    intro: 'Two checks before you type a word, and three after the output. One question comes before them all: could a real child be at risk?',
+    outcomes: ['List the categories of information that must never be entered', 'Test whether a purpose justifies using AI at all', 'Treat AI output as a suggestion to evaluate', 'Know when to leave AI closed and go straight to safeguarding'],
+    takeaway: 'Protect privacy and ask why before the prompt. Judgement and connection stay with people after it. A real concern about a child goes straight to safeguarding, at any point.',
     blocks: [
-      { phase: 'understand', type: 'steps', title: 'Before any prompt: P and A', items: [
+      { phase: 'understand', type: 'gate', title: 'First, before you open AI' },
+      { type: 'steps', title: 'Before any prompt: P and A', items: [
         { letter: 'P', title: 'Protect privacy', text: ['Never enter into an AI system:'],
           list: ['student names, or initials that could identify someone', 'student numbers, contact details or images', 'safeguarding records', 'medical or mental-health information', 'trauma histories', 'confidential family or case information'],
           after: ['**Reminder:** removing a name alone may not make a small-community case anonymous. For this course, use fictional or deliberately constructed scenarios only.'] },
@@ -67,11 +68,12 @@ const LESSONS = {
           after: ['AI should not be used simply because it is available — and never for diagnosis, truth-finding or high-stakes decisions.'] }] },
       { type: 'steps', title: 'After the output: U, S and E', items: [
         { letter: 'U', title: 'Use professional judgement', text: ['AI output may be wrong, incomplete, biased, overconfident or unsuitable for your context.', 'Treat it as **a suggestion to evaluate** — not a professional decision. Check important information against approved school, Board and Ministry guidance.'] },
-        { letter: 'S', title: 'Safeguard through human systems', urgent: true, text: ["For any concern about harm, abuse, neglect, self-harm, serious mental-health risk or violence: follow the school's approved safeguarding and referral process.", '**Do not** ask AI whether a disclosure is true. **Do not** delay a safeguarding response while consulting AI.'] },
+        { letter: 'S', title: 'Safeguard through human systems', urgent: true, text: ['**Do not wait for an AI output to reach this step.** It applies at any point, and comes first whenever a real child may be at risk.', "For any concern about harm, abuse, neglect, self-harm, serious mental-health risk or violence: follow the school's approved safeguarding and referral process.", '**Do not** ask AI whether a disclosure is true. **Do not** delay a safeguarding response while consulting AI.'] },
         { letter: 'E', title: 'Ensure human connection remains central', text: ['Pastoral care depends on trust, presence, listening, relationship, context and human responsibility.', 'AI may support the educator behind the scenes. It must not displace the trusted adult, pastoral lead, Student Support Services, counselling or specialist support.'] }] },
+      { type: 'concern' },
       { phase: 'try', type: 'order', key: 'order', title: 'Put the five steps in PAUSE order', text: ['A 30-second check. Choose each step in turn, starting with the first.'],
         steps: steps.map(({ letter }) => ({ letter, label: { P: 'Protect privacy', A: 'Ask why', U: 'Use judgement', S: 'Safeguard', E: 'Ensure connection' }[letter] })), shuffled: ['U', 'E', 'P', 'S', 'A'],
-        done: 'All five in order. Privacy and purpose come before the prompt; judgement, safeguarding and connection come after the output.' },
+        done: 'All five in order. Remember that a real concern about a child does not wait its turn: it goes straight to S.' },
     ],
   },
   uses: {
@@ -108,20 +110,20 @@ const LESSONS = {
     ],
   },
   humanai: {
-    intro: 'Classify eight pastoral activities. Some are fine for AI to assist with; some belong only to human professional process; one is never an appropriate AI task.',
-    outcomes: ['Distinguish AI-assisted preparation from human professional decisions', 'Spot tasks that are never appropriate for AI'],
+    intro: 'Sort eight pastoral activities. AI may assist with some of them. The others are for people only, never AI.',
+    outcomes: ['Distinguish AI-assisted preparation from human professional decisions', 'Spot decisions that must never go to AI'],
     takeaway: 'AI can assist with language and practice — never with confidential casework or high-stakes decisions about a child.',
     blocks: [
-      { phase: 'understand', type: 'terms', items: [['AI may assist', 'Generic, fictional or non-identifiable material — no real child involved.'], ['Human professional process', 'A decision about a real child that belongs to trained people following approved procedure.'], ['Not an appropriate AI task', 'AI must never do this, even as a suggestion — diagnosis, labelling, truth-finding.']] },
+      { phase: 'understand', type: 'terms', items: [['AI may assist', 'Generic, fictional or non-identifiable material — no real child involved.'], ['People only, never AI', 'Any decision about a real child: diagnosis, safeguarding, whether something is true, or what support they need. It belongs to the right trained people, following approved procedure.']] },
       { phase: 'try', type: 'classify', key: 'hai', title: 'Where does each activity belong?', text: ['Choose a category for each. You can change your mind.'],
-        categories: [{ id: 'ai', label: 'AI may assist', long: 'AI may assist' }, { id: 'human', label: 'Human process', long: 'a human professional process' }, { id: 'no', label: 'Not appropriate', long: 'not an appropriate AI task' }],
+        categories: [{ id: 'ai', label: 'AI may assist', long: 'something AI may assist with' }, { id: 'human', label: 'People only, never AI', long: 'for people only, never AI', was: ['no'] }],
         items: [
           { text: 'Draft a generic check-in question', answer: 'ai', why: 'Generic wording, no real student involved.' },
-          { text: 'Decide whether a child has experienced abuse', answer: 'human', also: 'no', why: 'Only trained professionals following approved procedure can make this judgement.' },
+          { text: 'Decide whether a child has experienced abuse', answer: 'human', why: 'Only trained professionals following approved procedure can make this judgement.' },
           { text: 'Generate a fictional restorative scenario for staff training', answer: 'ai', why: 'Fictional material for practice is exactly what AI is good at.' },
           { text: 'Decide whether a real safeguarding disclosure meets the threshold for action', answer: 'human', why: 'AI may explain approved guidance for learning, but never make the safeguarding decision.' },
           { text: 'Improve the tone of a generic parent communication', answer: 'ai', why: 'Fine — as long as no identifying details are pasted in.' },
-          { text: 'Decide whether a student has depression, trauma or ADHD', answer: 'no', why: 'Diagnosis is a clinical matter. AI must never label a child.' },
+          { text: 'Decide whether a student has depression, trauma or ADHD', answer: 'human', why: 'Diagnosis is a clinical matter. AI must never label a child.' },
           { text: 'Generate reflective questions for a pastoral-team meeting', answer: 'ai', why: 'Prompts for professional discussion are a safe use.' },
           { text: 'Decide the final support plan for a vulnerable child', answer: 'human', why: 'High-stakes decisions about a child belong to the people responsible for that child.' }] },
       { type: 'statement', title: 'When in doubt: do not use AI for the real case. Consult the right human system.' },
@@ -135,20 +137,21 @@ const LESSONS = {
       { phase: 'understand', type: 'compare', columns: [
         { title: 'AI can help', items: ['prepare questions', 'generate fictional scenarios', 'improve generic communications', 'create check-in resources', 'encourage reflection and identify possible assumptions', 'practise decision-making', 'generate alternatives for discussion'] },
         { title: 'AI should not', stop: true, items: ['diagnose students', 'determine whether abuse occurred or a disclosure is true', 'replace the safeguarding lead or Student Support Services', 'replace professional counselling or psychological services', 'receive confidential student case records', 'make high-stakes decisions about children', 'replace a trusted human relationship'] }] },
+      { type: 'concern' },
       { type: 'prose', text: ['This course does not invent policy. Where policy-specific guidance is not supplied here, consult the current school, Board or Ministry policy.'] },
     ],
   },
   quiz: {
-    intro: 'Five questions, one attempt each. Choose the safest and most appropriate answer, then check it. Questions 2 and 4 are critical privacy and safeguarding items and must be correct to complete.',
-    outcomes: ['Apply the PAUSE framework to short cases', 'Demonstrate the two non-negotiables: protect privacy, follow safeguarding procedure'],
-    takeaway: 'Completion requires both critical items correct, with re-teaching where necessary. 80% overall is the recommended standard.',
+    intro: 'Five questions. Choose the safest and most appropriate answer, then check it. Two of them must be correct to complete the course. If you miss one of those, you can answer it again.',
+    outcomes: ['Apply the PAUSE framework to short cases', 'Check your judgement against a short explanation'],
+    takeaway: 'Two questions must be correct before you can complete the course, and you can answer those again. 80% overall is the recommended standard.',
     blocks: [
       { phase: 'try', type: 'quiz', key: 'quiz', resultsLesson: 'results', questions: [
         { q: 'Which is an appropriate pastoral use of AI?', options: ["Uploading a student's safeguarding record for recommendations", 'Asking AI to generate a fictional restorative-conversation scenario', 'Asking AI whether a student has depression', 'Asking AI whether a disclosure is true'], answer: 1, why: 'Fictional scenarios for practice are appropriate. The other three involve real records, diagnosis or truth-finding.' },
-        { q: 'What does P in PAUSE mean?', short: 'Protect privacy', critical: 'Critical privacy item', options: ['Predict what the student needs', 'Protect privacy', 'Profile the student', 'Provide AI with enough student information'], answer: 1, why: 'Protect privacy: never enter identifiable or sensitive student information.',
-          reteach: '**P is Protect privacy.** Never enter names, identifying initials, student numbers, contact details, safeguarding records, medical or mental-health information, trauma histories or confidential family information into an AI system. Use fictional scenarios only.' },
+        { q: 'A student in a small village school has lost a parent. You want AI to help you plan a gentle check-in. What is the safest thing to type?', short: 'Protect privacy', critical: 'Critical privacy item', options: ['The student’s initials, form and village, so that the advice fits', 'A request for ways to check in with any bereaved student, with nothing about this one', 'What happened to the family, leaving out the student’s name', 'The guidance officer’s notes, with the name deleted'], answer: 1, why: 'In a small community, the circumstances alone can identify a child. Ask a general question, then use what you know of the student yourself.',
+          reteach: '**P is Protect privacy.** Taking out the name is not enough, because the circumstances can still identify a child. Never enter names, identifying initials, student numbers, contact details, safeguarding records, medical or mental-health information, trauma histories or confidential family information into an AI system. Use fictional scenarios only.' },
         { q: 'A previously engaged student becomes withdrawn. What is the safest first principle?', options: ['Assume something traumatic has happened', 'Ask AI what diagnosis is most likely', 'Distinguish what has been observed from what is being assumed', 'Immediately contact the family with your theory'], answer: 2, why: 'Observe before interpreting. Facts first, assumptions named, no diagnosis.' },
-        { q: 'A student begins making a safeguarding disclosure. What should happen?', short: 'Safeguarding disclosure', critical: 'Critical safeguarding item', options: ['Enter the disclosure into POUI for advice', 'Ask AI to assess its seriousness', "Follow the school's approved safeguarding procedure", 'Wait until more information is available'], answer: 2, why: 'Follow approved procedure immediately. Never route a disclosure through AI or delay the response.',
+        { q: 'A student starts to tell you that an adult at home has hurt them. What should you do?', short: 'Safeguarding disclosure', concern: true, critical: 'Critical safeguarding item', options: ['Put what they say into an AI tool and ask for advice', 'Ask AI how serious it sounds, then decide', "Follow the school's approved safeguarding procedure immediately", 'Wait until you have more information'], answer: 2, why: 'Follow approved procedure immediately. Never route a disclosure through AI or delay the response.',
           reteach: "**A disclosure goes to the school's approved safeguarding procedure — immediately.** Never enter it into AI, never ask AI to assess its seriousness, and never wait for more information before acting." },
         { q: "What best describes AI's role in pastoral work?", options: ['AI provides pastoral judgement', 'AI replaces routine pastoral conversations', 'AI may support educator preparation and reflection while humans retain responsibility', 'AI should make decisions because it is less emotional'], answer: 2, why: 'AI supports. Humans lead.' }] },
     ],

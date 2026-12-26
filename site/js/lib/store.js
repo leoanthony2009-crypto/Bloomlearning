@@ -46,7 +46,7 @@ const byIndex = (raw, items, one) => {
 };
 const SANITISERS = {
   guidedPrompts: (raw, b) => byIndex(raw, b.prompts, v => (typeof v === 'object' ? { answer: text(v.answer), hint: v.hint === true, revealed: v.revealed === true } : null)),
-  classify: (raw, b) => byIndex(raw, b.items, v => (b.categories.some(c => c.id === v) ? v : null)),
+  classify: (raw, b) => byIndex(raw, b.items, v => b.categories.find(c => c.id === v || c.was?.includes(v))?.id),
   quiz: (raw, b) => byIndex(raw, b.questions, (v, q) => {
     const valid = Number.isInteger(v.pick) && v.pick >= 0 && v.pick < q.options.length;
     return valid ? { pick: v.pick, revealed: v.revealed === true } : null;
@@ -72,11 +72,6 @@ export function createStore(course, storage = safeStorage()) {
     clear() {
       store.state = emptyState();
       try { storage?.removeItem(storageKey); storage?.removeItem(storageKey + '-seq'); } catch { /* nothing stored */ }
-    },
-    nextLocalId() {
-      let n = 1;
-      try { n = (parseInt(storage?.getItem(storageKey + '-seq'), 10) || 0) + 1; storage?.setItem(storageKey + '-seq', String(n)); } catch { /* keep 1 */ }
-      return `${course.credentialPrefix}-L${String(n).padStart(4, '0')}`;
     },
   };
   function save() {

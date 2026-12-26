@@ -1,13 +1,13 @@
 import { h } from '../lib/dom.js';
 import { courseId, pathway } from '../components/shell.js';
-import { pauseDiagram, pauseCaption } from '../components/pause.js';
-import { completedCount, lessonsOf, nextLesson } from '../lib/completion.js';
+import { pauseDiagram, pauseCaption, pauseGate } from '../components/pause.js';
+import { completedCount, lessonsOf, nextLesson, toRecheck } from '../lib/completion.js';
 
 // Start or resume, worded from what is actually saved in this browser.
 export function startAction(lab, course, store) {
   if (!store?.hasProgress()) return { href: `#${lab.slug}-${lab.modules[0].lessons[0].id}`, label: 'Start learning', note: 'No account needed. Progress is saved in this browser.' };
-  const n = completedCount(course, store.state), total = lessonsOf(course).length, next = nextLesson(course, store.state);
-  return { href: `#${lab.slug}-${next.id}`, label: n === total ? 'View my certificate' : 'Resume learning', note: n === total ? `You have completed all ${total} lessons.` : `${n} of ${total} lessons completed. Next: ${next.title}.`, next: n < total && `Next: ${next.title}.` };
+  const n = completedCount(course, store.state), total = lessonsOf(course).length, next = nextLesson(course, store.state), again = next.blocks?.some(b => b.type === 'results') && toRecheck(course, store.state);
+  return { href: `#${lab.slug}-${next.id}`, label: n === total ? 'View my certificate' : 'Resume learning', note: n === total ? `You have completed all ${total} lessons.` : again ? `${n} of ${total} lessons completed. ${again > 1 ? `${again} questions need` : 'One question needs'} answering again.` : `${n} of ${total} lessons completed. Next: ${next.title}.`, next: n < total && `Next: ${next.title}.` };
 }
 
 // One catalogue entry per lab. Everything in it comes from the lab's manifest.
@@ -34,7 +34,7 @@ export function home({ labs }) {
     h('section.hero.wrap', null, h('h1', null, 'Professional learning for the adults children rely on.'),
       h('div.hero-row', null, h('p.lead', null, 'Short, practical courses for educators in Trinidad and Tobago and the wider Caribbean.'),
         h('div', null, h('div.actions', null, h('a.btn.btn-primary.btn-large', { href: go.href }, go.label), h('a.quiet-link', { href: `#${lab.slug}` }, `About ${lab.number}`)), h('p.start-note', null, go.note)))),
-    h('section.stage', { id: 'pause', 'aria-labelledby': 'pause-title' }, h('div.wrap', null, h('div.stage-head', null, h('h2', { id: 'pause-title' }, 'AI supports. Humans lead.'), h('p', null, 'PAUSE is the five-step check at the heart of Lab 01. Two steps come before you type a word. Three come after AI has answered.')), pauseDiagram(lab.pause), pauseCaption())),
+    h('section.stage', { id: 'pause', 'aria-labelledby': 'pause-title' }, h('div.wrap', null, h('div.stage-head', null, h('h2', { id: 'pause-title' }, 'AI supports. Humans lead.'), h('p', null, 'PAUSE is the five-step check at the heart of Lab 01. Two steps come before you type a word. Three come after AI has answered.')), pauseGate(lab.pause), pauseDiagram(lab.pause), pauseCaption())),
     h('section.wrap.catalogue', { 'aria-labelledby': 'courses-title' }, h('div.section-head', null, h('h2', { id: 'courses-title' }, 'Courses'), h('p', null, 'New labs join this catalogue once they are ready to take.')), h('ul.entries', null, labs.map(catalogueEntry))),
     h('section.wrap.method', null, h('h2', null, 'Judgement grows with practice.'), h('ol', null, METHOD.map(([t, d]) => h('li', null, h('h3', null, t), h('p', null, d))))),
     h('section.promises', null, h('div.wrap', null, h('h2', null, 'Built for work that depends on trust.'), h('ul', null, PROMISES.map(([t, d]) => h('li', null, h('h3', null, t), h('p', null, d)))))),

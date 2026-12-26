@@ -32,6 +32,16 @@ li::marker{color:var(--teal-line)}
 .step-letter{font:600 2.75rem/1 var(--serif);color:var(--ink)}
 .step h3{font-size:var(--t-lead)}
 .is-urgent{border-top:var(--line) solid var(--red)}
+/* A real concern about a child. The red tint is used for nothing else in a lesson. */
+.pause-gate{max-width:var(--measure);padding:.875rem var(--s2);background:var(--red-tint);color:var(--ink);border-radius:var(--radius)}
+.concern{max-width:var(--measure);padding:var(--s3);background:var(--red-tint);border-radius:var(--radius)}
+.pause-gate+.pause{margin-top:var(--s4)}
+.concern>*+*{margin-top:var(--s2)}.concern>h2:not(:first-child){margin-top:var(--s2)!important}.concern h2{font-size:var(--t-h2);text-wrap:balance}.concern h3{font:600 var(--t-body)/1.4 var(--sans)}
+.concern ol{padding-left:1.5rem;display:grid;gap:.375rem}.concern ol li::marker{color:var(--ink);font-weight:600}
+.concern-draft{width:fit-content;padding:.125rem .625rem;border:1.5px dashed var(--red);border-radius:var(--radius);font-size:var(--t-small);font-weight:600;color:var(--red)}
+.concern-contacts{list-style:none;border-block:1px solid var(--red)}.concern-contacts li+li{border-top:1px solid var(--rule)}
+.concern-contacts li{display:flex;flex-wrap:wrap;align-items:center;column-gap:.5rem}.concern-contacts span{flex:1 1 8rem}
+.concern-contacts a{display:inline-flex;align-items:center;min-height:var(--target);font-weight:600;color:var(--ink)}
 .uses{list-style:none}.uses>li+li{margin-top:var(--s5)}
 .uses h2{font-size:var(--t-lead)}
 .prompt{padding:var(--s2) var(--s3);background:var(--panel);border-radius:var(--radius)}

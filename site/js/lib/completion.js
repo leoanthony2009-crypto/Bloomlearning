@@ -46,7 +46,7 @@ export function requirements(course, state) {
       const q = quizResult(block, state);
       detail = `${q.answered} of ${q.total} answered` + (q.answered === q.total ? (met ? ', both critical items correct' : ', critical item to re-check') : '');
     }
-    return { ...rule, met, detail, lesson: lesson.id };
+    return { ...rule, met, detail, lesson: resumeAt(course, lesson, state).id };
   });
 }
 
@@ -60,4 +60,18 @@ export function quizResult(block, state) {
   return { total, answered, score, percent: Math.round((score / total) * 100), critical };
 }
 
-export const nextLesson = (course, state) => lessonsOf(course).find(l => lessonStatus(course, l, state) !== 'complete') || lessonsOf(course).at(-1);
+// How many critical questions were missed, once every question in the check has been answered.
+export function toRecheck(course, state) {
+  const quiz = activitiesOf(course).find(a => a.type === 'quiz'); if (!quiz) return 0;
+  const r = quizResult(quiz.block, state);
+  return r.answered === r.total ? r.critical.filter(c => c.state === 'wrong').length : 0;
+}
+// A finished check with a question to answer again picks up at the results, where that question is reopened.
+function resumeAt(course, lesson, state) {
+  const quiz = (lesson.blocks || []).find(b => b.type === 'quiz');
+  return quiz && toRecheck(course, state) ? lessonsOf(course).find(l => l.id === quiz.resultsLesson) : lesson;
+}
+export function nextLesson(course, state) {
+  const all = lessonsOf(course);
+  return resumeAt(course, all.find(l => lessonStatus(course, l, state) !== 'complete') || all.at(-1), state);
+}

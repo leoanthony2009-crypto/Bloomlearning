@@ -34,6 +34,8 @@ function wrap(t, face, size, max) {
 }
 export const HEXAGON = [[250, 22], [452, 137], [452, 363], [250, 478], [48, 363], [48, 137]];
 
+// A certificate made on the learner's device has this marker in place of an ID. It is the same for everyone, so it is never shown.
+export const localId = course => `${course.credentialPrefix}-L0001`;
 export const isLocalId = id => /-L\d+$/.test(id);
 export const verifyUrl = id => `${location.origin}/verify?id=${encodeURIComponent(id)}`;
 
@@ -63,7 +65,7 @@ export function layout({ name, id, issuedOn, commitment, course, qr }) {
   // The PAUSE line: solid for the educator, dashed beside it where AI drafts.
   const ly = 165; line(L, ly, 275, ly, 0.9, INK); line(98, ly + 2.4, 130, ly + 2.4, 0.5, OCHRE, [1.8, 1.4]);
   [['P', L], ['A', 62], ['U', 142], ['S', 186], ['E', 230]].forEach(([c, x]) => text(c, x, ly - 3, 8, 'serif'));
-  [['Issued', issuedOn, L], ['Learning time', `About ${course.minutes} minutes, self-paced`, 72], ['Credential ID', id, 142], ['Course', `${course.code} ${course.version}`, 200]].forEach(([k, v, x]) => { text(k, x, 178, 3.6, 'sans', SOFT); text(v, x, 183.4, 4.2, 'bold'); });
+  [['Issued', issuedOn, L], ['Learning time', `About ${course.minutes} minutes, self-paced`, 72], isLocalId(id) ? ['Online record', 'Not registered online', 142] : ['Credential ID', id, 142], ['Course', `${course.code} ${course.version}`, 200]].forEach(([k, v, x]) => { text(k, x, 178, 3.6, 'sans', SOFT); text(v, x, 183.4, 4.2, 'bold'); });
   lines('Records course completion only. It is not accredited CPD and does not confer clinical, counselling, safeguarding-specialist or regulated professional competence.', L, 195, 3.5, 4.6, 253, 'sans', SOFT);
 
   badge(ops, R, 48, 50, course.number);
@@ -73,7 +75,7 @@ export function layout({ name, id, issuedOn, commitment, course, qr }) {
     text('Scan to verify', R, 120, 4.2, 'bold', INK, 'center');
   } else {
     text('Local record', R, 88, 4.6, 'bold', INK, 'center');
-    ['Made on the learner’s device.', 'Not registered online.'].forEach((t, i) => text(t, R, 94.4 + i * 5.4, 4, 'sans', SOFT, 'center'));
+    text('Made on the learner’s device.', R, 94.4, 4, 'sans', SOFT, 'center');
   }
   return ops;
 }

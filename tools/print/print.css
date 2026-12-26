@@ -7,16 +7,22 @@ body{width:210mm;height:297mm;background:#fff;color:#163047;font:400 11pt/1.42 '
 .mark em{margin-left:auto;font-style:normal;font-size:10pt;color:#4A5B69}
 h1,h2{font-family:'Source Serif 4';font-weight:600}ol{list-style:none}
 .foot{margin-top:auto;padding-top:4mm;border-top:.3mm solid #C9CFD0;font-size:9.5pt;color:#4A5B69;display:flex;justify-content:space-between;gap:8mm}
-.poster h1{font-size:50pt;line-height:1;margin-top:9mm}.poster .sub{font-size:19pt;margin-top:2mm}
-.poster .line{margin-top:11mm;padding-left:12mm;border-left:1.2mm solid}
+.poster h1{font-size:44pt;line-height:1;margin-top:5mm}.poster .sub{font-size:17pt;margin-top:1mm}
+.poster .line{margin-top:5mm;padding-left:12mm;border-left:1.2mm solid}
 .poster .when{font-size:13pt;font-weight:600;color:#4A5B69}
-.poster .line li{display:grid;grid-template-columns:23mm 1fr;align-items:center;min-height:27mm;position:relative}
+.poster .line li{display:grid;grid-template-columns:23mm 1fr;align-items:center;min-height:18.3mm;position:relative}
 .poster .line li::before{content:"";position:absolute;left:-15mm;width:4.8mm;height:4.8mm;border-radius:50%;background:#163047}
-.poster .l{font:600 50pt/1 'Source Serif 4'}.poster h2{font-size:21pt;line-height:1.15}.poster li p{font-size:13pt;line-height:1.35;margin-top:1mm}
-.poster .ai{margin:1mm 0 4mm -9.6mm;padding:3mm 0 3mm 9mm;border-left:1mm dashed #CD9B34;font-size:13pt;font-weight:600;color:#7A4F10}
-.poster .lead{font:600 19pt/1.2 'Source Serif 4';margin-top:9mm}
-.handout h1{font-size:25pt;line-height:1.1;margin-top:5mm}.handout .sub{margin-top:2mm;font-size:12pt}
-.handout h2{font-size:15pt;line-height:1.2;margin-bottom:2mm}.handout section{margin-top:6.5mm}
-.handout .steps li{display:grid;grid-template-columns:11mm 1fr;padding:1.7mm 0;border-top:.3mm solid #C9CFD0}.handout .l{font:600 19pt/1 'Source Serif 4'}
+.poster .l{font:600 40pt/1 'Source Serif 4'}.poster .line h2{font-size:18pt;line-height:1.15}.poster li p{font-size:12.5pt;line-height:1.35;margin-top:1mm}
+.poster .ai{margin:1mm 0 2mm -9.6mm;padding:1.6mm 0 1.6mm 9mm;border-left:1mm dashed #CD9B34;font-size:13pt;font-weight:600;color:#7A4F10}
+.poster .lead{font:600 17pt/1.2 'Source Serif 4';margin-top:5mm}
+.handout h1{font-size:23pt;line-height:1.1;margin-top:3mm}.handout .sub{margin-top:2mm;font-size:12pt}
+.handout h2{font-size:15pt;line-height:1.2;margin-bottom:2mm}.handout section{margin-top:4mm}
+.handout .steps li{display:grid;grid-template-columns:11mm 1fr;padding:1mm 0;border-top:.3mm solid #C9CFD0}.handout .l{font:600 19pt/1 'Source Serif 4'}
 .cols{display:grid;grid-template-columns:1fr 1fr;gap:9mm}.cols h2{padding-top:2.5mm;border-top:.9mm solid}.cols .stop{border-color:#A3271B}.cols ul{padding-left:4.5mm}.cols li{padding:.35mm 0}
-.write{height:9.5mm;border-bottom:.3mm solid #6A7985}
+.write{height:8mm;border-bottom:.3mm solid #6A7985}
+.gate{background:#F8E6E2;border-radius:1mm;padding:2.4mm 4mm}.concern{background:#F8E6E2;border-radius:1mm;padding:4mm 5mm}.concern p+p{margin-top:1.2mm}.concern .small{font-size:9.5pt}
+.draft{display:inline-block;border:.35mm dashed #A3271B;border-radius:1mm;padding:.3mm 2mm;margin-bottom:1.5mm;font-size:9.5pt;font-weight:600;color:#A3271B}
+.poster .gate{margin-top:5mm;font-size:14pt}.poster .concern{margin-top:6mm;font-size:11.5pt;line-height:1.35}.poster .concern h2{font-size:17pt}
+.handout .gate{margin-bottom:1.5mm}.handout section.concern{margin-top:4mm;font-size:10pt;line-height:1.35}.handout .concern h2{font-size:13pt;margin-bottom:1mm}
+.handout{font-size:10pt;line-height:1.36}.handout .sheet{padding:12mm 16mm 10mm}.handout .sub{font-size:11pt}.handout h2{font-size:13pt;margin-bottom:1mm}.handout .l{font-size:16pt}.handout .cols li{padding:0}.handout .cols h2{padding-top:1.5mm}.handout section.concern{font-size:9.5pt;padding:3mm 4mm}.handout .foot{padding-top:2.5mm}
+.poster .sheet{padding-top:11mm;padding-bottom:11mm}.poster .foot{margin-top:4mm}.poster li p{font-size:12pt}

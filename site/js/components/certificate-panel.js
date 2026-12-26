@@ -1,6 +1,7 @@
 import { h, fill, focusOn } from '../lib/dom.js';
 import { requirements, isComplete } from '../lib/completion.js';
-import { layout, toSvg, toPdf, qrMatrix, isLocalId, verifyUrl, printable } from '../lib/certificate.js';
+import { layout, toSvg, toPdf, qrMatrix, isLocalId, localId, verifyUrl, printable } from '../lib/certificate.js';
+import { REGISTER, registrationOpen } from '../config.js';
 import { registerCertificate } from '../lib/services.js';
 import { saveFile } from '../lib/save-file.js';
 
@@ -35,16 +36,16 @@ export function certificate(_, { store, course, go, refresh }) {
       err.textContent = name.length < 2 ? 'Enter your name as you want it to appear.' : !printable(name) ? 'The certificate can only print Latin letters and accents. Please enter your name in Latin letters.' : '';
       if (err.textContent) { input.setAttribute('aria-invalid', 'true'); input.focus(); return; }
       editing = false;
-      store.set(st => ({ name, credId: st.credId || store.nextLocalId(), issuedOn: st.issuedOn || today(), completed: { ...st.completed, cert: true } }));
+      store.set(st => ({ name, credId: st.credId || localId(course), issuedOn: st.issuedOn || today(), completed: { ...st.completed, cert: true } }));
       refresh(); draw('certificate');
-    } }, h('div.field', null, h('label', { for: 'learner-name' }, 'Name for your certificate'), h('p.field-privacy', { id: 'name-help' }, 'Used only to make your certificate. It stays in this browser unless you choose to register it.'), err, input),
+    } }, h('div.field', null, h('label', { for: 'learner-name' }, 'Name for your certificate'), h('p.field-privacy', { id: 'name-help' }, `Used only to make your certificate. It stays in this browser${registrationOpen ? ' unless you choose to register it' : ''}.`), err, input),
     h('div.actions', null, h('button.btn.btn-primary', { type: 'submit' }, 'Make my certificate')));
   };
 
   const finished = () => {
     const st = s(), local = isLocalId(st.credId); const status = h('p.response', { role: 'status' }); const art = h('div.certificate-frame');
     const ops = async () => layout({ name: st.name, id: st.credId, issuedOn: st.issuedOn, commitment: st.commit.trim(), course, qr: local ? null : await qrMatrix(verifyUrl(st.credId)) });
-    document.fonts.load("600 20px 'Source Serif 4'").catch(() => {}).then(() => document.fonts.ready).then(ops).then(o => fill(art, toSvg(o, `Certificate of completion for ${st.name}, ${course.title}, issued ${st.issuedOn}, credential ID ${st.credId}`)));
+    document.fonts.load("600 20px 'Source Serif 4'").catch(() => {}).then(() => document.fonts.ready).then(ops).then(o => fill(art, toSvg(o, `Certificate of completion for ${st.name}, ${course.title}, issued ${st.issuedOn}, ${local ? 'not registered online' : `credential ID ${st.credId}`}`)));
     const run = (busy, done, job) => async e => {
       const b = e.currentTarget; b.setAttribute('aria-disabled', 'true'); status.textContent = busy;
       try { await job(); status.textContent = done; } catch { status.textContent = 'That did not work. Check your connection and try again. Your certificate is still saved here.'; }
@@ -52,7 +53,7 @@ export function certificate(_, { store, course, go, refresh }) {
     };
     return h('section', { 'data-focus': 'certificate', 'aria-label': 'Your certificate' }, art,
       h('div.actions', null,
-        h('button.btn.btn-primary', { type: 'button', onclick: run('Making your PDF…', 'Certificate PDF ready.', async () => saveFile(`BLOOM-${course.slug}-certificate-${st.credId}.pdf`, await toPdf(await ops(), { title: `Certificate of completion: ${st.name}` }))) }, 'Download certificate (PDF)'),
+        h('button.btn.btn-primary', { type: 'button', onclick: run('Making your PDF…', 'Certificate PDF ready.', async () => saveFile(`BLOOM-${course.slug}-certificate${local ? '' : `-${st.credId}`}.pdf`, await toPdf(await ops(), { title: `Certificate of completion: ${st.name}` }))) }, 'Download certificate (PDF)'),
         h('button.btn', { type: 'button', onclick: run('Making your badge…', 'Badge ready.', async () => saveFile(`BLOOM-${course.slug}-badge.png`, await badgePng(course))) }, 'Download badge (PNG)')),
       status,
       h('p.quiet', null, 'The certificate and badge record course completion. They are not accredited CPD or evidence of professional competence.'),
@@ -64,6 +65,7 @@ export function certificate(_, { store, course, go, refresh }) {
 
   const registration = (st, local) => {
     if (!local) return h('section', null, h('h2', null, 'Registered online'), h('p', null, 'Anyone with your credential ID can confirm this certificate at:'), h('p.verify-link', null, h('a', { href: verifyUrl(st.credId) }, verifyUrl(st.credId))));
+    if (!registrationOpen) return '';
     const status = h('p.response', { role: 'status' });
     const btn = h('button.btn', { type: 'button', onclick: async () => {
       if (btn.getAttribute('aria-disabled')) return; btn.setAttribute('aria-disabled', 'true'); status.textContent = 'Registering…';
@@ -73,7 +75,7 @@ export function certificate(_, { store, course, go, refresh }) {
     } }, 'Register my certificate');
     return h('details.disclosure', null, h('summary', null, 'Register it online so others can verify it (optional)'),
       h('p', null, 'Registering adds a QR code and a web page where an employer can confirm the certificate. You do not need it to complete the course.'),
-      h('dl.facts', null, [['What is sent', 'Your name as printed, and the issue date'], ['Who receives it', 'BLOOM Learning Labs, on its website host, Netlify'], ['Who can see it', 'Anyone who has your credential ID'], ['How long it is kept', 'No deletion date is set at present']].map(([k, v]) => h('div', null, h('dt', null, k), h('dd', null, v)))),
+      h('dl.facts', null, [['What is sent', 'Your name as printed, and the issue date'], ['Who receives it', `${REGISTER.operator}, on the website host, Netlify`], ['Who can see it', 'Anyone who has your credential ID'], ['How long it is kept', 'Until you ask for it to be removed'], ['To have it removed', `Contact ${REGISTER.contact}`]].map(([k, v]) => h('div', null, h('dt', null, k), h('dd', null, v)))),
       h('div.actions', null, btn), status);
   };
   draw(); return root;
