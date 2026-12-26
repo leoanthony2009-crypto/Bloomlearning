@@ -8,3 +8,4 @@ export const ready = { name: 'Test Educator', screen: 'cert', openingNote: '', f
 export const midway = { ...ready, name: '', screen: 'poui', completed: done(ids.slice(0, 6)), poui: { 0: poui[0], 1: { answer: 'They may be guessing at a cause.', hint: false, revealed: false } }, quiz: {}, commit: '' };
 export const critMissed = { ...ready, screen: 'results', completed: done(ids.slice(0, 9)), quiz: { ...right, 1: { pick: 0, revealed: true }, 2: { pick: 0, revealed: true }, 3: { pick: 3, revealed: true } } };
 export const made = { ...ready, credId: 'BLL01-L0001', issuedOn: '26 December 2026', completed: { ...ready.completed, cert: true } };
+export const rewritten = { ...midway, draft: { 1: true }, redraft: { line: 'We have noticed some missed work.', why: 'It gives no cause.', compared: true } };

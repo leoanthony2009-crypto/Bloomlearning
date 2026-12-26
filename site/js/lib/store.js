@@ -8,7 +8,7 @@ const text = (v, max = 4000) => (typeof v === 'string' ? v.slice(0, max) : '');
 
 export const emptyState = () => ({
   screen: '', name: '', openingNote: '', forget: '', completed: {}, poui: {}, hai: {}, quiz: {},
-  commit: '', plan: {}, draft: {}, commitStep: '', order: [], credId: '', issuedOn: '',
+  commit: '', plan: {}, draft: {}, redraft: {}, commitStep: '', order: [], credId: '', issuedOn: '',
   rating: { stars: 0, useful: '', text: '', sent: false },
 });
 
@@ -34,6 +34,7 @@ export function sanitise(raw, course) {
   for (const { type, block } of activitiesOf(course)) {
     const value = SANITISERS[type]?.(raw[block.key], block);
     if (value !== undefined) s[block.key] = value;
+    if (block.rewrite) s[block.rewrite.key] = rewritten(raw[block.rewrite.key]);
   }
   const r = raw.rating || {};
   s.rating = { stars: [1, 2, 3, 4, 5].includes(r.stars) ? r.stars : 0, useful: text(r.useful, 60), text: text(r.text, 600), sent: r.sent === true && r.synced !== false };
@@ -43,6 +44,12 @@ export function sanitise(raw, course) {
 const byIndex = (raw, items, one) => {
   const out = {};
   if (raw && typeof raw === 'object') items.forEach((item, i) => { const v = raw[i] && one(raw[i], item); if (v) out[i] = v; });
+  return out;
+};
+const rewritten = v => {
+  const out = {};
+  for (const id of ['line', 'why']) { const t = text(v?.[id], 600); if (t) out[id] = t; }
+  if (v?.compared === true && out.line) out.compared = true;
   return out;
 };
 const SANITISERS = {

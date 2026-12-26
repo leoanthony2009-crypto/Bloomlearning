@@ -31,8 +31,8 @@ export default {
       { id: 'pause', minutes: 1, title: 'PAUSE: the five-step check' },
       { id: 'pausesteps', minutes: 3, title: 'PAUSE step by step' }] },
     { title: 'Practice', minutes: 19, lessons: [
-      { id: 'uses', minutes: 5, title: 'Four appropriate uses' },
-      { id: 'poui', minutes: 10, title: 'POUI practice: a fictional Form 3 scenario', requires: ['poui'] },
+      { id: 'uses', minutes: 6, title: 'Four appropriate uses' },
+      { id: 'poui', minutes: 9, title: 'POUI practice: a fictional Form 3 scenario', requires: ['poui'] },
       { id: 'humanai', minutes: 3, title: 'Human or AI? Decision challenge' },
       { id: 'boundary', minutes: 1, title: 'The boundary' }] },
     { title: 'Assessment', minutes: 7, lessons: [

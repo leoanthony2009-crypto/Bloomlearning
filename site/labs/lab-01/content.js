@@ -77,8 +77,8 @@ const LESSONS = {
     ],
   },
   uses: {
-    intro: 'Prepare, reflect, communicate, practise — four ways AI can support you behind the scenes. Then judge an AI-style draft for yourself.',
-    outcomes: ['Identify at least three appropriate uses of AI in pastoral work', 'Recognise the boundary attached to each use', 'Judge a draft before you use it'],
+    intro: 'Prepare, reflect, communicate, practise — four ways AI can support you behind the scenes. Then judge an AI-style draft and rewrite one line of it.',
+    outcomes: ['Identify at least three appropriate uses of AI in pastoral work', 'Recognise the boundary attached to each use', 'Judge a draft before you use it, and rewrite a line that is not safe to send'],
     takeaway: 'AI should help the adult think more clearly — not decide for the adult.',
     blocks: [
       { phase: 'understand', type: 'uses', items: [
@@ -93,9 +93,13 @@ const LESSONS = {
           { text: 'Your child has become withdrawn and is clearly unhappy at home.', change: true, why: 'It states a cause nobody has established. Say only what has been noticed.' },
           { text: 'Under Ministry policy, three late arrivals require a formal meeting.', change: true, why: 'This rule was made up for the exercise. AI can state a rule that does not exist with complete confidence, so check it or take it out.' },
           { text: 'We would like to arrange a time to talk together about attendance and missed work.', why: 'Clear, neutral and about working together.' },
-          { text: 'This pattern often points to anxiety or depression.', change: true, why: 'This hints at a diagnosis. That is never a job for AI, or for a letter home.' },
-          { text: 'Please suggest a day and time that suits you.', why: 'It gives the family some choice.' }],
-        after: 'The draft sounds kind and fluent, and half of it is unsafe to send. One question is left that AI cannot answer: is it safe to contact home at all?' },
+          { text: 'This pattern often points to anxiety or depression.', change: true, why: 'This hints at a diagnosis. That is never a job for AI, or for a letter home.' }],
+        after: 'The draft sounds kind and fluent, yet three of its five lines are unsafe to send. One question is left that AI cannot answer: is it safe to contact home at all?',
+        rewrite: { key: 'redraft', title: 'Now rewrite one line', text: 'Make this line safe to send. Keep it to one sentence.', from: 'Your child has become withdrawn and is clearly unhappy at home.',
+          label: 'Your version', whyLabel: 'Why is your version safer?', privacy: ['Fictional case.', ' Do not add details of a real child or family.'],
+          model: '“We have noticed that your child has missed some work and has been quieter in class this month.”',
+          why: 'It says only what staff have seen, gives no cause and leaves room for the family to explain.',
+          after: 'Yours does not need to match. Check that it states no cause, then change it above if you want to.' } },
     ],
   },
   poui: {
@@ -115,7 +119,6 @@ const LESSONS = {
           { q: 'What could be an appropriate first pastoral response?', hint: 'Describe what you have noticed, keep it private and non-judgemental, and leave the student in control of what they share.', model: 'A calm, private, non-judgemental check-in that describes what has been noticed and invites the student to talk if they wish. For example: "I\'ve noticed you\'ve seemed a little quieter recently and that you\'ve missed some work. I wanted to check how things are going and whether there is anything we can help with." It names observations, preserves dignity, avoids diagnosis and opens a human conversation.' },
           { q: 'What information should not be entered into an AI system?', hint: 'Think in categories rather than single items: identity, records, history.', model: 'Names and identifying details (including initials, student numbers, images and contact details); actual safeguarding information; medical or mental-health records; trauma histories; confidential family information — and anything that could identify a child in a small community, even with the name removed.' },
           { q: 'What would indicate that this situation should move beyond an ordinary pastoral check-in?', hint: 'When would a check-in stop being enough — and who would need to be involved?', model: "You do not need a disclosure or proof. Act on a reasonable concern. Signs include a safeguarding disclosure; any indication of immediate risk; a self-harm or serious mental-health concern; persistent, significant disengagement; or circumstances requiring Student Support Services or another approved referral route. At that point follow the school's approved procedure — do not ask AI whether the concern is serious enough." }] },
-      { phase: 'reflect', type: 'debrief', title: 'Run the case past PAUSE', text: ['Protect privacy, ask why, use judgement, safeguard through human systems, ensure connection. Which of the five did this case test most?'] },
       { type: 'external', title: 'Optional: continue with POUI GPT', text: ['You do not need this to finish the course. POUI GPT is a separate pastoral AI tool.'] },
     ],
   },

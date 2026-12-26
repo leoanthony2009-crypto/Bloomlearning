@@ -62,6 +62,7 @@ export function classify(b, { store }) {
 
 // A fluent, flawed draft. The learner marks what they would change, then compares line by line.
 export function critique(b, { store }) {
+  const started = () => b.rewrite && Object.keys(store.state[b.rewrite.key]).length > 0;
   const root = h('div.block.critique'); const marked = () => store.state[b.key];
   const draw = checked => {
     const right = b.lines.filter((l, i) => !!marked()[i] === !!l.change).length;
@@ -70,7 +71,31 @@ export function critique(b, { store }) {
         h('label.choice', null, h('input', { type: 'checkbox', checked: !!marked()[i], onchange: e => { store.set(s => { const next = { ...s[b.key] }; if (e.target.checked) next[i] = true; else delete next[i]; return { [b.key]: next }; }); } }), h('span.choice-text', null, l.text)),
         checked && h('p.classify-reply', null, h('strong', null, `${l.change ? 'Change it' : 'Keep it'}. `), l.why)))),
       h('div.actions', null, h('button.btn.btn-primary', { type: 'button', onclick: () => { draw(true); focusOn(root.querySelector('.tally')); } }, checked ? 'Compare again' : 'Compare my choices')),
-      checked ? [h('p.tally', null, `You agreed with the review on ${right} of ${b.lines.length} lines.`), h('p', null, b.after)] : '');
+      checked ? [h('p.tally', null, `You agreed with the review on ${right} of ${b.lines.length} lines.`), h('p', null, b.after), b.rewrite && rewriteLine(b.rewrite, { store })] : '');
+  };
+  draw(started()); return root;
+}
+
+// After the comparison, the learner rewrites one unsafe line and says why. Theirs comes first, then an example to compare.
+function rewriteLine(r, { store }) {
+  const root = h('section.rewrite', { 'aria-label': r.title }); const saved = () => store.state[r.key]; const keep = patch => store.set(s => ({ [r.key]: { ...s[r.key], ...patch } }));
+  const draw = (focus, missing = {}) => {
+    const field = (id, label, rows) => {
+      const errorId = `${r.key}-${id}-error`;
+      const f = noteField({ id: `${r.key}-${id}`, label, rows, value: saved()[id], describe: missing[id] && errorId, privacy: r.privacy, onInput: v => keep({ [id]: v }) });
+      return [f, missing[id] && h('p.field-error', { id: errorId, role: 'alert' }, missing[id])];
+    };
+    const compare = () => {
+      const short = id => (saved()[id] || '').trim().length < 10;
+      const gaps = { ...(short('line') && { line: 'Write your own version first, then compare.' }), ...(short('why') && { why: 'Say in a few words why your version is safer.' }) };
+      if (Object.keys(gaps).length) { draw(`#${r.key}-${gaps.line ? 'line' : 'why'}`, gaps); return; }
+      keep({ compared: true }); draw('.model');
+    };
+    fill(root, h('h3', null, r.title), h('p', null, r.text), h('blockquote.rewrite-from', null, r.from),
+      ...field('line', r.label, 2), ...field('why', r.whyLabel, 2),
+      saved().compared ? h('section.model', { 'aria-label': 'One safer version' }, h('h4', null, 'One safer version'), h('p', null, r.model), h('p', null, r.why), h('p.quiet', null, r.after))
+        : h('div.actions', null, h('button.btn.btn-primary', { type: 'button', onclick: compare }, 'Compare with an example')));
+    if (focus) { const el = root.querySelector(focus); if (el.matches('textarea')) el.focus(); else focusOn(el); }
   };
   draw(); return root;
 }
