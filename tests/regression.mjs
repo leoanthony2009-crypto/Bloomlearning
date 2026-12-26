@@ -52,6 +52,12 @@ const suites = {
     for (const id of ['pausesteps', 'boundary']) { await t.page.goto(BASE + '#lab-01-' + id); ok(`Reporting duty, numbers and draft label shown: ${id}`, await t.text('must report it to the police') && await t.link('800-2014').getAttribute('href') === 'tel:8002014' && await t.text('awaiting local safeguarding approval')); }
     await t.page.goto(BASE + '#lab-01-pause'); ok('The question comes before the diagram', await t.page.evaluate(() => !!(document.querySelector('.pause-gate').compareDocumentPosition(document.querySelector('.pause')) & 4))); await t.ctx.close();
   },
+  async 'learning framework'() {
+    const t = await open(); await t.link('Read the framework').click(); await t.page.waitForURL(/#framework$/); ok('Home leads to the framework', await t.h1() === 'The BLOOM Learning Framework' && await t.page.locator('.site-header [aria-current=page]').innerText() === 'Framework');
+    ok('It says it is a draft, and that no one has endorsed it', await t.text('Draft version 0.2') && await t.text('Draft safeguarding wording. A named local reviewer must approve it') && await t.text('none of these organisations has reviewed or endorsed it'));
+    for (const [n, f, min] of [['Download the booklet', 'booklet.pdf', 50000], ['Download the poster', 'poster.pdf', 10000], ['Download the graphic', 'graphic.png', 10000]]) { const [d] = await Promise.all([t.page.waitForEvent('download'), t.link(n).click()]); await d.saveAs(`${outDir}/framework-${f}`); ok(`Framework ${f} downloads`, fs.statSync(`${outDir}/framework-${f}`).size > min && d.suggestedFilename().endsWith(f)); }
+    ok('The framework sends nothing and has no errors', t.sent.length === 0 && !t.errors.length, t.errors); await t.ctx.close();
+  },
   async 'fictional scenario'() {
     const t = await open({ hash: 'lab-01-poui' }); ok('Prepared, not live AI, is stated', await t.text('It is not live AI'));
     await t.btn('Compare with model thinking').click(); ok('Comparing needs an attempt first; focus goes to the field', await t.text('Write a sentence of your own first') && await t.page.evaluate(() => document.activeElement.id) === 'poui-1');
@@ -139,7 +145,7 @@ const suites = {
     await key('Tab'); ok('First Tab reaches "Skip to content"', await at() === 'Skip to content'); ok('Start, complete a lesson and move on with the keyboard alone', await tabTo(/^Start learning$/) && (await key('Enter'), await t.page.waitForURL(/welcome/), await tabTo(/^Complete and continue$/)) && (await key('Enter'), await t.page.waitForURL(/opening/), true));
     // The browser's own text-size setting, which the em-based breakpoints also follow.
     const cdp = await t.ctx.newCDPSession(t.page); await cdp.send('Page.enable'); await cdp.send('Page.setFontSizes', { fontSizes: { standard: 32, fixed: 26 } });
-    for (const hash of ['', 'lab-01', 'lab-01-poui', 'lab-01-quiz', 'lab-01-cert', 'privacy']) { await t.page.goto(BASE + '#' + hash); await t.page.reload(); await t.page.waitForSelector('h1'); const m = await t.page.evaluate(() => [document.documentElement.scrollWidth - innerWidth, getComputedStyle(document.documentElement).fontSize]); ok(`Text at 200%: no sideways scrolling on ${hash || 'home'}`, m[0] <= 0 && parseFloat(m[1]) >= 32, m); } await t.ctx.close();
+    for (const hash of ['', 'lab-01', 'lab-01-poui', 'lab-01-quiz', 'lab-01-cert', 'framework', 'privacy']) { await t.page.goto(BASE + '#' + hash); await t.page.reload(); await t.page.waitForSelector('h1'); const m = await t.page.evaluate(() => [document.documentElement.scrollWidth - innerWidth, getComputedStyle(document.documentElement).fontSize]); ok(`Text at 200%: no sideways scrolling on ${hash || 'home'}`, m[0] <= 0 && parseFloat(m[1]) >= 32, m); } await t.ctx.close();
   },
 };
 await Promise.all(Object.entries(suites).map(async ([n, f]) => { try { await f(); } catch (e) { ok(`${n}: ran to the end`, false, e.message.split('\n').slice(0, 4).join(' ')); } }));

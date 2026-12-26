@@ -1,4 +1,4 @@
-// Router and page frame. Addresses are plain hashes: #lab-01, #lab-01-pause, #privacy.
+// Router and page frame. Addresses are plain hashes: #lab-01, #lab-01-pause, #framework, #privacy.
 import { h, fill } from './lib/dom.js';
 import { SITE } from './config.js';
 import { LABS } from '../labs/index.js';
@@ -10,6 +10,7 @@ import { overview } from './views/overview.js';
 import { resources } from './views/resources.js';
 import { feedback } from './views/feedback.js';
 import { privacy } from './views/privacy.js';
+import { framework } from './views/framework.js';
 import { lesson } from './views/lesson.js';
 
 const app = document.getElementById('app'); let first = true;
@@ -20,6 +21,7 @@ function route() {
   const hash = location.hash.slice(1);
   if (!hash || hash === 'home' || hash === 'pause') return { view: home({ labs }), lab: labs[0], scrollTo: hash === 'pause' && 'pause' };
   if (hash === 'privacy') return { view: privacy({ labs, refreshPage }), lab: labs[0] };
+  if (hash === 'framework') return { view: framework(), lab: labs[0] };
   const entry = labs.find(l => hash === l.manifest.slug || hash.startsWith(l.manifest.slug + '-'));
   if (entry) {
     const { manifest: lab, course, store } = entry; const page = hash.slice(lab.slug.length + 1);

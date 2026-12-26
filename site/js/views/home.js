@@ -1,6 +1,8 @@
 import { h } from '../lib/dom.js';
 import { courseId, pathway } from '../components/shell.js';
 import { pauseDiagram, pauseCaption, pauseGate } from '../components/pause.js';
+import { frameworkFrame } from '../components/framework-frame.js';
+import { FRAMEWORK } from '../../framework/content.js';
 import { completedCount, lessonsOf, nextLesson, toRecheck } from '../lib/completion.js';
 
 // Start or resume, worded from what is actually saved in this browser.
@@ -37,6 +39,7 @@ export function home({ labs }) {
     lab.pause && h('section.stage', { id: 'pause', 'aria-labelledby': 'pause-title' }, h('div.wrap', null, h('div.stage-head', null, h('h2', { id: 'pause-title' }, lab.home.title), h('p', null, lab.home.text)), pauseGate(lab.pause), pauseDiagram(lab.pause), pauseCaption())),
     h('section.wrap.catalogue', { 'aria-labelledby': 'courses-title' }, h('div.section-head', null, h('h2', { id: 'courses-title' }, 'Courses'), h('p', null, 'New labs join this catalogue once they are ready to take.')), h('ul.entries', null, labs.map(catalogueEntry))),
     h('section.wrap.method', null, h('h2', null, 'Judgement grows with practice.'), h('ol', null, METHOD.map(([t, d]) => h('li', null, h('h3', null, t), h('p', null, d))))),
+    h('section.wrap.fw-teaser', { 'aria-labelledby': 'framework-title' }, h('div', null, h('h2', { id: 'framework-title' }, 'Four questions before any tool.'), h('p', null, 'The BLOOM Learning Framework sets out what our courses aim to teach, how they are built and the lines they must not cross. It is a working draft, open for anyone to read.'), h('p', null, h('a.quiet-link', { href: '#framework' }, 'Read the framework'))), frameworkFrame(FRAMEWORK)),
     h('section.promises', null, h('div.wrap', null, h('h2', null, 'Built for work that depends on trust.'), h('ul', null, PROMISES.map(([t, d]) => h('li', null, h('h3', null, t), h('p', null, d)))))),
   ] };
 }
