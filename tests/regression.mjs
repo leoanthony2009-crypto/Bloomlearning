@@ -48,7 +48,7 @@ const suites = {
     const o = await open({ seed: { ...F.ready, hai: { 5: 'no', 7: 'human' } }, hash: 'lab-01-humanai' }); ok('Answers saved under the earlier three groups still count', await o.text('2 right of 2 answered')); await o.ctx.close();
   },
   async 'real concerns'() {
-    const t = await open(); ok('Home asks the safeguarding question before PAUSE', await t.text('Is a real child possibly at risk?'));
+    const t = await open(); ok('Footer carries the copyright line', await t.text('© 2026 The Bloom Foundation')); ok('Home asks the safeguarding question before PAUSE', await t.text('Is a real child possibly at risk?'));
     for (const id of ['pausesteps', 'boundary']) { await t.page.goto(BASE + '#lab-01-' + id); ok(`Reporting duty, numbers and draft label shown: ${id}`, await t.text('must report it to the police') && await t.link('800-2014').getAttribute('href') === 'tel:8002014' && await t.text('awaiting local safeguarding approval')); }
     await t.page.goto(BASE + '#lab-01-pause'); ok('The question comes before the diagram', await t.page.evaluate(() => !!(document.querySelector('.pause-gate').compareDocumentPosition(document.querySelector('.pause')) & 4))); await t.ctx.close();
   },
