@@ -14,6 +14,12 @@
   to = "/verify"
   status = 301
 
+# Issue 01 was first published at this address on 27 December 2026.
+[[redirects]]
+  from = "/newsletter/2026-12-27-who-stays-in-control/*"
+  to = "/newsletter/2027-01-who-stays-in-control/"
+  status = 301
+
 # Earlier share links carried the learner's name in the address. They now go to the register instead.
 [[redirects]]
   from = "/Certificate.dc.html"

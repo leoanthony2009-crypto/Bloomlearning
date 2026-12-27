@@ -2,7 +2,7 @@
 // status: 'draft' puts a draft bar on the page and keeps search engines out. Change it to 'published' only after approval.
 const link = (text, href) => ({ text, href });
 export default {
-  number: '01', status: 'published', slug: '2026-12-27-who-stays-in-control', date: '27 December 2026', iso: '2026-12-27', minutes: 4,
+  number: '01', status: 'published', slug: '2027-01-who-stays-in-control', date: 'January 2027', iso: '2027-01', minutes: 4,
   pillar: 'Agency', question: 'Who decides?',
   subject: 'AI in schools: who stays in control?',
   preheader: 'What two new studies found, and one decision to make with your team this term.',
