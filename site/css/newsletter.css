@@ -45,5 +45,11 @@
 .nl-sources{font-size:var(--t-small)}.nl-sources div>*+*{margin-top:var(--s2)}.nl-sources div{max-width:var(--measure)}.nl-sources ol{padding-left:1.25rem;display:grid;gap:var(--s2)}.nl-sources a{overflow-wrap:anywhere}
 /* The invitation on the home page */
 .nl-teaser{padding-top:var(--s7);display:grid;gap:var(--s2) var(--s5)}.nl-teaser p{max-width:33em}@media (min-width:60em){.nl-teaser{grid-template-columns:5fr 7fr;align-items:baseline}}
-.nl-note-from{margin-top:clamp(3.5rem,7vw,6rem);display:grid;gap:var(--s3)}.nl-note-from>div{max-width:var(--measure);display:grid;gap:var(--s2)}.nl-note-from p{margin:0}.nl-note-from .nl-motto{font:600 var(--t-lead)/1.4 var(--serif)}
-@media (min-width:60em){.nl-note-from{grid-template-columns:4fr 8fr;gap:var(--s5)}}
+.nl-note{margin-top:clamp(3.5rem,7vw,6rem);background:var(--ink);color:#fff}.nl-note .wrap{display:grid;gap:var(--s4);padding-block:clamp(2.5rem,5vw,4.5rem)}.nl-note p{margin:0}
+.nl-note-lead{display:flex;flex-direction:column;gap:var(--s3)}.nl-note h2{font:600 var(--t-body)/1.4 var(--sans);letter-spacing:0;color:#D5DDE2}.nl-note .nl-motto{font:600 clamp(2.25rem,4.6vw,3.5rem)/1.1 var(--serif);letter-spacing:-.01em}.nl-motto span{display:block}.nl-note .nl-sign b,.nl-note .nl-sign span{display:block}.nl-note .nl-sign span{color:#D5DDE2}
+.nl-note .lead{color:#fff;margin-bottom:var(--s3);text-wrap:pretty}.nl-note details{border-top:1px solid #5B7183}.nl-note details:last-child{border-bottom:1px solid #5B7183}
+.nl-note summary{display:flex;align-items:center;justify-content:space-between;gap:var(--s2);min-height:3.5rem;padding-block:.75rem;font:600 var(--t-lead)/1.3 var(--serif);cursor:pointer;list-style:none}.nl-note summary::-webkit-details-marker{display:none}.nl-note summary:hover{text-decoration:underline;text-underline-offset:.2em}.nl-note summary:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.nl-note summary::after{content:"";flex:none;width:.625rem;height:.625rem;margin-right:.375rem;border:solid #2DB5A8;border-width:0 3px 3px 0;transform:translateY(-.2rem) rotate(45deg)}.nl-note details[open] summary::after{transform:translateY(.2rem) rotate(225deg)}
+.nl-note details p{max-width:var(--measure);padding-bottom:var(--s3)}
+@media (min-width:60em){.nl-note .wrap{grid-template-columns:5fr 7fr;gap:var(--s6,4rem)}.nl-note .nl-sign{margin-top:auto}}
+@media print{.nl-note{background:none;color:var(--ink)}.nl-note *{color:var(--ink)!important}}
