@@ -4,7 +4,7 @@ import fs from 'node:fs'; import path from 'node:path'; import { fileURLToPath }
 import { LETTERS } from './letters.mjs'; import { hundred, range, table } from './graphics.mjs';
 const here = path.dirname(fileURLToPath(import.meta.url)), root = path.resolve(here, '../..');
 const issues = await Promise.all(fs.readdirSync(path.join(here, 'issues')).filter(f => f.endsWith('.mjs')).sort().reverse().map(async f => (await import(`./issues/${f}`)).default));
-const LIVE = 'https://bloomlearninglabs.netlify.app', SERIES = 'AI in Schools', STRAP = ['AI supports. Humans lead.', 'Practical professional learning for England’s primary schools.'];
+const LIVE = 'https://www.bloomlearninglabs.co.uk', SERIES = 'AI in Schools', STRAP = ['AI supports. Humans lead.', 'Practical professional learning for England’s primary schools.'];
 const COPYRIGHT = fs.readFileSync(path.join(root, 'site/js/config.js'), 'utf8').match(/copyright: '(.*)'/)[1];
 const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const inline = (parts, style = '') => [].concat(parts).map(p => (typeof p === 'string' ? esc(p) : `<a href="${p.href}"${style}>${esc(p.text)}</a>`)).join('');

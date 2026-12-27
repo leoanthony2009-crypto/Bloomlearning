@@ -1,7 +1,7 @@
 // Makes the PDF of an issue, its one-page planner and a preview picture. Usage: node tools/newsletter/print.mjs   (needs Playwright with Chromium)
 import { chromium } from 'playwright'; import http from 'node:http'; import fs from 'node:fs'; import path from 'node:path'; import { fileURLToPath } from 'node:url';
 import { LETTERS } from './letters.mjs'; import { hundred, range, table, bar } from './graphics.mjs';
-const here = path.dirname(fileURLToPath(import.meta.url)), root = path.resolve(here, '../..'), LIVE = 'https://bloomlearninglabs.netlify.app';
+const here = path.dirname(fileURLToPath(import.meta.url)), root = path.resolve(here, '../..'), LIVE = 'https://www.bloomlearninglabs.co.uk';
 const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const inline = parts => [].concat(parts).map(p => (typeof p === 'string' ? esc(p) : `<a href="${p.href}">${esc(p.text)}</a>`)).join('');
 const COPYRIGHT = fs.readFileSync(path.join(root, 'site/js/config.js'), 'utf8').match(/copyright: '(.*)'/)[1];
