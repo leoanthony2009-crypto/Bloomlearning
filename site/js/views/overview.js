@@ -24,7 +24,7 @@ export function overview({ lab, course, store }) {
   const label = () => { all.textContent = modules.every(d => d.open) ? 'Hide all lessons' : 'Show all lessons'; };
   modules.forEach(d => d.addEventListener('toggle', label)); label();
   return { title: lab.title, at: 'course', main: [
-    h('section.course-top', null, h('div.wrap', null, h('nav.crumbs', { 'aria-label': 'Breadcrumb' }, h('ol', null, h('li', null, h('a', { href: '#home' }, 'Courses')), h('li', { 'aria-current': 'page' }, lab.number))),
+    h('section.course-top', null, h('div.wrap', null, h('nav.crumbs', { 'aria-label': 'Breadcrumb' }, h('ol', null, h('li', null, h('a', { href: '#home' }, 'Learning')), h('li', { 'aria-current': 'page' }, lab.number))),
       h('div.course-intro', null, h('div', null, courseId(lab), h('h1', null, lab.title), h('p.lead', null, lab.summary),
         begun && progressMeter(course, store.state), h('div.course-start', null, start(go), (!begun || go.next) && h('p.start-note', null, begun ? go.next : go.note))),
       lab.pause && h('div.course-mark', { 'aria-hidden': true }, [...lab.pause.before, ...lab.pause.after].map(s => letterBlock(s.letter)))),
@@ -32,7 +32,7 @@ export function overview({ lab, course, store }) {
     h('div.wrap.overview', null,
       part('Who it is for', h('p', null, lab.audience)),
       part('What you will be able to do', h('ul.outcome-list', null, lab.outcomes.map(outcome))),
-      part('Course content', h('div.outline-top', null, h('p', null, 'Lessons run in order, and you can open any of them to look ahead.'), all), h('div.outline', null, modules)),
+      part('Learning content', h('div.outline-top', null, h('p', null, 'Lessons run in order, and you can open any of them to look ahead.'), all), h('div.outline', null, modules)),
       h('section.finish', null, h('div', null, h('h2', null, 'To complete it'), h('p', null, 'The certificate records course completion. It is not accredited CPD.'), h('p.quiet', null, lab.recommended)),
         h('div', null, begun ? checklist(course, store.state) : h('ul.needs', null, lab.completion.map(c => h('li', null, c.label))), h('div.course-start', null, start(go), h('a.quiet-link', { href: '#privacy' }, begun ? 'Privacy, and clearing this device' : 'How your information is handled')))),
       part('Resources', h('ul.resource-cards', null, lab.downloads.map(d => h('li', null, h('img', { src: `labs/${lab.slug}/downloads/${d.preview}`, alt: '', width: 420, height: 594, loading: 'lazy' }), h('div', null, h('h3', null, h('a', { href: downloadHref(lab, d), download: d.file }, d.title)), h('p', null, d.text), h('p.quiet', null, d.format))))))),
