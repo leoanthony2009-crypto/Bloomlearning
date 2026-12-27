@@ -17,7 +17,7 @@ const footLinks = (title, items) => h('nav', { 'aria-label': title }, h('p.foot-
 export const siteFooter = (lab, base = '') => h('footer.site-footer', null, h('div.wrap', null,
   h('p.footer-mission', null, SITE.mission),
   footLinks('Learn', [[`${base}#home`, 'All learning'], [`${base}#${lab.slug}`, lab.title], [`${base}#framework`, 'The BLOOM Learning Framework'], [`${base}#${lab.slug}-resources`, 'Poster and handout'], [`${base}newsletter/`, 'Newsletter']]),
-  footLinks('This site', [[`${base}#privacy`, 'Privacy and your data'], [`${base}#${lab.slug}-feedback`, 'Give feedback']]),
+  footLinks('This site', [[`${base}#privacy`, 'Privacy and your data'], [`${base}#${lab.slug}-feedback`, 'Give feedback'], ...(SITE.contact ? [[`mailto:${SITE.contact}`, 'Contact']] : [])]),
   h('p.footer-base', null, 'Never enter identifiable or sensitive pupil information, here or in any AI tool.', h('span', null, `${lab.number}: ${lab.code}, ${lab.version}`), h('span', null, SITE.copyright))));
 // Inside a lesson the footer is one line, so nothing competes with the work.
 export const lessonFooter = lab => h('footer.lesson-footer', null, h('p', null, 'Never enter identifiable or sensitive pupil information, here or in any AI tool.'), h('p', null, `${lab.number}: ${lab.code}, ${lab.version}`), h('p', null, SITE.copyright));

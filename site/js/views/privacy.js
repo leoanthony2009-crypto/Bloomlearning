@@ -1,5 +1,5 @@
 import { h } from '../lib/dom.js';
-import { REGISTER, registrationOpen } from '../config.js';
+import { REGISTER, SITE, registrationOpen } from '../config.js';
 import { confirmDialog } from '../components/fields.js';
 
 export function privacy({ labs, refreshPage }) {
@@ -13,6 +13,8 @@ export function privacy({ labs, refreshPage }) {
     h('section', null, h('h2', null, 'What is sent, if you choose'), h('h3', null, 'Registering a certificate'), registrationOpen
       ? [h('p', null, 'Sends your name and the issue date, so that others can verify the certificate online. Anyone with the credential ID can see them.'), h('p', null, `The register is run by ${REGISTER.operator}. To have a record removed, contact ${REGISTER.contact}.`)]
       : h('p', null, 'This site does not offer registration at present. A certificate registered earlier can still be checked: anyone with its credential ID can see the name and issue date.'), h('h3', null, 'Sending feedback'), h('p', null, 'Sends your rating, the part you found most useful, the course you would like next, your comment and the course code. It does not include your name.'), h('p', null, `${registrationOpen ? 'Both go' : 'Feedback goes'} to BLOOM Learning Labs through its website host, Netlify. No deletion date is set at present${registrationOpen ? '' : ' for feedback or for certificates registered earlier'}.`)),
+    SITE.operator && SITE.contact && h('section', { id: 'who-runs' }, h('h2', null, 'Who runs this site'), h('p', null, `BLOOM Learning Labs is run by ${SITE.operator}, who is responsible for any information you send through it.`), h('p', null, 'Contact: ', h('a', { href: `mailto:${SITE.contact}` }, SITE.contact), '.'),
+      h('p', null, 'You can ask to see, correct or delete information you have sent. Feedback does not carry your name, so say when you sent it and roughly what it said. You can also complain to the ', h('a', { href: 'https://ico.org.uk/make-a-complaint/', rel: 'noopener noreferrer' }, 'Information Commissioner’s Office'), '.')),
     h('section', null, h('h2', null, 'What the website host sees'), h('p', null, 'Like any website, this one is delivered by a host, Netlify, which handles your IP address and browser type to send you the pages and to receive a form. This site adds no analytics, cookies or advertising, and loads nothing from other companies.')),
     h('section', null, h('h2', null, 'Children’s information'), h('p', null, 'Never enter identifiable or sensitive pupil information here or in any AI tool. Every case in the course is fictional. For a real concern, speak to your designated safeguarding lead or a deputy.'))))] };
 }
