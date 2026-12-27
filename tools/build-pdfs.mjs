@@ -7,7 +7,7 @@ const server = http.createServer((q, r) => { const f = path.join(root, path.norm
 const browser = await chromium.launch(); const page = await browser.newPage({ viewport: { width: 794, height: 1123 } });
 for (const name of ['poster', 'handout']) {
   await page.goto(`http://localhost:4377/tools/print/${name}.html`); await page.waitForSelector('[data-ready]'); await page.evaluate(() => document.fonts.ready);
-  const over = await page.evaluate(() => { const s = document.querySelector('.sheet'); return s.scrollHeight - s.clientHeight; }); if (over > 1) throw new Error(`${name} overflows one page by ${over}px`);
+  const over = await page.evaluate(() => { return Math.max(...[...document.querySelectorAll('.sheet')].map(s => s.scrollHeight - s.clientHeight)); }); if (over > 1) throw new Error(`${name} overflows one page by ${over}px`);
   await page.pdf({ path: path.join(out, `BLOOM-PAUSE-${name}.pdf`), format: 'A4', printBackground: true, tagged: true, outline: true });
   const png = (await page.screenshot()).toString('base64');
   const webp = await page.evaluate(async src => { const i = new Image(); i.src = src; await i.decode(); const c = document.createElement('canvas'); c.width = 420; c.height = 594; const x = c.getContext('2d'); x.imageSmoothingQuality = 'high'; x.drawImage(i, 0, 0, 420, 594); return c.toDataURL('image/webp', 0.82).split(',')[1]; }, `data:image/png;base64,${png}`);
