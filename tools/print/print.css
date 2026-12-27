@@ -1,8 +1,8 @@
 @import url(../../site/css/tokens.css);
 @page{size:A4;margin:0}
 *{box-sizing:border-box;margin:0;padding:0}
-body{width:210mm;background:#F4F1EA;color:#163047;font:400 11.5pt/1.4 'Source Sans 3';-webkit-print-color-adjust:exact;print-color-adjust:exact}
-.sheet{position:relative;width:210mm;height:297mm;padding:12mm 16mm 10mm;display:flex;flex-direction:column;overflow:hidden;background:#F4F1EA}.sheet+.sheet{break-before:page}
+body{width:210mm;background:#fff;color:#163047;font:400 11.5pt/1.4 'Source Sans 3';-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.sheet{position:relative;width:210mm;height:297mm;padding:12mm 16mm 10mm;display:flex;flex-direction:column;overflow:hidden;background:#fff}.sheet+.sheet{break-before:page}
 h1,h2{font-family:'Source Serif 4';font-weight:600;letter-spacing:-.01em}ol,ul{list-style:none}
 .mark{display:flex;align-items:center}.mark img{width:62.2mm;height:12mm}.mark em{margin-left:auto;font-style:normal;font-size:10.5pt;color:#4A5B69}
 .foot{margin-top:auto;padding-top:3mm;border-top:.3mm solid #C9CFD0;font-size:9.5pt;color:#4A5B69;display:flex;justify-content:space-between;gap:8mm}
@@ -18,13 +18,13 @@ h1,h2{font-family:'Source Serif 4';font-weight:600;letter-spacing:-.01em}ol,ul{l
 .concern{background:#F8E6E2;border-top:1.4mm solid #A3271B;border-radius:0 0 1.2mm 1.2mm}.concern li+li{margin-top:1mm}.act{display:grid}.numbers p+p{margin-top:.8mm}.numbers b{display:block;white-space:nowrap;font:600 17pt/1.05 'Source Serif 4';color:#A3271B}
 .draft{display:inline-block;border:.35mm dashed #A3271B;border-radius:1mm;padding:.3mm 2mm;margin-bottom:1.5mm;font-size:9.5pt;font-weight:600;color:#A3271B}
 /* Poster */
-.poster .title{display:flex;align-items:baseline;gap:6mm;margin-top:4mm}.poster h1{font-size:62pt;line-height:.95}.poster .sub{font-size:18pt;line-height:1.2;color:#4A5B69}
+.poster .title{display:flex;align-items:baseline;gap:6mm;margin-top:3mm}.poster h1{font-size:62pt;line-height:.95}.poster .sub{font-size:18pt;line-height:1.2;color:#4A5B69}
 .poster .gate{margin-top:3.5mm;padding:2.6mm 5mm;font-size:16.5pt;line-height:1.25}.poster .gate+.held{margin-top:3mm}
-.poster .check li{grid-template-columns:16.5mm 1fr;gap:5.5mm;min-height:19.6mm;padding:.6mm 4mm}.poster .check li+li{border-top:.25mm solid #C9CFD0}.poster .check h2{font-size:19pt;line-height:1.1}.poster .check li p{font-size:12.3pt;line-height:1.3;margin-top:.6mm}
+.poster .check li{grid-template-columns:16.5mm 1fr;gap:5.5mm;min-height:18.6mm;padding:.6mm 4mm}.poster .check li+li{border-top:.25mm solid #C9CFD0}.poster .check h2{font-size:19pt;line-height:1.1}.poster .check li p{font-size:12.3pt;line-height:1.3;margin-top:.6mm}
 .poster .ai{display:flex;align-items:center;gap:5.5mm;height:12mm;margin:0 5.8mm;padding-left:0;color:#7A4F10;font:600 16pt/1 'Source Serif 4'}.poster .ai svg{width:16.5mm;height:10.5mm}
 .poster .route{top:7mm;right:-7mm;width:7mm}
-.poster .concern{margin-top:5mm;padding:3mm 5mm 2.6mm;font-size:11.5pt;line-height:1.32}.poster .concern h2{font-size:18pt;line-height:1.15;margin-bottom:1.6mm}.act{grid-template-columns:1fr 53mm;gap:6mm}.concern .small{margin-top:1.8mm;font-size:9.5pt;line-height:1.3;color:#4A5B69}
-.poster .close{margin:auto -16mm -10mm;padding:4.4mm 16mm 5mm;background:#163047;color:#fff}.poster .lead{font:600 21pt/1.1 'Source Serif 4'}.poster .foot{margin-top:2mm;padding-top:0;border:0;color:#D5DDE2}
+.poster .concern{margin-top:4mm;padding:3mm 5mm 2.6mm;font-size:11.5pt;line-height:1.32}.poster .concern h2{font-size:18pt;line-height:1.15;margin-bottom:1.6mm}.act{grid-template-columns:1fr 53mm;gap:6mm}.concern .small{margin-top:1.8mm;font-size:9.5pt;line-height:1.3;color:#4A5B69}
+.poster .close{margin-top:auto;padding:3.6mm 5mm 3.4mm;background:#163047;color:#fff;border-radius:1.6mm}.poster .lead{font:600 21pt/1.1 'Source Serif 4'}.poster .foot{margin-top:2mm;padding-top:0;border:0;color:#D5DDE2}
 /* Handout */
 .handout h1{font-size:27pt;line-height:1.08;margin-top:4mm}.handout .sub{margin-top:1.6mm;font-size:12pt}.handout .check{margin-top:4.5mm}.handout .check h2.when{font-size:15pt}
 .handout .inside{padding:3mm 4mm 1mm}.handout .gate{padding:1.8mm 3.5mm;font-size:12.5pt}
@@ -37,3 +37,4 @@ h1,h2{font-family:'Source Serif 4';font-weight:600;letter-spacing:-.01em}ol,ul{l
 .ask{margin-top:11mm}.ask ul{margin-top:1mm}.ask li{height:14.5mm;padding-top:3mm;border-bottom:.3mm solid #6A7985;font-weight:600}
 .commit{margin-top:11mm;padding:5mm 6mm 8mm;background:#fff;border-radius:1.6mm;border:1.8mm solid #1A6B69}.write{height:11mm;border-bottom:.3mm solid #6A7985}
 .draft-sheet path{fill:none;stroke:#CD9B34;stroke-width:5;stroke-linejoin:round}.draft-sheet .sheet-edge{stroke-dasharray:9 6}
+.poster .sheet{padding-top:11mm;padding-bottom:9mm}
