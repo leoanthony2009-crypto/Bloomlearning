@@ -21,11 +21,14 @@
 .hero{padding-block:clamp(2.5rem,6vw,5.5rem) clamp(2.5rem,5vw,4.5rem)}
 .hero h1{font-size:var(--t-display);line-height:1;letter-spacing:-.028em;max-width:14em}
 /* Section headings on the home page stay smaller than the headline above them. */
-section.hero:has(.glance)~section{--t-section:clamp(min(1.875rem,9vw),1.25rem + 1.9vw,2.875rem)}
-section.hero:has(.glance){padding-bottom:0;display:grid;gap:var(--s4) var(--s6)}.hero-text>.lead{margin-top:var(--s3);max-width:30em}.hero .hero-text>.actions{margin-top:var(--s3)}.hero-text h1{font-size:clamp(min(2.125rem,10vw),1.35rem + 2.5vw,3.625rem);line-height:1.06;letter-spacing:-.024em;text-wrap:balance}
+/* The top of the home page is navy, like a course page. The learning list has a band of its own below it. */
+.hero-band{background:var(--ink);color:var(--white)}.hero-band .lead,.hero-band .start-note{color:var(--on-ink)}.hero-band :focus-visible{outline-color:var(--ochre)}.hero-band .glance,.hero-band .hero-gate{color:var(--ink)}.hero-band .glance :focus-visible,.hero-band .hero-gate :focus-visible{outline-color:var(--ink)}
+.learning-band{background:var(--teal-tint)}.learning-band .catalogue{padding-block:clamp(3rem,6vw,5rem)}
+.hero-band~section{--t-section:clamp(min(1.875rem,9vw),1.25rem + 1.9vw,2.875rem)}
+.hero-band .hero{padding-bottom:clamp(2rem,4vw,3.5rem);display:grid;gap:var(--s4) var(--s6)}.hero-text>.lead{margin-top:var(--s3);max-width:30em}.hero .hero-text>.actions{margin-top:var(--s3)}.hero-text h1{font-size:clamp(min(2.125rem,10vw),1.35rem + 2.5vw,3.625rem);line-height:1.06;letter-spacing:-.024em;text-wrap:balance}
 .glance{align-self:end;padding:var(--s3) clamp(1.25rem,2.5vw,2rem) var(--s2);background:var(--white);border-radius:var(--radius-lg);border-top:var(--line) solid var(--ink)}.glance h2{font:600 var(--t-body)/1.4 var(--sans);color:var(--teal)}.glance-name{margin-block:.25rem var(--s2);font:600 var(--t-lead)/1.25 var(--serif)}
 .hero-gate{max-width:none}.hero-gate a,.pause-gate a{color:var(--red);font-weight:600}
-@media (min-width:60em){section.hero:has(.glance){grid-template-columns:minmax(0,7.5fr) minmax(19rem,4.5fr)}.glance{grid-area:1/2}.hero-gate{grid-column:1/-1}}
+@media (min-width:60em){.hero-band .hero{grid-template-columns:minmax(0,7.5fr) minmax(19rem,4.5fr)}.glance{grid-area:1/2}.hero-gate{grid-column:1/-1}}
 .hero-row{display:grid;gap:var(--s3);margin-top:clamp(1.5rem,3vw,2.5rem)}.hero-row .lead{max-width:27em}.hero .actions{margin:0;gap:var(--s1) var(--s3)}
 @media (min-width:60em){.hero-row{grid-template-columns:7fr 5fr;gap:var(--s5)}}
 .quiet-link{display:inline-flex;align-items:center;min-height:var(--target);font-weight:600}
@@ -60,7 +63,7 @@ main:has(>.promises)+.site-footer{margin-top:0}
 .course-intro{display:grid;gap:var(--s5);align-items:center;margin-top:clamp(1rem,3vw,2.5rem)}
 .course-top h1{font-size:var(--t-section);line-height:1.04;letter-spacing:-.02em;max-width:12em;margin-block:var(--s1) var(--s2);text-wrap:balance}.course-top .lead{max-width:32em}
 .course-start{display:flex;flex-wrap:wrap;align-items:center;gap:var(--s2) var(--s3);margin-top:var(--s4)}.course-start .start-note{margin:0}
-.course-top .btn{background:var(--ivory);border-color:var(--ivory);color:var(--ink)}.course-top .btn:hover{background:var(--white);border-color:var(--white);text-decoration:underline}
+.course-top .btn,.hero-band .btn{background:var(--ivory);border-color:var(--ivory);color:var(--ink)}.course-top .btn:hover,.hero-band .btn:hover{background:var(--white);border-color:var(--white);text-decoration:underline}
 .course-top .meter{margin-top:var(--s3);flex-wrap:wrap}.course-top .meter-ticks i{width:clamp(10px,2vw,22px);height:8px;background:var(--rule-ink)}.course-top .meter-ticks .on{background:#2DB5A8}
 .course-mark{display:none;--block-gap:var(--ink)}.course-mark .block-top{fill:#CFC8B8}.course-mark .block-side{fill:#2DB5A8}.course-mark .block-face{fill:var(--ivory)}.course-mark .letter-block .block-line{stroke:var(--ink)}.course-mark .letter-block text{fill:var(--ink)}
 @media (min-width:64em){.course-intro{grid-template-columns:7fr 5fr}.course-mark{display:grid;grid-template-columns:repeat(5,1fr);gap:.375rem}}

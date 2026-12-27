@@ -41,11 +41,11 @@ const PROMISES = [
 export function home({ labs }) {
   const [{ manifest: lab, course, store }] = labs; const go = startAction(lab, course, store);
   return { title: '', at: 'home', main: [
-    h('section.hero.wrap', null, h('div.hero-text', null, h('h1', null, 'Learn where AI can help in school, and where your judgement comes first.'),
+    h('section.hero-band', null, h('div.hero.wrap', null, h('div.hero-text', null, h('h1', null, 'Learn where AI can help in school, and where your judgement comes first.'),
       h('p.lead', null, `${lab.number} is for staff in primary schools in England. You practise on fictional cases, learn the five-step PAUSE check and plan one thing to do at work.`),
       h('div.actions', null, h('a.btn.btn-primary.btn-large', { href: go.href }, go.label)), h('p.start-note', null, go.note)),
-      lab.pause && h('p.pause-gate.hero-gate', null, h('strong', null, lab.pause.gate.question), ' ', lab.pause.gate.answer, ' ', lab.pause.gate.now, ' ', h('a', { href: '#real-concern' }, 'See what to do'), '.'), glance(lab)),
-    h('section.wrap.catalogue', { 'aria-labelledby': 'courses-title' }, h('div.section-head', null, h('h2', { id: 'courses-title' }, 'Learning'), h('p', null, 'We will add new labs here when they are ready.')), h('ul.entries', null, labs.map(catalogueEntry))),
+      lab.pause && h('p.pause-gate.hero-gate', null, h('strong', null, lab.pause.gate.question), ' ', lab.pause.gate.answer, ' ', lab.pause.gate.now, ' ', h('a', { href: '#real-concern' }, 'See what to do'), '.'), glance(lab))),
+    h('section.learning-band', { 'aria-labelledby': 'courses-title' }, h('div.wrap.catalogue', null, h('div.section-head', null, h('h2', { id: 'courses-title' }, 'Learning'), h('p', null, 'We will add new labs here when they are ready.')), h('ul.entries', null, labs.map(catalogueEntry)))),
     h('section.wrap.nl-teaser', { 'aria-labelledby': 'newsletter-title' }, h('div', null, h('h2', { id: 'newsletter-title' }, 'AI in Schools, our newsletter'), h('p', null, 'Every two weeks in term time: recent research, one decision for your school and one activity you can use. Free to read, with no account.')),
       h('div.nl-teaser-issue', null, h('p.quiet', null, `Issue ${LATEST_ISSUE.number}, ${LATEST_ISSUE.date}, ${LATEST_ISSUE.minutes} minute read`), h('h3', null, h('a', { href: `newsletter/${LATEST_ISSUE.slug}/` }, LATEST_ISSUE.title)), h('p', null, h('a.quiet-link', { href: 'newsletter/' }, 'All about the newsletter')))),
     lab.pause && h('section.stage', { id: 'pause', 'aria-labelledby': 'pause-title' }, h('div.wrap', null, h('div.stage-head', null, h('h2', { id: 'pause-title', tabindex: '-1' }, lab.home.title), h('p', null, lab.home.text)), pauseGate(lab.pause, { jump: true }), pauseDiagram(lab.pause), pauseCaption(), concernBrief(lab.concern))),
