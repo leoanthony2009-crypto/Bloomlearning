@@ -13,6 +13,8 @@ import { feedback } from './views/feedback.js';
 import { privacy } from './views/privacy.js';
 import { framework } from './views/framework.js';
 import { lesson } from './views/lesson.js';
+// The home page keeps the title written in index.html, which says what the site is for people searching.
+const HOME_TITLE = document.title;
 
 const app = document.getElementById('app'); let first = true;
 
@@ -39,7 +41,7 @@ function route() {
 function render(message) {
   document.querySelectorAll('dialog').forEach(d => d.remove());
   const { view, lab, scrollTo: anchor } = route();
-  document.title = [view.title, SITE.name].filter(Boolean).join(' | ');
+  document.title = view.title ? `${view.title} | ${SITE.name}` : HOME_TITLE;
   if (view.course) fill(app, view.header, view.layout, lessonFooter(lab.manifest));
   else fill(app, siteHeader(lab.manifest, view.at), h('main', { id: 'main', tabindex: -1 }, message && h('div.wrap', null, h('p.notice', { role: 'status' }, message)), view.main), siteFooter(lab.manifest));
   if (message) { scrollTo(0, 0); focusOn(app.querySelector('main .notice')); }
