@@ -30,5 +30,5 @@ write('404.html', page({ title: 'Page not found', description: 'This address doe
 
 const issues = fs.readdirSync(path.join(root, 'newsletter'), { withFileTypes: true }).filter(d => d.isDirectory()).map(d => `/newsletter/${d.name}/`).filter(u => !fs.readFileSync(path.join(root, u, 'index.html'), 'utf8').includes('content="noindex"'));
 write('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${['/', `/${lab.slug}/`, '/newsletter/', ...issues].map(u => `  <url><loc>${LIVE}${u}</loc></url>`).join('\n')}\n</urlset>\n`);
-write('robots.txt', `User-agent: *\nAllow: /\nDisallow: /verify\n\nSitemap: ${LIVE}/sitemap.xml\n`);
+write('robots.txt', `User-agent: *\nAllow: /\n\nSitemap: ${LIVE}/sitemap.xml\n`);
 console.log('Syllabus, 404 page, site map and robots.txt written.');

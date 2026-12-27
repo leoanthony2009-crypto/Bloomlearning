@@ -18,6 +18,7 @@ In Netlify, open Deploys, choose the last deploy before the merge and publish it
 
 ## The certificate register
 - Records are in Netlify Blobs, in the store `credentials`. Feedback is in Netlify Forms, under `course-rating`.
+- Registration is shut. To open it, fill in `REGISTER` in `site/js/config.js` and set `REGISTRATION_OPEN` to `true` in Netlify's environment variables. Both are needed.
 - `ADMIN_KEY` is set in Netlify's environment variables. To revoke a certificate:
 
 ```

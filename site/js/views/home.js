@@ -2,6 +2,7 @@ import { h } from '../lib/dom.js';
 import { LATEST_ISSUE } from '../config.js';
 import { courseId, courseLength, pathway } from '../components/shell.js';
 import { pauseDiagram, pauseCaption, pauseGate } from '../components/pause.js';
+import { concernBrief } from '../components/concern.js';
 import { frameworkFrame } from '../components/framework-frame.js';
 import { FRAMEWORK } from '../../framework/content.js';
 import { allDone, completedCount, teachingLessons, nextLesson, toRecheck } from '../lib/completion.js';
@@ -43,11 +44,11 @@ export function home({ labs }) {
     h('section.hero.wrap', null, h('div.hero-text', null, h('h1', null, 'Learn where AI can help in school, and where your judgement comes first.'),
       h('p.lead', null, `${lab.number} is for staff in primary schools in England. You practise on fictional cases, learn the five-step PAUSE check and plan one thing to do at work.`),
       h('div.actions', null, h('a.btn.btn-primary.btn-large', { href: go.href }, go.label)), h('p.start-note', null, go.note)),
-      lab.pause && h('p.pause-gate.hero-gate', null, h('strong', null, lab.pause.gate.question), ' ', lab.pause.gate.answer, ' ', lab.pause.gate.now, ' ', h('a', { href: '#pause-s' }, 'See what to do'), '.'), glance(lab)),
+      lab.pause && h('p.pause-gate.hero-gate', null, h('strong', null, lab.pause.gate.question), ' ', lab.pause.gate.answer, ' ', lab.pause.gate.now, ' ', h('a', { href: '#real-concern' }, 'See what to do'), '.'), glance(lab)),
     h('section.wrap.catalogue', { 'aria-labelledby': 'courses-title' }, h('div.section-head', null, h('h2', { id: 'courses-title' }, 'Courses'), h('p', null, 'We will add new labs here when they are ready.')), h('ul.entries', null, labs.map(catalogueEntry))),
     h('section.wrap.nl-teaser', { 'aria-labelledby': 'newsletter-title' }, h('div', null, h('h2', { id: 'newsletter-title' }, 'AI in Schools, our newsletter'), h('p', null, 'Every two weeks in term time: recent research, one decision for your school and one activity you can use. Free to read, with no account.')),
       h('div.nl-teaser-issue', null, h('p.quiet', null, `Issue ${LATEST_ISSUE.number}, ${LATEST_ISSUE.date}, ${LATEST_ISSUE.minutes} minute read`), h('h3', null, h('a', { href: `newsletter/${LATEST_ISSUE.slug}/` }, LATEST_ISSUE.title)), h('p', null, h('a.quiet-link', { href: 'newsletter/' }, 'All about the newsletter')))),
-    lab.pause && h('section.stage', { id: 'pause', 'aria-labelledby': 'pause-title' }, h('div.wrap', null, h('div.stage-head', null, h('h2', { id: 'pause-title' }, lab.home.title), h('p', null, lab.home.text)), pauseGate(lab.pause, { jump: true }), pauseDiagram(lab.pause), pauseCaption())),
+    lab.pause && h('section.stage', { id: 'pause', 'aria-labelledby': 'pause-title' }, h('div.wrap', null, h('div.stage-head', null, h('h2', { id: 'pause-title', tabindex: '-1' }, lab.home.title), h('p', null, lab.home.text)), pauseGate(lab.pause, { jump: true }), pauseDiagram(lab.pause), pauseCaption(), concernBrief(lab.concern))),
     h('section.wrap.method', null, h('h2', null, 'How the lessons work'), h('ol', null, METHOD.map(([t, d]) => h('li', null, h('h3', null, t), h('p', null, d))))),
     h('section.wrap.fw-teaser', { 'aria-labelledby': 'framework-title' }, h('div', null, h('h2', { id: 'framework-title' }, 'The BLOOM Learning Framework'), h('p', null, 'The framework asks four questions about any use of AI. It explains what our courses teach, how we build them and the rules they follow. It is a working draft that anyone can read.'), h('p', null, h('a.quiet-link', { href: '#framework' }, 'Read the framework'))), frameworkFrame(FRAMEWORK)),
     h('section.promises', null, h('div.wrap', null, h('h2', null, 'Privacy, cases and certificates'), h('ul', null, PROMISES.map(([t, d]) => h('li', null, h('h3', null, t), h('p', null, d)))))),

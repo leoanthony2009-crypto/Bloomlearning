@@ -43,6 +43,8 @@ export function lesson({ course, store, go }, id) {
       groups.map(g => h('div.phase', { class: `phase-${g.phase}` }, h('p.phase-name', null, PHASE[g.phase]), h('div.phase-body', { class: g.blocks.some(b => b.wide) ? 'is-wide' : null }, g.blocks.map(b => drawBlock(b, ctx)), g.extra))),
       foot));
   refresh();
+  // Bring the current lesson into view in the list, without moving the page.
+  requestAnimationFrame(() => { const now = nav.querySelector('[aria-current]'), side = layout.querySelector('.course-side'); if (now && side.scrollHeight > side.clientHeight) side.scrollTop = now.getBoundingClientRect().top - side.getBoundingClientRect().top - side.clientHeight / 2; });
   // If saving stops while someone is typing, say so at once.
   const stop = store.watch(what => { if (!layout.isConnected) stop(); else if (what === 'saving') { header.draw(); drawNav(); drawNotice(); } });
   return { title: L.title, header: header.root, layout, course: true };

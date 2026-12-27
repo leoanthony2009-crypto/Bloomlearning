@@ -196,12 +196,13 @@ export function commitment(b, { store, refresh }) {
   const s = store.state; const had = s[b.recall]?.trim();
   // A commitment written in the first release is kept until three new answers replace it.
   const MODES = { '': { key: 'plan', plan: b.plan, line: p => `${b.plan[0].before} ${p[0]}, ${b.plan[1].before} ${p[1]}. ${b.plan[2].before} ${p[2]}.` }, own: { key: 'planOwn', plan: b.own, line: p => `${b.own[0].before} ${p[0]}, ${b.own[1].before} ${p[1]}. ${b.own[2].before} ${p[2]}.` } };
-  const untouched = !Object.keys(s.plan).length && !Object.keys(s.planOwn).length;
-  if (untouched && s[b.key] && !s.commitEarlier) store.set({ commitEarlier: s[b.key] });
-  let met = !!s[b.key].trim();
-  const whole = h('p.commitment-line', { role: 'status' });
-  const say = () => { const line = store.state[b.key]; fill(whole, line && [h('strong', null, `${b.label}: `), line, !printable(line) && h('span.commitment-print', null, 'Some characters here, such as emoji, will not print on the certificate.')]); };
   const sentence = mode => { const m = MODES[mode], parts = m.plan.map(p => tidy(store.state[m.key][p.id], p.before)); return parts.every(Boolean) ? m.line(parts) : ''; };
+  let met = !!s[b.key].trim();
+  const whole = h('p.commitment-line'), aloud = h('p.sr-only', { role: 'status' }); let wait;
+  const say = quiet => { const line = store.state[b.key], other = line && line !== sentence(store.state.commitMode);
+    if (!quiet) { clearTimeout(wait); wait = setTimeout(() => { aloud.textContent = line && !other ? `${b.label}: ${line}` : ''; }, 1200); } // read out once the typing stops
+    fill(whole, line && [other && h('span.commitment-print', null, 'This is your earlier commitment. It stays until you answer all three questions above.'), h('strong', null, `${b.label}: `), line, !printable(line) && h('span.commitment-print', null, 'Some characters here, such as emoji, will not print on the certificate.')]); };
+  if (s[b.key].trim() && !s.commitEarlier && !sentence('') && !sentence('own')) store.set({ commitEarlier: s[b.key] });
   // The chosen kind comes first. Until its three answers are in, a finished one of the other kind still counts.
   const settle = () => {
     const mode = store.state.commitMode, text = sentence(mode) || sentence(mode ? '' : 'own') || store.state.commitEarlier;
@@ -211,18 +212,20 @@ export function commitment(b, { store, refresh }) {
   const drawFields = () => { const mode = store.state.commitMode, m = MODES[mode];
     fill(fields, m.plan.map(p => { const f = noteField({ id: `commit-${mode ? `${mode}-` : ''}${p.id}`, privacy: ['', p.hint], label: p.label, value: store.state[m.key][p.id], rows: 2, onInput: v => { store.set({ [m.key]: { ...store.state[m.key], [p.id]: v.slice(0, 160) } }); settle(); } }); f.area.maxLength = 160; return f; })); };
   drawFields();
-  say();
+  say(true);
   return h('div.block', null, h('h2', null, b.title),
     had && h('p.recall', null, 'At the start you wrote: ', h('q', null, had), ' Does your commitment answer it?'),
     h('p.field-privacy', null, h('strong', null, 'Describe your own practice.'), ' Leave out names and anything about a real child, family or colleague.'),
     radioGroup({ legend: b.choice, legendClass: 'commitment-choice', value: s.commitMode, options: [{ value: '', label: b.withAI }, { value: 'own', label: b.withoutAI }], onChange: v => { store.set({ commitMode: v }); drawFields(); settle(); } }),
     fields,
-    whole, h('p.quiet', null, 'Your commitment is printed on your certificate. It stays in this browser and is never sent.'));
+    whole, aloud, h('p.quiet', null, 'Your commitment is printed on your certificate. It stays in this browser and is never sent.'));
 }
 // Words that keep their capital in the middle of a sentence.
 const NAMES = /^(Mon|Tues|Wednes|Thurs|Fri|Satur|Sun)day|^(January|February|March|April|May|June|July|August|September|October|November|December|Christmas|Easter|Year|Key|Reception|English|Ofsted)\b/;
 // Fits an answer into the sentence: no repeated opening words, no closing full stop, no stray capital.
 const tidy = (v, before) => {
-  let t = (v || '').trim().replace(/\s+/g, ' ').replace(/[.,;\s]+$/, ''); if (t.toLowerCase().startsWith(`${before.toLowerCase()} `)) t = t.slice(before.length + 1);
+  let t = (v || '').trim().replace(/\s+/g, ' ').replace(/[.,;\s]+$/, ''); 
+  // Take off any part of the opening that was typed again: "I will use AI to", "I will", "to".
+  const opening = before.toLowerCase().split(' '); for (let i = 0; i < opening.length; i++) { const end = `${opening.slice(i).join(' ')} `; if (t.toLowerCase().startsWith(end)) { t = t.slice(end.length); break; } }
   return /^[A-Z][a-z]/.test(t) && !NAMES.test(t) ? t[0].toLowerCase() + t.slice(1) : t;
 };

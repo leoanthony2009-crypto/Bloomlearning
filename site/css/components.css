@@ -189,6 +189,8 @@ dialog{color:var(--text);border:0}dialog::backdrop{background:rgb(22 48 71/.6)}
 /* S, for Safeguard, carries the warm colour of the safeguarding note that points to it */
 .pause .is-safeguard .block-side{fill:var(--red)}.pause .is-safeguard .block-top{fill:#C9685C}
 .pause .is-found{outline:3px solid var(--red);outline-offset:6px;border-radius:var(--radius)}.stage .pause .is-found{outline-color:var(--red-tint)}
+@media (min-width:60em){.pause .is-found{outline:0}.pause .is-found .pause-letter{outline:3px solid var(--red);outline-offset:4px;border-radius:var(--radius)}.stage .pause .is-found .pause-letter{outline-color:var(--red-tint)}}
+.stage .concern{margin-top:var(--s4);color:var(--ink)}
 /* The PAUSE stage on the home page */
 .stage .pause-letter{width:clamp(4.5rem,11.5vw,10.5rem);--block-gap:var(--ink)}
 .stage .pause-text,.stage .pause-caption,.stage .pause-when{color:var(--on-ink)}

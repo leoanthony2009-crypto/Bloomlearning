@@ -16,6 +16,7 @@ export const LIVE_HOSTS = ['bloomlearninglab.netlify.app', 'bloomlearninglabs.ne
 export const isLive = LIVE_HOSTS.includes(globalThis.location?.hostname);
 
 // Registering a certificate stores a learner's name, so it is offered only when the site can say
-// who runs BLOOM and who will act on a request to remove a record. Fill in both to open it.
+// who runs BLOOM and who will act on a request to remove a record. Fill in both to open it,
+// and set REGISTRATION_OPEN to true in Netlify, or the server will refuse.
 export const REGISTER = { operator: '', contact: '' };
 export const registrationOpen = !!(REGISTER.operator && REGISTER.contact);

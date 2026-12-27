@@ -20,7 +20,7 @@ const labs = await Promise.all(LABS.map(async ({ manifest, load }) => { const co
 
 function route() {
   const hash = location.hash.slice(1);
-  if (!hash || ['home', 'pause', 'pause-s'].includes(hash)) return { view: home({ labs }), lab: labs[0], scrollTo: hash.startsWith('pause') && hash };
+  if (!hash || ['home', 'pause', 'pause-s', 'real-concern'].includes(hash)) return { view: home({ labs }), lab: labs[0], scrollTo: hash && hash !== 'home' && hash };
   if (hash === 'privacy') return { view: privacy({ labs, refreshPage }), lab: labs[0] };
   if (hash === 'framework') return { view: framework(), lab: labs[0] };
   const entry = labs.find(l => hash === l.manifest.slug || hash.startsWith(l.manifest.slug + '-'));
@@ -53,10 +53,13 @@ const refreshPage = message => render(typeof message === 'string' ? message : un
 let news; // a message for the next page shown
 addEventListener('hashchange', () => { render(news); news = undefined; });
 // The same course can be open in two tabs. Each follows what the other saves, and clearing one clears both.
+let later;
+// Draws the page again with what the other tab saved, unless someone is typing or answering a question on it.
+const follow = () => { if (document.querySelector('dialog[open]') || (document.hasFocus() && document.activeElement?.matches('input, textarea'))) return; const y = scrollY; render(); scrollTo(0, y); };
 for (const { course, store } of labs) {
   addEventListener('storage', e => { if (e.key === null || e.key === course.storageKey) store.sync(); });
   addEventListener('pageshow', e => { if (e.persisted) store.sync(); });
-  store.watch(what => { if (what === 'cleared') { news = 'This device was cleared in another tab.'; if (location.hash === '#privacy') render(news), news = undefined; else location.hash = 'privacy'; } });
+  store.watch(what => { if (what === 'changed') { clearTimeout(later); later = setTimeout(follow, 300); } else if (what === 'cleared') { news = 'This device was cleared in another tab.'; if (location.hash === '#privacy') render(news), news = undefined; else location.hash = 'privacy'; } });
 }
 document.querySelector('.skip').addEventListener('click', e => { e.preventDefault(); document.getElementById('main').focus(); });
 render();

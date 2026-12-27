@@ -79,7 +79,9 @@ export function createStore(course, storage = browserStorage()) {
     state: sanitise(read(), course),
     // false when the browser blocks or runs out of storage: the course still runs, for this visit only.
     get persistent() { return saving; },
-    // Called with 'saving' when saving stops or starts again, and 'cleared' when another tab clears this device.
+    // false when the browser will not even let the page look. Then nobody can say what was saved before.
+    readable: !!storage,
+    // Called with 'changed' when another tab has saved something, with 'saving' when saving stops or starts again, and 'cleared' when another tab clears this device.
     watch(fn) { watchers.add(fn); return () => watchers.delete(fn); },
     set(patch) { Object.assign(store.state, typeof patch === 'function' ? patch(store.state) : patch); save(); },
     setItem(key, index, patch) { store.set(s => ({ [key]: { ...s[key], [index]: { ...(s[key][index] || {}), ...patch } } })); },
@@ -90,13 +92,16 @@ export function createStore(course, storage = browserStorage()) {
     clear() {
       store.state = emptyState();
       try { keys.forEach(k => storage?.removeItem(k)); } catch { /* checked below */ }
-      return !kept();
+      saving = canWrite(storage);
+      return !!storage && !kept();
     },
     // Another tab has changed or cleared what is saved. Without this, the next save here would bring it back.
     sync() {
-      if (!saving) return;
-      const had = JSON.stringify(store.state) !== JSON.stringify(emptyState()), gone = !kept(); store.state = sanitise(read(), course);
-      if (gone && had) tell('cleared');
+      let raw; try { raw = storage.getItem(storageKey); } catch { return; }
+      const work = s => JSON.stringify({ ...s, screen: '' }), was = work(store.state), had = JSON.stringify(store.state) !== JSON.stringify(emptyState());
+      if (raw === null) { store.state = emptyState(); saving = canWrite(storage); if (had) tell('cleared'); return; }
+      if (!saving) return; // what is typed here exists nowhere else, so it is not swapped for the saved copy
+      store.state = sanitise(read(), course); if (work(store.state) !== was) tell('changed');
     },
   };
   const tell = what => watchers.forEach(fn => fn(what));

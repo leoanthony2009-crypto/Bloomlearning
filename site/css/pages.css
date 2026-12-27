@@ -4,13 +4,13 @@
 .logo{display:block;padding-block:2px}.logo img{display:block;width:clamp(15.5rem,11rem + 17vw,19.5rem);max-width:100%;height:auto}
 .site-header{background:var(--ink)}.site-header :focus-visible{outline-color:var(--ochre)}@media (forced-colors:active){.logo img{background:#163047;forced-color-adjust:none}.wordmark img{background:#fff;forced-color-adjust:none}}
 .site-header .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:0 var(--s4);padding-block:.75rem}
-.site-header ul{list-style:none;display:flex;gap:0 clamp(.75rem,3.4vw,2rem)}
+.site-header ul{list-style:none;display:flex;flex-wrap:wrap;gap:0 clamp(.75rem,3.4vw,2rem)}
 .site-header li a{display:inline-flex;align-items:center;min-height:var(--target);color:var(--white);text-decoration:none;border-bottom:2px solid transparent}
 .site-header li a:hover{border-color:var(--on-ink)}.site-header li a[aria-current]{font-weight:600;border-color:var(--white)}
 .site-footer{margin-top:var(--s7);background:var(--ink);color:var(--white);font-size:var(--t-small)}
 .site-footer .wrap{display:grid;gap:var(--s4);padding-block:var(--s6) var(--s4)}
 .site-footer a{display:inline-flex;align-items:center;min-height:var(--target);color:var(--white);text-decoration:none}.site-footer a:hover{text-decoration:underline}
-.site-footer ul{list-style:none}.site-footer :focus-visible,.stage :focus-visible{outline-color:var(--ochre)}
+.site-footer ul{list-style:none}.site-footer :focus-visible,.stage :focus-visible{outline-color:var(--ochre)}.stage .pause-gate :focus-visible,.stage .concern :focus-visible{outline-color:var(--ink)}
 .footer-mission{font:600 var(--t-h2)/1.25 var(--serif);max-width:17em;text-wrap:balance}.foot-title{font-weight:600;color:var(--on-ink)}
 .footer-base{display:flex;flex-wrap:wrap;justify-content:space-between;gap:var(--s1) var(--s4);padding-top:var(--s3);border-top:1px solid var(--rule-ink);color:var(--on-ink)}
 @media (min-width:60em){.site-footer .wrap{grid-template-columns:7fr 3fr 2fr}.footer-base{grid-column:1/-1}}
