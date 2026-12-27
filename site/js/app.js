@@ -44,7 +44,7 @@ function render(message) {
   else fill(app, siteHeader(lab.manifest, view.at), h('main', { id: 'main', tabindex: -1 }, message && h('div.wrap', null, h('p.notice', { role: 'status' }, message)), view.main), siteFooter(lab.manifest));
   if (message) { scrollTo(0, 0); focusOn(app.querySelector('main .notice')); }
   else if (anchor === 'pause-s') showSafeguard();
-  else if (anchor) { const part = document.getElementById(anchor); part?.scrollIntoView(); part?.querySelector('h2[tabindex]')?.focus({ preventScroll: true }); }
+  else if (anchor) { const part = document.getElementById(anchor); const fold = part?.querySelector('.fold'); if (fold) fold.open = true; part?.scrollIntoView(); part?.querySelector('h2[tabindex], .fold>summary')?.focus({ preventScroll: true }); }
   else if (!first) { scrollTo(0, 0); const t = app.querySelector('h1'); t.tabIndex = -1; t.focus({ preventScroll: true }); }
   first = false;
 }

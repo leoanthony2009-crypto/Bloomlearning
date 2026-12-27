@@ -9,9 +9,9 @@ import { downloadHref } from './resources.js';
 const mins = n => `${n} ${n === 1 ? 'minute' : 'minutes'}`;
 
 const guidanceList = (g, slug) => { const link = x => h('a', { href: x.url, rel: 'noopener noreferrer' }, x.name);
-  return h('section.ov-part', { id: `${slug}-guidance` }, h('h2', { tabindex: '-1' }, 'The guidance it follows'), h('div.ov-body', null, h('p', null, g.note),
+  return h('section', { id: `${slug}-guidance` }, h('details.fold', null, h('summary', null, h('h2', null, 'The guidance it follows'), h('span', null, `${g.items.length} national documents`)), h('div.ov-body', null, h('p', null, g.note),
     h('ul.guidance', null, g.items.map(x => h('li', null, h('h3', null, link(x)), h('p', null, x.use), h('p.quiet', null, x.status)))),
-    h('h3', null, 'A change on the way'), h('p', null, `${g.coming.text} `, link(g.coming), '.'), h('p.quiet', null, `All links checked on ${g.checked}. They open other organisations’ websites.`))); };
+    h('h3', null, 'A change on the way'), h('p', null, `${g.coming.text} `, link(g.coming), '.'), h('p.quiet', null, `All links checked on ${g.checked}. They open other organisations’ websites.`)))); };
 
 // Each outcome opens with what the learner will do, so the verb carries the weight.
 const outcome = text => { const [verb, ...rest] = text.split(' '); return h('li', null, h('strong', null, verb), ` ${rest.join(' ')}`); };
