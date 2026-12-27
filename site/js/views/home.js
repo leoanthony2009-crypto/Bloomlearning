@@ -19,15 +19,15 @@ const catalogueEntry = ({ manifest: lab, course, store }) => h('li', null, h('ar
   pathway(course, store.state)));
 
 const METHOD = [
-  ['Understand', 'Get the idea clearly, in a few minutes.'],
-  ['Try', 'Think a fictional case through before you see an answer.'],
-  ['Reflect', 'Compare your judgement with the model thinking.'],
-  ['Apply', 'Leave with one safe step for your own practice.'],
+  ['Understand', 'Read a short explanation.'],
+  ['Try', 'Work through a fictional case before you see an answer.'],
+  ['Reflect', 'Compare your answer with a model answer.'],
+  ['Apply', 'Choose one safe step to try at work.'],
 ];
 const PROMISES = [
-  ['Your thinking stays yours.', 'Notes and answers are kept in your browser. You can begin without giving your name.'],
-  ['Every case is fictional.', 'No lesson asks about a real child, family or colleague, and none needs one.'],
-  ['Certificates say what is true.', 'They record that you completed the course. They are not accredited CPD.'],
+  ['Your notes stay private.', 'Notes and answers are kept in your browser. You can begin without giving your name.'],
+  ['Cases are fictional.', 'No lesson asks about a real child, family or colleague.'],
+  ['The certificate records completion.', 'It shows that you finished the course. It is not accredited CPD.'],
 ];
 
 export function home({ labs }) {
@@ -37,9 +37,9 @@ export function home({ labs }) {
       h('div.hero-row', null, h('p.lead', null, 'Short, practical courses for staff in primary schools in England.'),
         h('div', null, h('div.actions', null, h('a.btn.btn-primary.btn-large', { href: go.href }, go.label), h('a.quiet-link', { href: `#${lab.slug}` }, `About ${lab.number}`)), h('p.start-note', null, go.note)))),
     lab.pause && h('section.stage', { id: 'pause', 'aria-labelledby': 'pause-title' }, h('div.wrap', null, h('div.stage-head', null, h('h2', { id: 'pause-title' }, lab.home.title), h('p', null, lab.home.text)), pauseGate(lab.pause), pauseDiagram(lab.pause), pauseCaption())),
-    h('section.wrap.catalogue', { 'aria-labelledby': 'courses-title' }, h('div.section-head', null, h('h2', { id: 'courses-title' }, 'Courses'), h('p', null, 'New labs join this catalogue once they are ready to take.')), h('ul.entries', null, labs.map(catalogueEntry))),
-    h('section.wrap.method', null, h('h2', null, 'Judgement grows with practice.'), h('ol', null, METHOD.map(([t, d]) => h('li', null, h('h3', null, t), h('p', null, d))))),
-    h('section.wrap.fw-teaser', { 'aria-labelledby': 'framework-title' }, h('div', null, h('h2', { id: 'framework-title' }, 'Four questions before any tool.'), h('p', null, 'The BLOOM Learning Framework sets out what our courses aim to teach, how they are built and the lines they must not cross. It is a working draft, open for anyone to read.'), h('p', null, h('a.quiet-link', { href: '#framework' }, 'Read the framework'))), frameworkFrame(FRAMEWORK)),
-    h('section.promises', null, h('div.wrap', null, h('h2', null, 'Built for work that depends on trust.'), h('ul', null, PROMISES.map(([t, d]) => h('li', null, h('h3', null, t), h('p', null, d)))))),
+    h('section.wrap.catalogue', { 'aria-labelledby': 'courses-title' }, h('div.section-head', null, h('h2', { id: 'courses-title' }, 'Courses'), h('p', null, 'We will add new labs here when they are ready.')), h('ul.entries', null, labs.map(catalogueEntry))),
+    h('section.wrap.method', null, h('h2', null, 'How the lessons work'), h('ol', null, METHOD.map(([t, d]) => h('li', null, h('h3', null, t), h('p', null, d))))),
+    h('section.wrap.fw-teaser', { 'aria-labelledby': 'framework-title' }, h('div', null, h('h2', { id: 'framework-title' }, 'The BLOOM Learning Framework'), h('p', null, 'The framework asks four questions about any use of AI. It explains what our courses teach, how we build them and the rules they follow. It is a working draft that anyone can read.'), h('p', null, h('a.quiet-link', { href: '#framework' }, 'Read the framework'))), frameworkFrame(FRAMEWORK)),
+    h('section.promises', null, h('div.wrap', null, h('h2', null, 'Privacy, cases and certificates'), h('ul', null, PROMISES.map(([t, d]) => h('li', null, h('h3', null, t), h('p', null, d)))))),
   ] };
 }

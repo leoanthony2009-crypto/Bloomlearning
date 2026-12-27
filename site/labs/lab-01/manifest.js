@@ -9,7 +9,7 @@ export default {
   storageKey: 'poui-lab-01-v1', // unchanged from the first release: see js/lib/store.js
   title: 'Exploring AI as a Pastoral Resource',
   subtitle: 'Opportunities, boundaries & safeguarding for primary schools',
-  question: 'How can AI support pastoral work without replacing the human relationship at its heart?',
+  question: 'How can AI support pastoral work without replacing the relationship between adult and child?',
   summary: 'Explore practical uses of generative AI for preparation, reflection, communication and professional learning, and the boundaries that keep children safe.',
   audience: 'Teachers, teaching assistants, pastoral and phase leads, SENCOs, safeguarding leads, headteachers and other staff with pastoral responsibilities in primary schools in England.',
   audienceShort: 'Primary school staff in England',
@@ -26,7 +26,7 @@ export default {
       { id: 'welcome', minutes: 1, title: 'Welcome & course promise' },
       { id: 'opening', minutes: 2, title: 'Opening question & learning outcomes' }] },
     { title: 'AI basics', minutes: 3, lessons: [
-      { id: 'aibasics', minutes: 3, title: 'What AI can do — and cannot know' }] },
+      { id: 'aibasics', minutes: 3, title: 'What AI can do and what it cannot know' }] },
     { title: 'PAUSE', minutes: 4, lessons: [
       { id: 'pause', minutes: 1, title: 'PAUSE: the five-step check' },
       { id: 'pausesteps', minutes: 3, title: 'PAUSE step by step' }] },
@@ -91,7 +91,7 @@ export default {
     note: 'These documents informed the course. The Department for Education has not reviewed or endorsed it, and it does not replace your school’s safeguarding training.',
   },
   // What this lab puts on the home page and on its certificate. Another lab brings its own.
-  home: { title: 'AI supports. Humans lead.', text: 'PAUSE is the five-step check at the heart of Lab 01. Two steps come before you type a word. Three come after AI has answered.' },
+  home: { title: 'AI supports. Humans lead.', text: 'PAUSE is the five-step check taught in Lab 01. Two steps come before you write a prompt, and three come after AI has answered.' },
   certificate: {
     badge: 'PAUSE',
     statement: 'They reached the end of all lessons, responded to a guided fictional scenario and finished a knowledge check. Both critical privacy and safeguarding questions were answered correctly, with a re-check allowed.',
@@ -102,8 +102,8 @@ export default {
       { letter: 'P', name: 'Protect privacy', short: 'Never enter identifiable or sensitive information. In a small community, removing a name is not enough.' },
       { letter: 'A', name: 'Ask why AI is needed', short: 'What am I actually trying to achieve?' }],
     after: [
-      { letter: 'U', name: 'Use professional judgement', short: 'Output is a suggestion, not a decision.' },
+      { letter: 'U', name: 'Use professional judgement', short: 'Treat the output as a suggestion and check it.' },
       { letter: 'S', name: 'Safeguard through human systems', short: 'At any point, follow approved procedure immediately.' },
-      { letter: 'E', name: 'Ensure human connection remains central', short: 'AI works behind the scenes, never in the relationship.' }],
+      { letter: 'E', name: 'Ensure human connection remains central', short: 'Use AI to prepare. Talk to the child yourself.' }],
   },
 };
