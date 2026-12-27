@@ -5,11 +5,11 @@ export const FRAMEWORK = {
   status: 'Draft version 0.2, December 2026. It will be revised after the Lab 01 pilot.',
   // Responsibility is drawn as the frame that holds the other three.
   pillars: [
-    { id: 'agency', name: 'Agency', question: 'Who decides?', purpose: 'Strengthen human judgement when AI is available.',
-      teach: 'Which decisions belong to people, and why fluent output is not a judgement.', practise: 'Form your own view first. Then accept, change or reject an AI draft.', look: 'A decision in the learner’s own words, with a reason.', lines: 'People decide, and think first.' },
-    { id: 'design', name: 'Design', question: 'What problem are we solving?', purpose: 'Start with a human need, not a tool.',
+    { id: 'agency', name: 'Agency', question: 'Who decides?', purpose: 'Keep using your own judgement when AI is available.',
+      teach: 'Which decisions people must make, and why a fluent answer still needs checking.', practise: 'Form your own view first. Then accept, change or reject an AI draft.', look: 'A decision in the learner’s own words, with a reason.', lines: 'People decide, and think first.' },
+    { id: 'design', name: 'Design', question: 'What problem are we solving?', purpose: 'Start with what people need, then decide whether a tool would help.',
       teach: 'How to define a need, who is affected, and whether AI is needed at all.', practise: 'Write the problem in one sentence. Compare an AI route with a no-AI route.', look: 'A justified choice, which may be not to use AI.', lines: 'No tool for its own sake.' },
-    { id: 'learning', name: 'Learning', question: 'How are we becoming better?', purpose: 'Build capability through practice, feedback and refinement.',
+    { id: 'learning', name: 'Learning', question: 'How are we becoming better?', purpose: 'Get better through practice and feedback.',
       teach: 'What good practice looks like, shown through a worked example.', practise: 'Attempt the task, compare it with a model, then revise.', look: 'A first attempt and a revision, with what changed and why.', lines: 'Think first.' },
     { id: 'responsibility', name: 'Responsibility', question: 'Is this safe and fair, and who answers for it?', purpose: 'Build in safeguarding, privacy, fairness, openness and accountability.',
       teach: 'What must never be entered, where concerns go, and who might be treated unfairly.', practise: 'Spot the risk in a fictional case and choose the right human route.', look: 'Every critical safety item correct, and the local route named.', lines: 'People decide, and no real data.' },
@@ -29,9 +29,9 @@ export const FRAMEWORK = {
   ],
   labRules: [
     ['No live AI is required', 'A prepared, labelled draft gives everyone the same practice.'],
-    ['Time is measured', 'If the median passes 40 minutes, cut content. Never lengthen the label.'],
-    ['One lab, one judgement', 'If there are two, make two labs.'],
-    ['Learning goes on', 'Talk to a colleague, then return to your plan two weeks later.'],
+    ['Time is measured', 'If the median passes 40 minutes, we cut content.'],
+    ['One lab, one judgement', 'A second judgement needs its own lab.'],
+    ['There is a follow-up', 'Talk to a colleague, then return to your plan two weeks later.'],
   ],
   levels: [
     ['Agency', 'Identifies which decisions belong to people', 'Changes or rejects an AI draft and explains why', 'Does this at work and can describe one decision'],
@@ -40,12 +40,12 @@ export const FRAMEWORK = {
     ['Responsibility', 'Names the red lines and the local route', 'Applies both correctly to a fictional case', 'Checks local policy before using AI at work'],
   ],
   parts: [
-    ['The pillars are the lens.', 'Agency, Design, Learning and Responsibility have no order. Every lab uses all four.'],
-    ['The stages are the lesson flow.', 'Orientate, Explore, Practise, Review and Apply run in order, inside each lab.'],
-    ['The cycle is the method.', 'Listen, Understand, Improve and Flourish is how BLOOM works with a school.'],
+    ['Four pillars', 'Every lab uses Agency, Design, Learning and Responsibility, in no set order.'],
+    ['Five stages', 'Every lab runs through Orientate, Explore, Practise, Review and Apply, in that order.'],
+    ['One cycle', 'BLOOM works with a school in four steps: Listen, Understand, Improve and Flourish.'],
   ],
   sources: [
-    { pillar: 'Agency', name: 'OECD Learning Compass 2030, concept note, 2019', url: 'https://search.oecd.org/education/2030-project/teaching-and-learning/learning/learning-compass-2030/OECD_Learning_Compass_2030_concept_note.pdf', gives: 'Agency is finding direction responsibly, with others.', limit: 'About students. Use with adults is BLOOM’s design transfer.' },
+    { pillar: 'Agency', name: 'OECD Learning Compass 2030, concept note, 2019', url: 'https://search.oecd.org/education/2030-project/teaching-and-learning/learning/learning-compass-2030/OECD_Learning_Compass_2030_concept_note.pdf', gives: 'Agency is finding direction responsibly, with others.', limit: 'About students. BLOOM applies it to adults.' },
     { pillar: 'Agency', name: 'Lee and others, CHI 2025', url: 'https://www.microsoft.com/en-us/research/?p=1135061', gives: 'Higher confidence in AI was associated with less critical thinking.', limit: 'Self-reported by 319 knowledge workers, and not proof of cause.' },
     { pillar: 'Agency and Responsibility', name: 'UNESCO AI competency framework for teachers, 2024', url: 'https://www.unesco.org/en/articles/ai-competency-framework-teachers', gives: 'Human agency and accountability as teacher competencies.', limit: 'A global reference, not a course.' },
     { pillar: 'Design', name: 'Design Council, Framework for Innovation', url: 'https://www.designcouncil.org.uk/resources/framework-for-innovation', gives: 'Put people first and understand the problem before the solution.', limit: 'A design method, not education research.' },

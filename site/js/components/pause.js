@@ -11,4 +11,4 @@ export function pauseDiagram(pause, { level = 3, detail = true } = {}) {
 }
 // The question that comes before all five letters. A real concern never waits for an AI output.
 export const pauseGate = ({ gate }) => h('p.pause-gate', null, h('strong', null, gate.question), ' ', gate.answer);
-export const pauseCaption = () => h('p.pause-caption', null, 'The solid line is your professional responsibility. It carries on, unbroken, whether or not AI is used.');
+export const pauseCaption = () => h('p.pause-caption', null, 'The solid line shows that you are responsible throughout, whether or not you use AI.');

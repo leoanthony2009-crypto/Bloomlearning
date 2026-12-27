@@ -81,7 +81,7 @@ const suites = {
     await answer(1); await t.btn('See my results').click(); await t.page.waitForURL(/results/); ok('Passing the re-check meets the rule at 4 of 5', await t.text('4 of 5') && await t.btn('Complete and continue').count() === 1); await t.ctx.close();
   },
   async 'resuming with a question to answer again'() {
-    const t = await open({ seed: { ...F.ready, screen: 'quiz', quiz: { ...F.right, 1: { pick: 0, revealed: true } } } }); ok('Home says a question needs answering again', await t.text('One question needs answering again.')); await t.link('Resume learning').click(); await t.page.waitForURL(/results/); ok('Resume opens the results, with the way to answer again', await t.btn('Re-check the critical question').count() === 1); await t.ctx.close();
+    const t = await open({ seed: { ...F.ready, screen: 'quiz', quiz: { ...F.right, 1: { pick: 0, revealed: true } } } }); ok('Home says a question needs answering again', await t.text('One question needs answering again.')); await t.link('Resume learning').click(); await t.page.waitForURL(/results/); await t.btn('Re-check the critical question').waitFor(); ok('Resume opens the results, with the way to answer again', await t.btn('Re-check the critical question').count() === 1); await t.ctx.close();
   },
   async 'judging a draft and making a commitment'() {
     const t = await open({ hash: 'lab-01-uses' }); for (const n of [1, 2, 4]) await t.page.locator('.draft input').nth(n).check(); ok('The draft is not marked until asked', await t.page.locator('.classify-reply').count() === 0); await t.btn('Compare my choices').click(); ok('Each line is explained', await t.text('5 of 5 lines') && await t.text('This rule was made up for the exercise'));
