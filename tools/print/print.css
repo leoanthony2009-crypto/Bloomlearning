@@ -38,5 +38,5 @@ h1,h2{font-family:'Source Serif 4';font-weight:600;letter-spacing:-.01em}ol,ul{l
 .commit{margin-top:11mm;padding:5mm 6mm 8mm;background:#fff;border-radius:1.6mm;border:1.8mm solid #1A6B69}.write{height:11mm;border-bottom:.3mm solid #6A7985}
 .draft-sheet path{fill:none;stroke:#CD9B34;stroke-width:5;stroke-linejoin:round}.draft-sheet .sheet-edge{stroke-dasharray:9 6}
 .poster .sheet{padding-top:11mm;padding-bottom:9mm}
-.poster .check li{min-height:18mm}.poster .draft{margin-bottom:1mm}
-.act{grid-template-columns:1fr 44mm}
+.poster .check li{min-height:17.8mm}.poster .draft{margin-bottom:1mm}
+.act{grid-template-columns:1fr 43mm;gap:4mm}
