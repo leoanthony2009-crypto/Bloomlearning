@@ -1,0 +1,119 @@
+// Builds the newsletter from the files in tools/newsletter/issues. Usage: node tools/newsletter/build.mjs
+// Web pages go to site/newsletter. Emails go to newsletter-email, outside the published folder.
+import fs from 'node:fs'; import path from 'node:path'; import { fileURLToPath } from 'node:url';
+import { LETTERS } from './letters.mjs';
+const here = path.dirname(fileURLToPath(import.meta.url)), root = path.resolve(here, '../..');
+const issues = await Promise.all(fs.readdirSync(path.join(here, 'issues')).filter(f => f.endsWith('.mjs')).sort().reverse().map(async f => (await import(`./issues/${f}`)).default));
+const LIVE = 'https://bloomlearninglabs.netlify.app', SERIES = 'AI in Schools', STRAP = ['AI supports. Humans lead.', 'Practical professional learning for England’s primary schools.'];
+const COPYRIGHT = fs.readFileSync(path.join(root, 'site/js/config.js'), 'utf8').match(/copyright: '(.*)'/)[1];
+const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+const inline = (parts, style = '') => [].concat(parts).map(p => (typeof p === 'string' ? esc(p) : `<a href="${p.href}"${style}>${esc(p.text)}</a>`)).join('');
+const plain = parts => [].concat(parts).map(p => (typeof p === 'string' ? p : `${p.text} (${p.href})`)).join('');
+const made = i => (i.status === 'published' ? i.made : 'Draft. AI helped to write it. Wendell Gopaul has not yet checked or approved it.');
+const write = (file, text) => { const to = path.join(root, file); fs.mkdirSync(path.dirname(to), { recursive: true }); fs.writeFileSync(to, text); };
+
+// Web pages. No script: the masthead and footer repeat those in site/js/components/shell.js as plain HTML.
+const nav = [['/#lab-01', 'Course'], ['/#framework', 'Framework'], ['/#lab-01-resources', 'Resources'], ['/newsletter/', 'Newsletter'], ['/#privacy', 'Privacy']];
+const page = ({ title, description, url, draft, main, image = true }) => `<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>${esc(title)} | BLOOM Learning Labs</title>
+<meta name="description" content="${esc(description)}">
+${draft ? '<meta name="robots" content="noindex">\n' : ''}<link rel="canonical" href="${LIVE}${url}">
+<meta property="og:title" content="${esc(title)}">
+<meta property="og:description" content="${esc(description)}">
+<meta property="og:url" content="${LIVE}${url}">
+<meta property="og:type" content="article">
+${image ? `<meta property="og:image" content="${LIVE}/newsletter/share-01.png">\n` : ''}<meta name="theme-color" content="#163047">
+<link rel="icon" href="/favicon.ico?v=2" sizes="32x32">
+<link rel="icon" href="/icon.svg?v=2" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png?v=2">
+<link rel="stylesheet" href="/css/tokens.css">
+<link rel="stylesheet" href="/css/base.css">
+<link rel="stylesheet" href="/css/components.css">
+<link rel="stylesheet" href="/css/pages.css">
+<link rel="stylesheet" href="/css/newsletter.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<div id="app">
+<header class="site-header"><div class="wrap"><a class="logo" href="/"><img src="/logo.svg" alt="BLOOM Learning Labs home" width="456" height="88"></a>
+<nav aria-label="Site"><ul>${nav.map(([href, label]) => `<li><a href="${href}"${label === 'Newsletter' ? ` aria-current="${url === '/newsletter/' ? 'page' : 'true'}"` : ''}>${label}</a></li>`).join('')}</ul></nav></div></header>
+<main id="main" tabindex="-1">
+${draft ? '<p class="nl-draft"><span class="wrap">Draft for review. Not published.</span></p>\n' : ''}${main}
+</main>
+<footer class="site-footer"><div class="wrap"><p class="footer-mission">Building education communities where adults flourish and children bloom.</p>
+<nav aria-label="Learn"><p class="foot-title">Learn</p><ul><li><a href="/">All courses</a></li><li><a href="/#lab-01">Exploring AI as a Pastoral Resource</a></li><li><a href="/#framework">The BLOOM Learning Framework</a></li><li><a href="/#lab-01-resources">Poster and handout</a></li><li><a href="/newsletter/">Newsletter</a></li></ul></nav>
+<nav aria-label="This site"><p class="foot-title">This site</p><ul><li><a href="/#privacy">Privacy and your data</a></li><li><a href="/#lab-01-feedback">Give feedback</a></li></ul></nav>
+<p class="footer-base">Never enter identifiable or sensitive pupil information, here or in any AI tool.<span>${COPYRIGHT}</span></p></div></footer>
+</div>
+</body>
+</html>
+`;
+const parts = i => `<ul class="nl-parts">${i.decision.parts.map(([l, name, text]) => `<li class="is-${name.toLowerCase()}">${LETTERS[l]}<div><h3>${name}</h3><p>${esc(text)}</p></div></li>`).join('')}</ul>`;
+const chart = c => { const max = Math.max(...c.rows.map(r => r[2])); return `<figure class="nl-chart"><figcaption>${esc(c.title)}</figcaption><dl>${c.rows.map(([who, time, n], k) => `<div><dt>${esc(who)}</dt><dd><svg viewBox="0 0 100 10" preserveAspectRatio="none" aria-hidden="true" focusable="false"><rect class="${k ? 'bar-b' : 'bar-a'}" width="${(100 * n / max).toFixed(1)}" height="10"/></svg><span>${esc(time)}</span></dd></div>`).join('')}</dl><p>${esc(c.note)}</p></figure>`; };
+
+export const issueMain = i => `<article class="nl-issue">
+<header class="nl-top"><div class="wrap"><p class="nl-series"><a href="/newsletter/">${SERIES}</a><span>Issue ${i.number}</span><time datetime="${i.iso}">${i.date}</time><span>${i.minutes} minute read</span></p>
+<h1>${esc(i.title)}</h1><p class="lead">${esc(i.summary)}</p></div></header>
+<div class="wrap nl-body">
+<section class="nl-founder" aria-label="From the founder">${i.founder.map(p => `<p>${esc(p)}</p>`).join('')}<p class="nl-sign"><b>${i.signature[0]}</b>, ${i.signature[1]}</p></section>
+<section class="nl-evidence" aria-labelledby="evidence"><h2 id="evidence">What the research says</h2><div><div class="nl-text">${i.evidence.map(p => `<p>${inline(p)}</p>`).join('')}</div>${chart(i.chart)}</div></section>
+<section class="nl-decision" aria-labelledby="decision"><p class="nl-label">One decision for your school</p><h2 id="decision">${esc(i.decision.title)}</h2><p>${esc(i.decision.intro)}</p>${parts(i)}<p class="nl-case"><b>${esc(i.decision.example[0])}</b> ${esc(i.decision.example[1])}</p><p class="nl-note">${esc(i.decision.note)}</p></section>
+<section class="nl-try" aria-labelledby="try"><h2 id="try">Try it this fortnight</h2><div class="nl-text"><h3>${esc(i.tryIt.title)}</h3>${i.tryIt.text.map(p => `<p>${esc(p)}</p>`).join('')}
+<figure class="nl-prompt"><figcaption>Question to ask the tool</figcaption><blockquote>${esc(i.tryIt.prompt)}</blockquote></figure>
+<div class="nl-example" id="example"><h3>${esc(i.example.title)}</h3><p>${esc(i.example.intro)}</p><ol>${i.example.items.map(t => `<li>${esc(t)}</li>`).join('')}</ol><details><summary>${esc(i.example.answerTitle)}</summary><ol>${i.example.answers.map(t => `<li>${esc(t)}</li>`).join('')}</ol></details></div></div></section>
+<section class="nl-safe" aria-labelledby="safe"><h2 id="safe">Safeguarding reminder</h2><p>${inline(i.safeguarding)}</p></section>
+<section class="nl-lab" aria-labelledby="lab"><div><h2 id="lab">Practise with BLOOM</h2><p>${esc(i.lab.text)}</p></div><p><a class="btn btn-primary btn-large" href="${i.lab.href.replace(LIVE, '')}">${esc(i.lab.button)}</a></p></section>
+<section class="nl-talk" aria-labelledby="talk"><h2 id="talk">For your next staff meeting</h2><div class="nl-text"><p class="lead">${esc(i.discuss)}</p><p>${esc(i.next)}</p></div></section>
+<section class="nl-sources" aria-labelledby="sources"><h2 id="sources">Sources</h2><div><ol>${i.sources.map(([who, name, date, href, note]) => `<li><a href="${href}">${esc(name)}</a><p>${esc(who)}, ${esc(date.replace(/^(Updated|In)/, m => m.toLowerCase()))}. ${esc(note)}</p></li>`).join('')}</ol>
+<p>Sources checked on ${i.checked}. Corrections will be listed here.</p><p>${esc(made(i))}</p><p>For adult staff in schools in England. It does not replace your school’s policies, safeguarding procedures or professional advice. The organisations named here have not endorsed it.</p></div></section>
+</div></article>`;
+
+const CONTENTS = [['Research', 'Recent evidence, with what it can and cannot tell you.'], ['Decision', 'One choice to make with your team, which may be to leave AI out.'], ['Practice', 'One short activity with fictional or general material.'], ['Safeguarding', 'One reminder, linked to the guidance it comes from.']];
+export const CLOSED = '<p>Every issue is free to read on this site. You do not need an account.</p>';
+export const indexMain = (list, signup = CLOSED) => { const [i] = list; return `<div class="nl-index"><section class="hero wrap"><h1>${SERIES}</h1><p class="nl-strap"><b>${STRAP[0]}</b> ${STRAP[1]}</p><div class="hero-row"><p class="lead">A free newsletter for school staff. Each issue looks at recent research, one decision for your school and one activity you can use.</p><p class="start-note">Published every two weeks in term time.</p></div></section>
+<section class="wrap" aria-labelledby="latest"><h2 id="latest" class="sr-only">Latest issue</h2><article class="nl-latest"><div class="nl-latest-text"><p class="nl-series"><span>Issue ${i.number}</span><time datetime="${i.iso}">${i.date}</time><span>${i.minutes} minute read</span></p><h3><a href="/newsletter/${i.slug}/">${esc(i.title)}</a></h3><p>${esc(i.summary)}</p><p class="nl-read" aria-hidden="true">Read issue ${i.number}</p></div>
+<div class="nl-latest-art" aria-hidden="true">${i.decision.parts.map(([l, name]) => `<p>${LETTERS[l]}<b>${name}</b></p>`).join('')}</div></article></section>
+<section class="wrap nl-contents" aria-labelledby="contents"><h2 id="contents">What is in each issue</h2><dl>${CONTENTS.map(([t, d]) => `<div><dt>${t}</dt><dd>${d}</dd></div>`).join('')}</dl></section>
+<section class="nl-signup" id="join" aria-labelledby="join-title"><div class="wrap"><h2 id="join-title">${signup === CLOSED ? 'Email sign-up is not open yet' : 'Get it by email'}</h2><div>${signup}</div></div></section>
+${list.length > 1 ? `<section class="wrap nl-archive" aria-labelledby="archive"><h2 id="archive">All issues</h2><ul>${list.map(x => `<li><a href="/newsletter/${x.slug}/">${esc(x.title)}</a><span>${x.date}. ${x.pillar}</span></li>`).join('')}</ul></section>` : ''}
+<section class="wrap nl-about"><h2>Who makes it</h2><p>Wendell Gopaul edits ${SERIES} for BLOOM Learning Labs. AI helps with research and drafting, and a person checks and approves each issue. It is independent of the Department for Education, the Education Endowment Foundation and any school.</p></section></div>`; };
+
+// Email: tables and inline styles, so that it holds together in Outlook and with images off.
+const S = { h2: 'margin:0 0 10px;font:bold 22px/28px Georgia,serif;color:#163047', p: 'margin:0 0 14px;font:17px/27px Arial,sans-serif;color:#163047', small: 'margin:0 0 10px;font:14px/22px Arial,sans-serif;color:#4A5B69', a: ' style="color:#1A6B69;text-decoration:underline"' };
+const TODO = t => `<span style="background:#F6EBD0;color:#7A4F10">[${t}]</span>`;
+const row = (html, bg = '#FFFFFF', pad = '28px 32px 14px') => `<tr><td class="px" bgcolor="${bg}" style="padding:${pad};background:${bg}">${html}</td></tr>`;
+const RULE = { Human: '3px solid #163047', Assist: '3px dashed #7A4F10', Stop: '3px solid #A3271B' };
+const url = i => `${LIVE}/newsletter/${i.slug}/`;
+const email = i => `<!DOCTYPE html>
+<html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light"><title>${esc(i.subject)}</title>
+<style>@media (max-width:620px){.box{width:100%!important}.px{padding-left:20px!important;padding-right:20px!important}h1{font-size:28px!important;line-height:34px!important}}</style></head>
+<body style="margin:0;padding:0;background:#F4F1EA">
+<div style="display:none;max-height:0;overflow:hidden">${esc(i.preheader)}</div>
+<table role="presentation" lang="en-GB" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#F4F1EA"><tr><td align="center" style="padding:0 0 32px">
+<table role="presentation" class="box" width="600" cellpadding="0" cellspacing="0" border="0" style="width:600px;max-width:600px">
+${row(`<img src="${LIVE}/newsletter/logo-email.png" width="260" height="50" alt="BLOOM Learning Labs" style="display:block;border:0;font:bold 20px/50px Georgia,serif;color:#FFFFFF"><p style="margin:12px 0 0;font:15px/22px Arial,sans-serif;color:#D5DDE2"><b style="color:#FFFFFF">${STRAP[0]}</b><br>${STRAP[1]}</p>`, '#163047', '22px 32px 18px')}
+${row(`<p style="margin:0 0 12px;font:15px/22px Arial,sans-serif;color:#4A5B69"><b style="color:#1A6B69">${SERIES}</b> &nbsp; Issue ${i.number} &nbsp; ${i.date}</p><h1 style="margin:0 0 18px;font:bold 34px/40px Georgia,serif;color:#163047">${esc(i.title)}</h1>${i.founder.map(p => `<p style="${S.p}">${esc(p)}</p>`).join('')}`, '#FFFFFF', '30px 32px 14px')}
+${row(`<h2 style="${S.h2}">What the research says</h2>${i.evidence.map(p => `<p style="${S.p}">${inline(p, S.a)}</p>`).join('')}`)}
+${row(`<h2 style="${S.h2}">${esc(i.decision.title)}</h2><p style="${S.p}">${esc(i.decision.intro)}</p><table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">${i.decision.parts.map(([, n, t]) => `<tr><td style="padding:12px 0 6px;border-top:${RULE[n]}"><h3 style="margin:0 0 2px;font:bold 19px/26px Georgia,serif;color:${n === 'Stop' ? '#A3271B' : '#163047'}">${n}</h3><p style="${S.p}">${esc(t)}</p></td></tr>`).join('')}</table><p style="${S.p}"><b>${esc(i.decision.example[0])}</b> ${esc(i.decision.example[1])}</p><p style="${S.small}">${esc(i.decision.note)}</p>`, '#EEF4F2')}
+${row(`<h2 style="${S.h2}">Try it this fortnight</h2>${i.tryIt.text.map(p => `<p style="${S.p}">${esc(p)}</p>`).join('')}<p style="${S.p};padding:12px 16px;background:#F4F1EA">Question to ask the tool:<br><b>${esc(i.tryIt.prompt)}</b></p><p style="${S.p}"><a href="${url(i)}#example"${S.a}>${esc(i.tryIt.without)}</a></p>`)}
+${row(`<h2 style="${S.h2}">Safeguarding reminder</h2><p style="${S.p}">${inline(i.safeguarding, S.a)}</p>`, '#F8E6E2')}
+${row(`<h2 style="${S.h2}">Practise with BLOOM</h2><p style="${S.p}">${esc(i.lab.text)}</p><table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:6px 0 16px"><tr><td bgcolor="#1A6B69" style="border-radius:4px"><a href="${i.lab.href}" style="display:inline-block;padding:14px 26px;font:bold 17px/22px Arial,sans-serif;color:#FFFFFF;text-decoration:none">${esc(i.lab.button)}</a></td></tr></table>`)}
+${row(`<p style="${S.p}">${esc(i.reply)}</p><p style="${S.p}">${esc(i.next)}</p><p style="${S.p}"><b>${i.signature[0]}</b><br>${i.signature[1]}</p>`)}
+${row(`<p style="${S.small}"><a href="${url(i)}"${S.a}>Read this issue on the web</a>, with sources and notes.</p><p style="${S.small}">${esc(made(i))} For adult staff in schools in England. It does not replace your school’s policies, safeguarding procedures or professional advice.</p><p style="${S.small}">You asked for this newsletter at ${TODO('sign-up page and date')}. Sent by ${TODO('legal name of the operator')}, ${TODO('contact address')}.<br>${TODO('Privacy notice link')} &nbsp; ${TODO('Unsubscribe link')}</p>`, '#F4F1EA', '24px 32px 8px')}
+</table></td></tr></table></body></html>
+`;
+const text = i => [`${SERIES}, from BLOOM Learning Labs`, STRAP.join(' '), `Issue ${i.number}, ${i.date}`, '', i.title.toUpperCase(), '', ...i.founder, '', 'WHAT THE RESEARCH SAYS', '', ...i.evidence.flatMap(p => [plain(p), '']), i.decision.title.toUpperCase(), '', i.decision.intro, '', ...i.decision.parts.flatMap(([, n, t]) => [`${n}: ${t}`, '']), i.decision.example.join(' '), '', i.decision.note, '', 'TRY IT THIS FORTNIGHT', '', ...i.tryIt.text, '', `Question to ask the tool: ${i.tryIt.prompt}`, '', `${i.tryIt.without} ${url(i)}#example`, '', 'SAFEGUARDING REMINDER', '', plain(i.safeguarding), '', 'PRACTISE WITH BLOOM', '', i.lab.text, `${i.lab.button}: ${i.lab.href}`, '', i.reply, '', i.next, '', ...i.signature, '', '--', `Read on the web: ${url(i)}`, made(i), 'For adult staff in schools in England. It does not replace your school’s policies, safeguarding procedures or professional advice.', 'You asked for this newsletter at [sign-up page and date]. Sent by [legal name of the operator], [contact address].', '[Privacy notice link]  [Unsubscribe link]', ''].join('\n');
+
+if (process.argv[1] === fileURLToPath(import.meta.url)) {
+  const anyDraft = issues[0].status !== 'published';
+  write('site/newsletter/index.html', page({ title: `${SERIES} newsletter`, description: 'A free newsletter on AI for staff in primary schools in England, with recent research, one decision and one activity in each issue.', url: '/newsletter/', draft: anyDraft, main: indexMain(issues) }));
+  for (const i of issues) {
+    write(`site/newsletter/${i.slug}/index.html`, page({ title: i.title, description: i.summary, url: `/newsletter/${i.slug}/`, draft: i.status !== 'published', main: issueMain(i) }));
+    write(`newsletter-email/issue-${i.number}.html`, email(i)); write(`newsletter-email/issue-${i.number}.txt`, text(i));
+    const body = text(i).split('--')[0].replace(/\(https?:[^)]*\)|https?:\S+/g, ''); console.log(`Issue ${i.number}: ${body.split(/\s+/).filter(Boolean).length} words in the email`);
+  }
+}
