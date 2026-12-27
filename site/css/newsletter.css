@@ -84,3 +84,4 @@
 .nl-link{margin-top:var(--s2)}.nl-link span{font-weight:600}.nl-link code{font:inherit;overflow-wrap:anywhere;user-select:all}.nl-copied{font-weight:600}.nl-share .quiet{margin-top:var(--s2);font-size:var(--t-small);color:var(--text-quiet)}
 @media (min-width:60em){.nl-tools{grid-template-columns:7fr 5fr;gap:var(--s5)}}@media (max-width:30em){.nl-tools-main{grid-template-columns:1fr}.nl-tools-main img{max-width:8rem}}
 @media print{.nl-tools,.nl-top-get{display:none!important}.g-table{break-inside:avoid}}
+.nl-signup form{display:grid;gap:var(--s2)}.nl-signup .field{max-width:26rem}

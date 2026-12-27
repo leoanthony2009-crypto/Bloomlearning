@@ -22,4 +22,8 @@ export const isLive = LIVE_HOSTS.includes(globalThis.location?.hostname);
 // who runs BLOOM and who will act on a request to remove a record. Fill in both to open it,
 // and set REGISTRATION_OPEN to true in Netlify, or the server will refuse.
 export const REGISTER = { operator: '', contact: '' };
+// Newsletter sign-up stores email addresses, so it opens only when both of these are filled in.
+// After a change here, run: node tools/newsletter/build.mjs
+export const NEWSLETTER = { operator: '', contact: '' };
+export const newsletterOpen = !!(NEWSLETTER.operator && NEWSLETTER.contact);
 export const registrationOpen = !!(REGISTER.operator && REGISTER.contact);
