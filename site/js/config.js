@@ -24,6 +24,6 @@ export const isLive = LIVE_HOSTS.includes(globalThis.location?.hostname);
 export const REGISTER = { operator: '', contact: '' };
 // Newsletter sign-up stores email addresses, so it opens only when both of these are filled in.
 // After a change here, run: node tools/newsletter/build.mjs
-export const NEWSLETTER = { operator: '', contact: '' };
+export const NEWSLETTER = { operator: 'Wendell Gopaul', contact: 'hello@bloomlearninglabs.co.uk' };
 export const newsletterOpen = !!(NEWSLETTER.operator && NEWSLETTER.contact);
 export const registrationOpen = !!(REGISTER.operator && REGISTER.contact);
