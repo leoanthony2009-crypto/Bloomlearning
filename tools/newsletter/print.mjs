@@ -1,0 +1,60 @@
+// Makes the PDF of an issue, its one-page planner and a preview picture. Usage: node tools/newsletter/print.mjs   (needs Playwright with Chromium)
+import { chromium } from 'playwright'; import http from 'node:http'; import fs from 'node:fs'; import path from 'node:path'; import { fileURLToPath } from 'node:url';
+import { LETTERS } from './letters.mjs'; import { hundred, range, table, bar } from './graphics.mjs';
+const here = path.dirname(fileURLToPath(import.meta.url)), root = path.resolve(here, '../..'), LIVE = 'https://bloomlearninglabs.netlify.app';
+const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+const inline = parts => [].concat(parts).map(p => (typeof p === 'string' ? esc(p) : `<a href="${p.href}">${esc(p.text)}</a>`)).join('');
+const COPYRIGHT = fs.readFileSync(path.join(root, 'site/js/config.js'), 'utf8').match(/copyright: '(.*)'/)[1];
+const P = a => a.map(t => `<p>${esc(t)}</p>`).join('');
+const page = i => { const url = `${LIVE}/newsletter/${i.slug}/`; let n = 1; const home = `${LIVE.replace('https://', '')}/newsletter`, foot = () => `<div class="foot"><span aria-hidden="true">AI in Schools, issue ${i.number}, ${i.date}</span><span><a href="${LIVE}/newsletter/">${home}</a><span aria-hidden="true"> &nbsp; ${n++}</span></span></div>`;
+  const qr = alt => `<img class="qr" alt="${alt}" src="data:image/svg+xml;base64,${fs.readFileSync(path.join(here, `issues/qr-${i.number}.svg`)).toString('base64')}">`;
+  const max = Math.max(...i.chart.rows.map(r => r[2]));
+  const tick = '<span class="tick-box" role="img" aria-label="Empty tick box"></span>', E = i.example;
+  const pics = [`<div class="pair"><span>Three fifths</span>${bar(3, 5)}<span>Each part split in half</span>${bar(3, 5, 1)}</div>`, '<span class="sum-frac">3 × 2 = 6<br>5 × 2 = 10</span>', '<span class="sum-frac">3 + 1 = 4<br>5 + 1 = 6</span>'];
+  const box = (l, name, hint, cls = '') => `<div class="box row ${cls}">${LETTERS[l]}<div><h3>${name}</h3><p>${hint}</p></div></div>`;
+  const planner = `<section class="sheet" data-planner><p class="kicker">Planner to print or copy</p><h2 id="planner">Sort one task with your team</h2><p class="intro">Choose one task. Write under each heading, then agree who is responsible and when you will review it.</p>
+<div class="lines"><div class="box short"><h3>The task</h3></div>${box('H', 'Human', 'What will people do and decide?')}${box('A', 'Assist', 'What may an approved tool draft or suggest, and who checks it?')}${box('S', 'Stop', 'What must stay out of the tool?', 'stop')}
+<div class="trio"><div class="box short"><h3>Approved tool</h3></div><div class="box short"><h3>Who is responsible</h3></div><div class="box short"><h3>Review date</h3></div></div><div class="box"><h3>At the review</h3><p>What happened? Will you continue, change or stop?</p></div></div>
+<p class="small" style="margin-top:4mm">Do not write information about a real child on this sheet. If you have a concern about a child, speak to your DSL or a deputy immediately. From AI in Schools, issue ${i.number}. Free to print and copy for your staff.</p>${foot()}</section>`;
+  n = 1; const first = foot(), two = foot(), three = foot(), four = foot(), five = foot(), six = foot();
+  const plan = planner.replace(/<div class="foot">.*?<\/div>/, four);
+  return `<!DOCTYPE html><html lang="en-GB"><head><meta charset="utf-8"><title>AI in Schools, issue ${i.number}: ${esc(i.title)}</title><link rel="stylesheet" href="/tools/newsletter/print.css"></head><body>
+<section class="sheet front"><header class="mast"><div class="mast-top"><img src="/site/logo.svg" alt="BLOOM Learning Labs"><p>Issue ${i.number} &nbsp; ${i.date}</p></div><p class="series">AI in Schools</p><h1>${esc(i.title)}</h1><p class="sum">${esc(i.summary)}</p><div class="mast-blocks" aria-hidden="true">${i.decision.parts.map(([l]) => LETTERS[l]).join('')}</div></header>
+<div class="front-body"><section class="founder"><p class="kicker" style="font:600 10.5pt 'BLOOM Sans'">A note from the founder</p>${P(i.founder)}<p class="sign"><b>${i.signature[0]}</b>, ${i.signature[1]}</p></section>
+<nav class="inside"><h2>In this issue</h2><ol>${[['research', 'What the research says', 2], ['decide', 'One decision for your school', 3], ['planner', 'Planner for your team', 4], ['activity', 'Try it this fortnight', 5], ['safe', 'Safeguarding reminder', 5], ['src', 'Sources', 6]].map(([h, t, p]) => `<li><a href="#${h}">${t}</a><span>${p}</span></li>`).join('')}</ol></nav>
+<section class="glance"><h2>The research in three numbers</h2><ul><li><b>79%</b> of teachers and leaders surveyed said they had used AI tools in their role</li><li><b>24%</b> less time recorded preparing lessons by teachers offered Aila, with a likely range of 11% to 36%</li><li><b>7%</b> of lessons used Aila, even among teachers who were offered it</li></ul></section>
+<div class="free"><p><b>Free for staff in primary schools in England.</b> Read online or find the next issue at <a href="${LIVE}/newsletter/">${home}</a>.</p>${qr('QR code that opens this issue on the web')}</div></div>${first}</section>
+<section class="sheet research"><p class="kicker">What the research says</p><h2 id="research">What two new studies found</h2><div class="cols">${i.evidence.map(p => `<p>${inline(p)}</p>`).join('')}</div>
+<div class="figs"><div class="fig"><div class="big"><b>${i.share79.big}</b><span>${esc(i.share79.label)}</span></div>${hundred(i.share79)}<p class="small">${esc(i.share79.note)}</p></div>
+<div class="fig"><h3>${esc(i.range.title)}</h3>${range(i.range)}<p class="small">${esc(i.range.note)}</p></div></div>
+<div class="fig" style="margin-top:6mm"><h3>${esc(i.chart.title)}</h3><dl class="bars">${i.chart.rows.map(([who, t, v], k) => `<div><dt>${esc(who)}</dt><dd><i class="${k ? 'b' : 'a'}" style="width:${(74 * v / max).toFixed(1)}%"></i><span>${esc(t)}</span></dd></div>`).join('')}</dl><p class="small">${esc(i.chart.note)}</p></div>
+${table(i.studies, 'studies')}${two}</section>
+<section class="sheet"><p class="kicker">One decision for your school</p><h2 id="decide">${esc(i.decision.title)}</h2><p class="intro">${esc(i.decision.intro)}</p>
+<table class="has"><thead><tr><th scope="col">Heading</th><th scope="col">What it means</th></tr></thead><tbody>${i.decision.parts.map(([l, name, t]) => `<tr><th scope="row"><span class="name${name === 'Stop' ? ' stop' : ''}">${LETTERS[l]}${name}</span></th><td>${esc(t)}</td></tr>`).join('')}</tbody></table>
+<table class="example-3"><caption>${esc(i.decision.table.title)}</caption><thead><tr>${i.decision.table.head.map(h => `<th scope="col">${h}</th>`).join('')}</tr></thead><tbody><tr>${i.decision.table.row.map(t => `<td>${esc(t)}</td>`).join('')}</tr></tbody></table>
+<p class="small" style="margin-top:4mm">${esc(i.decision.note)}</p>
+<div class="meet"><h2>For your next staff meeting</h2><p class="q">${esc(i.discuss)}</p></div>${three}</section>
+${plan}
+<section class="sheet"><p class="kicker">Try it this fortnight</p><h2 id="activity">${esc(i.tryIt.title)}</h2><div style="margin-top:3mm">${P(i.tryIt.text)}</div><figure class="prompt"><figcaption>Question to ask the tool</figcaption><blockquote>${esc(i.tryIt.prompt)}</blockquote></figure>
+<h3 style="margin-top:7mm;font-size:15pt">${esc(E.title)}</h3><p style="margin-top:1mm">${esc(E.intro)}</p>
+<table class="explain" style="margin-top:4mm"><thead><tr><th scope="col">No.</th><th scope="col">Explanation</th><th scope="col">Picture or sum</th><th scope="col">Use</th><th scope="col">Change</th><th scope="col">Reject</th></tr></thead><tbody>${E.items.map((t, k) => `<tr><td>${k + 1}</td><td>${esc(t)}</td><td>${pics[k]}</td><td>${tick}</td><td>${tick}</td><td>${tick}</td></tr>`).join('')}</tbody></table><p class="small" style="margin-top:4mm">Compare your choices with the notes on the next page.</p>
+<section class="safe" style="margin-top:auto;margin-bottom:6mm"><h2 id="safe">Safeguarding reminder</h2><p>${inline(i.safeguarding)}</p></section>${five}</section>
+<section class="sheet last"><p class="kicker">Try it this fortnight: notes</p><h2 id="answers">${esc(E.answerTitle)} in the three explanations</h2><table class="answers" style="margin-top:5mm"><thead><tr><th scope="col">Explanation</th><th scope="col">Our notes</th></tr></thead><tbody>${E.answers.map((t, k) => `<tr><th scope="row">${k + 1}. ${['Drawing', 'Multiplying', 'Adding'][k]}</th><td>${esc(t)}</td></tr>`).join('')}</tbody></table>
+<div class="halves"><section class="half"><h2>Practise with BLOOM</h2><p>${esc(i.lab.text)}</p><p><a href="${i.lab.href}">${esc(i.lab.button)}</a></p></section><section class="half"><h2>Next issue</h2><p>${esc(i.next.replace(/^Next issue: h/, 'H'))}</p><p>There is no mailing list yet. New issues appear at <a href="${LIVE}/newsletter/">${home}</a>.</p></section></div>
+<section class="src"><h2 id="src">Sources</h2><ol>${i.sources.map(([who, name, date, href, note]) => `<li><a href="${href}">${esc(name)}</a>. ${esc(who)}, ${esc(date.replace(/^(Updated|In)/, m => m.toLowerCase()))}. ${esc(note)}</li>`).join('')}</ol></section>
+<div class="end"><div class="small"><p>Sources checked on ${i.checked}. ${esc(i.made)} For adult staff in schools in England. It does not replace your school’s policies, safeguarding procedures or professional advice. The organisations named here have not endorsed it.</p><p>You may print, photocopy and email this issue, whole and unchanged, for staff in your school or trust, and keep it on your staff drive. Please ask before you republish it or use it in paid training. The latest version and any corrections are at <a href="${url}">${url.replace('https://', '')}</a>. ${COPYRIGHT}</p></div><div class="scan">${qr('QR code that opens this issue on the web')}<p>Scan to read this issue online</p></div></div>${six}</section>
+</body></html>`; };
+
+const types = { '.css': 'text/css', '.ttf': 'font/ttf', '.svg': 'image/svg+xml', '.html': 'text/html' }, pages = {};
+const server = http.createServer((q, r) => { if (pages[q.url]) { r.writeHead(200, { 'content-type': 'text/html;charset=utf-8' }); return r.end(pages[q.url]); } const f = path.join(root, path.normalize(decodeURIComponent(q.url))); if (!f.startsWith(root) || !fs.existsSync(f)) { r.writeHead(404); return r.end(); } r.writeHead(200, { 'content-type': types[path.extname(f)] || 'application/octet-stream' }); fs.createReadStream(f).pipe(r); }).listen(4378);
+const browser = await chromium.launch();
+for (const f of fs.readdirSync(path.join(here, 'issues')).filter(f => f.endsWith('.mjs'))) {
+  const i = (await import(`./issues/${f}`)).default; if (!i.pdf) continue; const out = path.join(root, 'site/newsletter', i.slug); pages[`/i${i.number}`] = page(i);
+  const p = await browser.newPage({ viewport: { width: 794, height: 1123 }, deviceScaleFactor: 2 }); await p.goto(`http://localhost:4378/i${i.number}`); await p.evaluate(() => document.fonts.ready);
+  const bad = await p.evaluate(() => [...document.querySelectorAll('.sheet')].map((s, k) => { const foot = s.querySelector('.foot').getBoundingClientRect().top, low = Math.max(...[...s.querySelectorAll('p,li,td,th,dt,dd,svg,h2,h3,.box')].filter(e => !e.closest('.foot')).map(e => e.getBoundingClientRect().bottom)); return [k + 1, Math.round(foot - low)]; }).filter(([, d]) => d < 4));
+  if (bad.length) { if (process.env.DRAFT) console.log('too full:', bad); else throw new Error(`Page ${bad[0][0]} is too full by ${4 - bad[0][1]}px`); }
+  const pdf = (file, o = {}) => p.pdf({ path: path.join(out, file), format: 'A4', printBackground: true, tagged: true, outline: true, ...o });
+  await pdf(i.pdf); await p.screenshot({ path: path.join(out, 'cover.png'), clip: { x: 0, y: 0, width: 794, height: 1123 }, scale: 'css' });
+  await p.evaluate(n => { document.title = 'Sort the task planner, BLOOM Learning Labs'; document.querySelectorAll('.sheet:not([data-planner])').forEach(s => s.remove()); document.querySelector('.foot span span').remove(); }); await pdf(i.planner, { outline: false }); await p.close();
+}
+await browser.close(); server.close();

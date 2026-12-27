@@ -14,7 +14,18 @@ export default {
     ['In October the Education Endowment Foundation (EEF) published a ', link('ten-week trial of Aila', 'https://educationendowmentfoundation.org.uk/projects-and-evaluation/projects/aila-teacher-choices-trial'), ', Oak National Academy’s AI lesson assistant, with Key Stage 2 teachers. Both groups could use other AI tools. Those offered Aila recorded about 24% less time preparing lessons (likely range 11% to 36%).'],
     ['Reviewers scored 42 lessons and judged the Aila group’s no worse overall. Aila was used for only about 7% of lessons, and views were mixed. Pupils’ learning was not measured. This is one trial of one tool, so your results may differ.'],
   ],
-  chart: { title: 'Weekly time spent preparing lessons and resources', rows: [['Teachers offered Aila', '2 hours 30 minutes', 150], ['Comparison group', '3 hours 19 minutes', 199]], note: 'Average from teachers’ own weekly records. Analysis of 416 Key Stage 2 teachers. The likely range for the saving is 11% to 36%.' },
+  chart: { title: 'Weekly time spent preparing lessons and resources', rows: [['Teachers offered Aila', '2 hours 30 minutes', 150], ['Teachers not offered Aila', '3 hours 19 minutes', 199]], note: 'Average from teachers’ own weekly records. Based on 416 Key Stage 2 teachers. The likely range for the saving is 11% to 36%.' },
+  // Used by the graphics and tables on the page and in the PDF. Every figure is also in the text or the sources.
+  share79: { value: 79, big: '79%', label: 'of teachers and leaders said they had used AI tools in their role', note: 'Survey of 10,715 teachers and leaders in state schools in England, January to May 2026. Each square is one in every hundred.' },
+  range: { title: 'Time saved by teachers offered Aila', low: 11, mid: 24, high: 36, max: 40, note: 'The best estimate is about 24%. The true figure is likely to be somewhere between 11% and 36%.' },
+  studies: {
+    title: 'What the two studies can and cannot tell you',
+    head: ['Study', 'Who took part', 'What it found', 'What it cannot tell you'],
+    rows: [
+      ['Working lives of teachers and leaders, wave 5 (Department for Education)', '10,715 teachers and leaders in state schools in England', '79% said they had used AI tools in their role.', 'How well or how safely they used them.'],
+      ['Aila Teacher Choices trial (EEF and NFER)', '464 Key Stage 2 teachers in 108 schools, with 416 analysed', 'Teachers offered Aila recorded about 24% less time preparing lessons. Lesson quality was judged no worse overall.', 'Whether pupils learned more, or whether other tools would do the same.'],
+    ],
+  },
   decision: {
     title: 'Sort the task before you choose a tool',
     intro: 'Choose one task your team might use AI for. Use the three headings to agree who does what. Write down the decision, who is responsible and when you will review it.',
@@ -24,6 +35,7 @@ export default {
       ['S', 'Stop', 'Do not enter information about a real child, or any real pupil work. Do not ask AI to assess a safeguarding concern.'],
     ],
     example: ['Example: a letter about a class trip.', 'The teacher decides what families need to know. An approved tool drafts general wording, and the teacher checks it. No pupil names, medical details or family information go into the tool.'],
+    table: { title: 'Worked example: a letter about a class trip', head: ['Human', 'Assist', 'Stop'], row: ['The teacher decides what families need to know.', 'An approved tool drafts general wording, and the teacher checks it.', 'No pupil names, medical details or family information go into the tool.'] },
     note: 'These are BLOOM’s rules, and they are stricter than the Department for Education’s guidance. Follow your school’s policy too.',
   },
   tryIt: {
@@ -47,6 +59,7 @@ export default {
       'The third is wrong. Four sixths is more than three fifths. It sounds as confident as the other two, which is why a person has to check.',
     ],
   },
+  pdf: 'BLOOM-AI-in-Schools-01-who-stays-in-control.pdf', planner: 'BLOOM-sort-the-task-planner.pdf',
   safeguarding: ['If a real concern about a child comes up, stop the exercise and act immediately. Follow your school’s child protection policy and speak to your designated safeguarding lead (DSL) or a deputy. If a child is in immediate danger, call 999. ', link('Keeping children safe in education 2026', 'https://www.gov.uk/government/publications/keeping-children-safe-in-education--2'), ' is statutory guidance for schools and colleges in England. All staff must read ', link('part one in full (PDF)', 'https://assets.publishing.service.gov.uk/media/6a9088e19a177a1decf97b01/Keeping_children_safe_in_education_2026_Part_one.pdf'), '. The Department for Education also has a ', link('shorter overview of part one', 'https://www.gov.uk/government/publications/keeping-children-safe-in-education--2/part-one-overview-for-all-staff'), ', which does not replace it.'],
   lab: { text: 'Lab 01 is our free course on using AI in pastoral work. It takes about 30 to 40 minutes, uses fictional cases, and needs no account or AI tool.', button: 'Explore Lab 01', href: 'https://bloomlearninglabs.netlify.app/#lab-01' },
   discuss: 'Which responsibility in your school should never be handed to AI?',

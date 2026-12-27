@@ -1,7 +1,7 @@
 // Builds the newsletter from the files in tools/newsletter/issues. Usage: node tools/newsletter/build.mjs
 // Web pages go to site/newsletter. Emails go to newsletter-email, outside the published folder.
 import fs from 'node:fs'; import path from 'node:path'; import { fileURLToPath } from 'node:url';
-import { LETTERS } from './letters.mjs';
+import { LETTERS } from './letters.mjs'; import { hundred, range, table } from './graphics.mjs';
 const here = path.dirname(fileURLToPath(import.meta.url)), root = path.resolve(here, '../..');
 const issues = await Promise.all(fs.readdirSync(path.join(here, 'issues')).filter(f => f.endsWith('.mjs')).sort().reverse().map(async f => (await import(`./issues/${f}`)).default));
 const LIVE = 'https://bloomlearninglabs.netlify.app', SERIES = 'AI in Schools', STRAP = ['AI supports. Humans lead.', 'Practical professional learning for England’s primary schools.'];
@@ -15,7 +15,7 @@ const write = (file, text) => { const to = path.join(root, file); fs.mkdirSync(p
 // Web pages. No script: the masthead and footer repeat those in site/js/components/shell.js as plain HTML.
 const nav = [['/#lab-01', 'Learning'], ['/#framework', 'Framework'], ['/#lab-01-resources', 'Resources'], ['/newsletter/', 'Newsletter']];
 const SHARE = { file: '/share.png', alt: 'BLOOM Learning Labs. PAUSE, spelled in lettered blocks. Learn where AI can help in school, and where your judgement comes first.' };
-export const page = ({ title, description, url, draft, main, type = 'website', share = SHARE, at = 'Newsletter' }) => `<!DOCTYPE html>
+export const page = ({ title, description, url, draft, main, type = 'website', share = SHARE, at = 'Newsletter', script = '' }) => `<!DOCTYPE html>
 <html lang="en-GB">
 <head>
 <meta charset="utf-8">
@@ -60,27 +60,35 @@ ${draft ? '<p class="nl-draft"><span class="wrap">Draft for review. Not publishe
 <nav aria-label="This site"><p class="foot-title">This site</p><ul><li><a href="/#privacy">Privacy and your data</a></li><li><a href="/#lab-01-feedback">Give feedback</a></li></ul></nav>
 <p class="footer-base">Never enter identifiable or sensitive pupil information, here or in any AI tool.<span>${COPYRIGHT}</span></p></div></footer>
 </div>
-</body>
+${script ? `<script type="module" src="${script}"></script>
+` : ''}</body>
 </html>
 `;
 const parts = i => `<ul class="nl-parts">${i.decision.parts.map(([l, name, text]) => `<li class="is-${name.toLowerCase()}">${LETTERS[l]}<div><h3>${name}</h3><p>${esc(text)}</p></div></li>`).join('')}</ul>`;
 const chart = c => { const max = Math.max(...c.rows.map(r => r[2])); return `<figure class="nl-chart"><figcaption>${esc(c.title)}</figcaption><dl>${c.rows.map(([who, time, n], k) => `<div><dt>${esc(who)}</dt><dd><svg viewBox="0 0 100 10" preserveAspectRatio="none" aria-hidden="true" focusable="false"><rect class="${k ? 'bar-b' : 'bar-a'}" width="${(100 * n / max).toFixed(1)}" height="10"/></svg><span>${esc(time)}</span></dd></div>`).join('')}</dl><p>${esc(c.note)}</p></figure>`; };
 
-const SECTIONS = [['evidence', 'What the research says'], ['decision', 'One decision for your school'], ['try', 'Try it this fortnight'], ['safe', 'Safeguarding reminder'], ['lab', 'Practise with BLOOM'], ['talk', 'For your next staff meeting'], ['sources', 'Sources and corrections']];
+const SECTIONS = [['evidence', 'What the research says'], ['decision', 'One decision for your school'], ['try', 'Try it this fortnight'], ['safe', 'Safeguarding reminder'], ['lab', 'Practise with BLOOM'], ['talk', 'For your next staff meeting'], ['take', 'Download and share'], ['sources', 'Sources and corrections']];
+const kb = f => { try { return `${Math.round(fs.statSync(path.join(root, 'site', f)).size / 1024)} KB`; } catch { return ''; } };
+// Download and share. Every control is a plain link; site/js/share.js adds the copy and share buttons where the browser can do them.
+const tools = i => { const u = url(i), e = encodeURIComponent, dir = `/newsletter/${i.slug}/`, line = `AI in Schools, issue ${i.number}, from BLOOM Learning Labs: ${i.summary}`, more = 'It is free, takes about four minutes to read and has a one-page planner to use with your team.';
+  return `<section class="nl-tools" aria-labelledby="take"><div class="nl-tools-main"><img src="${dir}cover.png" alt="" width="794" height="1123"><div><h2 id="take">Download and share</h2><p>The PDF has every chart and table in this issue, a planner for your team and the sources. It prints on six A4 pages. You may print, copy and email it for staff in your school or trust.</p>
+<p class="nl-get"><a class="btn btn-primary btn-large" href="${dir}${i.pdf}" download>Download the PDF<span> A4, 6 pages, ${kb(dir + i.pdf)}</span></a></p><p class="nl-get"><a href="${dir}${i.planner}" download>Download the one-page planner (PDF, ${kb(dir + i.planner)})</a></p></div></div>
+<div class="nl-share" data-share data-title="${esc(i.title)}" data-url="${u}"><h3>Share this issue</h3><ul><li><a href="mailto:?subject=${e(i.subject)}&amp;body=${e(`${line} ${more}\n\nRead online: ${u}\nPDF: ${LIVE}${dir}${i.pdf}`)}">Email a colleague</a></li><li><a href="https://www.linkedin.com/sharing/share-offsite/?url=${e(u)}" rel="noopener">Share on LinkedIn</a></li><li><a href="https://wa.me/?text=${e(`${line} ${u}`)}" rel="noopener">Share on WhatsApp</a></li></ul><p class="nl-link"><span>Link to this issue</span> <code>${u.replace('https://', '')}</code></p><p class="quiet">LinkedIn and WhatsApp open on their own sites, which have their own privacy rules. This page sends them nothing until you choose one.</p></div></section>`; };
 export const issueMain = i => `<article class="nl-issue">
 <header class="nl-top"><div class="wrap"><p class="nl-series"><a href="/newsletter/">${SERIES}</a><span>Issue ${i.number}</span><time datetime="${i.iso}">${i.date}</time><span>${i.minutes} minute read</span></p>
-<h1>${esc(i.title)}</h1><p class="lead">${esc(i.summary)}</p></div></header>
+<h1>${esc(i.title)}</h1><p class="lead">${esc(i.summary)}</p><p class="nl-top-get"><a class="btn" href="/newsletter/${i.slug}/${i.pdf}" download>Download the PDF</a><a href="#take">Share this issue</a></p></div></header>
 <div class="wrap nl-body">
 <nav class="nl-jump" aria-labelledby="in-issue"><h2 id="in-issue">In this issue</h2><ul>${SECTIONS.map(([id, t]) => `<li><a href="#${id}">${t}</a></li>`).join('')}</ul></nav>
 <section class="nl-founder" aria-labelledby="from"><h2 id="from">A note from the founder</h2>${i.founder.map(p => `<p>${esc(p)}</p>`).join('')}<p class="nl-sign"><b>${i.signature[0]}</b>, ${i.signature[1]}</p></section>
-<section class="nl-evidence" aria-labelledby="evidence"><h2 id="evidence">What the research says</h2><div><div class="nl-text">${i.evidence.map(p => `<p>${inline(p)}</p>`).join('')}</div>${chart(i.chart)}</div></section>
-<section class="nl-decision" aria-labelledby="decision"><p class="nl-label">One decision for your school</p><h2 id="decision">${esc(i.decision.title)}</h2><p>${esc(i.decision.intro)}</p>${parts(i)}<p class="nl-case"><b>${esc(i.decision.example[0])}</b> ${esc(i.decision.example[1])}</p><p class="nl-rule-note">${esc(i.decision.note)}</p><p class="nl-more"><a href="/#pause">See PAUSE, the five checks to make before and after using AI</a></p></section>
+<section class="nl-evidence" aria-labelledby="evidence"><h2 id="evidence">What the research says</h2><div><div class="nl-text">${i.evidence.map(p => `<p>${inline(p)}</p>`).join('')}</div><div class="nl-figs"><figure class="nl-fig"><p class="nl-big"><b>${i.share79.big}</b> <span>${esc(i.share79.label)}</span></p>${hundred(i.share79)}<figcaption>${esc(i.share79.note)}</figcaption></figure><figure class="nl-fig"><h3>${esc(i.range.title)}</h3>${range(i.range)}<figcaption>${esc(i.range.note)}</figcaption></figure></div>${chart(i.chart)}${table(i.studies, 'nl-studies')}</div></section>
+<section class="nl-decision" aria-labelledby="decision"><p class="nl-label">One decision for your school</p><h2 id="decision">${esc(i.decision.title)}</h2><p>${esc(i.decision.intro)}</p>${parts(i)}<table class="g-table nl-worked" role="table"><caption>${esc(i.decision.table.title)}</caption><thead role="rowgroup"><tr role="row">${i.decision.table.head.map(h => `<th role="columnheader" scope="col">${h}</th>`).join('')}</tr></thead><tbody role="rowgroup"><tr role="row">${i.decision.table.row.map((c, k) => `<td role="cell"><span class="g-label" aria-hidden="true">${i.decision.table.head[k]}</span>${esc(c)}</td>`).join('')}</tr></tbody></table><p class="nl-more"><a href="/newsletter/${i.slug}/${i.planner}" download>Download the planner for your team (PDF)</a></p><p class="nl-rule-note">${esc(i.decision.note)}</p><p class="nl-more"><a href="/#pause">See PAUSE, the five checks to make before and after using AI</a></p></section>
 <section class="nl-try" aria-labelledby="try"><h2 id="try">Try it this fortnight</h2><div class="nl-text"><h3>${esc(i.tryIt.title)}</h3>${i.tryIt.text.map(p => `<p>${esc(p)}</p>`).join('')}
 <figure class="nl-prompt"><figcaption>Question to ask the tool</figcaption><blockquote>${esc(i.tryIt.prompt)}</blockquote></figure>
 <div class="nl-example" id="example"><h3>${esc(i.example.title)}</h3><p>${esc(i.example.intro)}</p><ol>${i.example.items.map(t => `<li>${esc(t)}</li>`).join('')}</ol><details><summary>${esc(i.example.answerTitle)}</summary><ol>${i.example.answers.map(t => `<li>${esc(t)}</li>`).join('')}</ol></details></div></div></section>
 <section class="nl-safe" aria-labelledby="safe"><h2 id="safe">Safeguarding reminder</h2><p>${inline(i.safeguarding)}</p></section>
 <section class="nl-lab" aria-labelledby="lab"><div><h2 id="lab">Practise with BLOOM</h2><p>${esc(i.lab.text)}</p></div><p><a class="btn btn-primary btn-large" href="${i.lab.href.replace(LIVE, '')}">${esc(i.lab.button)}</a></p></section>
 <section class="nl-talk" aria-labelledby="talk"><h2 id="talk">For your next staff meeting</h2><div class="nl-text"><p class="lead">${esc(i.discuss)}</p><p>${esc(i.next)}</p></div></section>
+${tools(i)}
 <section class="nl-sources" aria-labelledby="sources"><h2 id="sources">Sources</h2><div><ol>${i.sources.map(([who, name, date, href, note]) => `<li><a href="${href}">${esc(name)}</a><p>${esc(who)}, ${esc(date.replace(/^(Updated|In)/, m => m.toLowerCase()))}. ${esc(note)}</p></li>`).join('')}</ol>
 <p>Sources checked on ${i.checked}. ${i.corrections?.length ? '' : 'Corrections will be listed here.'}</p>${i.corrections?.length ? `<h3>Corrections</h3><ul>${i.corrections.map(c => `<li>${esc(c)}</li>`).join('')}</ul>` : ''}<p>${esc(made(i))}</p><p>For adult staff in schools in England. It does not replace your school’s policies, safeguarding procedures or professional advice. The organisations named here have not endorsed it.</p></div></section>
 <p class="nl-return"><a href="/newsletter/">All issues of ${SERIES}</a><a href="#main">Back to the top</a></p>
@@ -138,7 +146,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const anyDraft = issues[0].status !== 'published';
   write('site/newsletter/index.html', page({ title: `${SERIES} newsletter`, description: 'A free newsletter on AI for staff in primary schools in England, with recent research, one decision and one activity in each issue.', url: '/newsletter/', draft: anyDraft, main: indexMain(issues) }));
   for (const i of issues) {
-    write(`site/newsletter/${i.slug}/index.html`, page({ title: i.title, description: i.summary, url: `/newsletter/${i.slug}/`, draft: i.status !== 'published', main: issueMain(i), type: 'article', share: { file: `/newsletter/${i.share.file}`, alt: i.share.alt } }));
+    write(`site/newsletter/${i.slug}/index.html`, page({ title: i.title, description: i.summary, url: `/newsletter/${i.slug}/`, draft: i.status !== 'published', main: issueMain(i), script: '/js/share.js', type: 'article', share: { file: `/newsletter/${i.share.file}`, alt: i.share.alt } }));
     write(`newsletter-email/issue-${i.number}.html`, email(i)); write(`newsletter-email/issue-${i.number}.txt`, text(i));
     const body = text(i).split('--')[0].replace(/\(https?:[^)]*\)|https?:\S+/g, ''); console.log(`Issue ${i.number}: ${body.split(/\s+/).filter(Boolean).length} words in the email`);
   }
