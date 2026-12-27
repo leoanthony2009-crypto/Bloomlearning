@@ -1,6 +1,6 @@
 import { h } from '../lib/dom.js';
 import { FRAMEWORK as F } from '../../framework/content.js';
-import { frameworkFrame, letterBlock } from '../components/framework-frame.js';
+import { frameworkFrame, letterBlock, partsDrawing } from '../components/framework-frame.js';
 
 const pairs = (rows, cls) => h(`dl${cls ? '.' + cls : ''}`, null, rows.map(([k, v]) => h('div', null, h('dt', null, k), h('dd', null, v))));
 const section = (title, lead, ...kids) => h('section.wrap.fw-section', null, h('div.fw-head', null, h('h2', null, title), lead && h('p', null, lead)), kids);
@@ -24,7 +24,7 @@ export function framework() {
       h('div.levels', null, F.levels.map(([name, ...levels]) => h('section', null, h('h3', null, name), pairs(['Recognise', 'Rehearse', 'Transfer'].map((l, i) => [l, levels[i]]))))),
       h('div.fw-notes', null, h('p', null, h('strong', null, 'Scores are for the learner.'), ' They are not used for appraisal, performance management or comparing schools. A pillar the lab did not test is marked “not tested”.'),
         h('p.quiet', null, 'These are BLOOM’s levels, not UNESCO’s. Recognise is roughly Acquire, Rehearse roughly Deepen and Transfer roughly Create. These matches are approximate.'))),
-    section('How the parts fit together', null, pairs(F.parts, 'lab-rules.is-three')),
+    section('How the parts fit together', null, h('div.parts-wrap', null, partsDrawing(F), partsDrawing(F, true)), pairs(F.parts, 'lab-rules.is-three')),
     section('What the framework draws on', 'We used published work to design the framework. That does not prove BLOOM works, and none of these organisations has reviewed or endorsed it.',
       h('ul.sources', null, F.sources.map(s => h('li', null, h('div', null, h('p.quiet', null, s.pillar), h('p', null, source(s))), pairs([['Contributes', s.gives], ['Its limit here', s.limit]])))),
       h('p.quiet', null, `All sources checked on ${F.checked}. These links open other organisations’ websites.`)),

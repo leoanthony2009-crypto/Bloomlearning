@@ -168,3 +168,4 @@ main:has(>.promises)+.site-footer{margin-top:0}
 .fw-teaser{padding-top:var(--s7);display:grid;gap:var(--s4)}.fw-teaser h2{font-size:var(--t-section);line-height:1.08;letter-spacing:-.015em}.fw-teaser>div:first-child>p{margin-top:var(--s2);max-width:33em}
 .fw-teaser .frame{--frame:var(--teal)}.fw-teaser .frame-bar{color:var(--white)}
 @media (min-width:60em){.fw-teaser{grid-template-columns:5fr 7fr;gap:var(--s6);align-items:center}.fw-teaser .frame-held .letter-block{width:clamp(5rem,8vw,7rem)}.fw-teaser .frame-held b,.fw-teaser .frame-bar b{font-size:var(--t-lead)}}
+.parts{display:block;width:100%;height:auto}.parts.is-tall{max-width:30rem;margin-inline:auto}.parts.is-wide{display:none}@media (min-width:48em){.parts.is-wide{display:block}.parts.is-tall{display:none}}

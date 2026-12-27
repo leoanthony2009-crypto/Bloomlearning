@@ -40,9 +40,9 @@ export const FRAMEWORK = {
     ['Responsibility', 'Names the red lines and the local route', 'Applies both correctly to a fictional case', 'Checks local policy before using AI at work'],
   ],
   parts: [
-    ['Four pillars', 'Every lab uses Agency, Design, Learning and Responsibility, in no set order.'],
-    ['Five stages', 'Every lab runs through Orientate, Explore, Practise, Review and Apply, in that order.'],
-    ['One cycle', 'BLOOM works with a school in four steps: Listen, Understand, Improve and Flourish.'],
+    ['The pillars are the lens.', 'Agency, Design, Learning and Responsibility have no order. Every lab uses all four.'],
+    ['The stages are the lesson flow.', 'Orientate, Explore, Practise, Review and Apply run in order, inside each lab.'],
+    ['The cycle is the method.', 'Listen, Understand, Improve and Flourish is how BLOOM works with a school.'],
   ],
   sources: [
     { pillar: 'Agency', name: 'OECD Learning Compass 2030, concept note, 2019', url: 'https://search.oecd.org/education/2030-project/teaching-and-learning/learning/learning-compass-2030/OECD_Learning_Compass_2030_concept_note.pdf', gives: 'Agency is finding direction responsibly, with others.', limit: 'About students. BLOOM applies it to adults.' },
