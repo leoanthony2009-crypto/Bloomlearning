@@ -55,6 +55,7 @@ export default {
   ],
   external: {
     name: 'POUI GPT', url: 'https://chatgpt.com/g/g-696d4b9b682c8191b00cce3da28a61bc-poui-gpt-1-3', host: 'chatgpt.com, run by OpenAI',
+    logo: { src: 'labs/lab-01/poui-gpt.svg', width: 599, height: 110 },
   },
   // Shown wherever the course reaches a real concern: lessons 5, 9 and 10, the poster and the handout.
   // Approved by a designated safeguarding lead on 26 December 2026. After any change to the wording, add

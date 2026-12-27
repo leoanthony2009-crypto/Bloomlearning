@@ -9,6 +9,8 @@ const sequence = items => h('ol.sequence', null, items.map(t => h('li', null, t)
 export const newTab = () => h('span.new-tab', null, ' (opens in a new tab)');
 
 export const externalLink = (x, cls = 'btn') => h('a', { class: cls, href: x.url, target: '_blank', rel: 'noopener noreferrer' }, `Open ${x.name}`, newTab());
+// The heading beside it already gives the name, so the picture stays silent.
+export const externalLogo = x => x.logo && h('img.external-logo', { ...x.logo, alt: '' });
 export const externalNote = x => h('p.quiet', null, `This takes you to ${x.host}, outside BLOOM Learning Labs. Use it only if your school's acceptable-use policy approves it, and never enter details of a real case.`);
 
 const BLOCKS = {
@@ -25,7 +27,7 @@ const BLOCKS = {
   concern: (b, { course }) => concernPanel(course.concern, b),
   guidanceLink: (b, { course }) => h('div.block', null, h('p', null, `${b.text} `, h('a', { href: `#${course.slug}-guidance` }, 'See the national guidance this course follows'), '.')),
   debrief: b => h('div.block', null, h('h2', null, b.title), paragraphs(b.text)),
-  external: (b, { course }) => h('aside.block.aside', null, h('h2', null, b.title), paragraphs(b.text), externalNote(course.external), h('p', null, externalLink(course.external))),
+  external: (b, { course }) => h('aside.block.aside', null, externalLogo(course.external), h('h2', null, b.title), paragraphs(b.text), externalNote(course.external), h('p', null, externalLink(course.external))),
   certificate, ...activities,
 };
 export const drawBlock = (b, ctx) => {

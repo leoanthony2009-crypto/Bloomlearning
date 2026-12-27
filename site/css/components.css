@@ -50,6 +50,7 @@ li::marker{color:var(--teal-line)}
 .sequence{list-style:none;display:flex;flex-wrap:wrap;gap:var(--s1) 0}
 .sequence li{padding:.25rem 1rem .25rem 0;margin-right:1rem;border-right:1.5px solid var(--teal-line);font-weight:600}
 .sequence li:last-child{border:0;margin:0}
+.external-logo{display:block;width:min(100%,15rem);height:auto}.block>.external-logo+h2{margin-top:var(--s3)!important}
 .aside{padding:var(--s3);border:1px solid var(--rule);border-radius:var(--radius)}
 .aside h2{font-size:var(--t-lead)}.aside>*+*{margin-top:var(--s2)}
 /* PAUSE line: solid = the educator, dashed = AI */
