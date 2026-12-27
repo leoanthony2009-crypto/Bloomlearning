@@ -23,7 +23,7 @@ const catalogueEntry = ({ manifest: lab, course, store }) => h('li', null, h('ar
 const entryActions = (lab, go) => h('div.entry-actions', null, h('a.btn.btn-primary', { href: go.href }, go.card), h('a.quiet-link', { href: `#${lab.slug}` }, 'View the syllabus'), go.next && h('p.start-note', null, go.next));
 
 const glance = lab => h('aside.glance', { 'aria-labelledby': 'glance-title' }, h('h2', { id: 'glance-title' }, `${lab.number} at a glance`), h('p.glance-name', null, lab.title),
-  h('dl.entry-facts', null, [['Time', `About ${lab.minutes} minutes`], ['Course', courseLength(lab)], ['Cost', 'Free'], ['You need', 'No account and no AI tool']].map(([k, v]) => h('div', null, h('dt', null, k), h('dd', null, v)))),
+  h('dl.entry-facts', null, [['Time', `About ${lab.minutes} minutes`], ['Learning', courseLength(lab)], ['Cost', 'Free'], ['You need', 'No account and no AI tool']].map(([k, v]) => h('div', null, h('dt', null, k), h('dd', null, v)))),
   h('p', null, h('a.quiet-link', { href: `#${lab.slug}` }, `About ${lab.number}`)));
 
 const METHOD = [
@@ -45,7 +45,7 @@ export function home({ labs }) {
       h('p.lead', null, `${lab.number} is for staff in primary schools in England. You practise on fictional cases, learn the five-step PAUSE check and plan one thing to do at work.`),
       h('div.actions', null, h('a.btn.btn-primary.btn-large', { href: go.href }, go.label)), h('p.start-note', null, go.note)),
       lab.pause && h('p.pause-gate.hero-gate', null, h('strong', null, lab.pause.gate.question), ' ', lab.pause.gate.answer, ' ', lab.pause.gate.now, ' ', h('a', { href: '#real-concern' }, 'See what to do'), '.'), glance(lab)),
-    h('section.wrap.catalogue', { 'aria-labelledby': 'courses-title' }, h('div.section-head', null, h('h2', { id: 'courses-title' }, 'Courses'), h('p', null, 'We will add new labs here when they are ready.')), h('ul.entries', null, labs.map(catalogueEntry))),
+    h('section.wrap.catalogue', { 'aria-labelledby': 'courses-title' }, h('div.section-head', null, h('h2', { id: 'courses-title' }, 'Learning'), h('p', null, 'We will add new labs here when they are ready.')), h('ul.entries', null, labs.map(catalogueEntry))),
     h('section.wrap.nl-teaser', { 'aria-labelledby': 'newsletter-title' }, h('div', null, h('h2', { id: 'newsletter-title' }, 'AI in Schools, our newsletter'), h('p', null, 'Every two weeks in term time: recent research, one decision for your school and one activity you can use. Free to read, with no account.')),
       h('div.nl-teaser-issue', null, h('p.quiet', null, `Issue ${LATEST_ISSUE.number}, ${LATEST_ISSUE.date}, ${LATEST_ISSUE.minutes} minute read`), h('h3', null, h('a', { href: `newsletter/${LATEST_ISSUE.slug}/` }, LATEST_ISSUE.title)), h('p', null, h('a.quiet-link', { href: 'newsletter/' }, 'All about the newsletter')))),
     lab.pause && h('section.stage', { id: 'pause', 'aria-labelledby': 'pause-title' }, h('div.wrap', null, h('div.stage-head', null, h('h2', { id: 'pause-title', tabindex: '-1' }, lab.home.title), h('p', null, lab.home.text)), pauseGate(lab.pause, { jump: true }), pauseDiagram(lab.pause), pauseCaption(), concernBrief(lab.concern))),
