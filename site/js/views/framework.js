@@ -19,11 +19,11 @@ export function framework() {
     section('Four red lines', 'These rules apply to every lab, video, post and prompt. We do not release a draft that breaks one.',
       h('ol.red-lines', null, F.redLines.map(r => h('li', null, h('div', null, h('h3', null, r.name), h('p', null, r.text)), h('p.passes', null, h('b', null, 'It passes if: '), r.passes))))),
     section('How a lab runs', `A lab is planned around ${total} core minutes. Practice takes the longest.`,
-      stages, h('p.quiet', null, 'The smaller line under each stage names the EEF professional development mechanisms it is designed to use.'),
+      stages, h('p.quiet', null, 'The smaller line in each stage names the EEF professional development mechanisms it is designed to use.'),
       pairs(F.labRules, 'lab-rules')),
     section('How learning is recognised', 'There are three levels. We report them separately for each pillar and do not add them into one score.',
       h('div.levels', null, F.levels.map(([name, ...levels]) => h('section', null, h('h3', null, name), pairs(['Recognise', 'Rehearse', 'Transfer'].map((l, i) => [l, levels[i]]))))),
-      h('div.fw-notes', null, h('p', null, h('strong', null, 'Scores are for the learner.'), ' They are not used for appraisal, performance management or comparing schools. A pillar the lab did not test is marked “not tested”.'),
+      h('div.fw-notes.is-pair', null, h('p', null, h('strong', null, 'Scores are for the learner.'), ' They are not used for appraisal, performance management or comparing schools. A pillar the lab did not test is marked “not tested”.'),
         h('p.quiet', null, 'These are BLOOM’s levels, not UNESCO’s. Recognise is roughly Acquire, Rehearse roughly Deepen and Transfer roughly Create. These matches are approximate.'))),
     section('How the parts fit together', null, h('div.parts-wrap', null, partsDrawing(F), partsDrawing(F, true)), pairs(F.parts, 'lab-rules.is-three')),
     section('What the framework draws on', 'We used published work to design the framework. That does not prove BLOOM works, and none of these organisations has reviewed or endorsed it.',
@@ -32,7 +32,7 @@ export function framework() {
     section('What applies in England', 'BLOOM labs are written for primary schools in England. The pillars could be used elsewhere, but policy differs, so each lab must be checked for the country where it is used.',
       F.draft && h('p.concern-draft', null, F.draft),
       pairs(F.local.map(([k, v]) => [k, v.map(x => (x.url ? source(x) : x))]), 'lab-rules')),
-    section('What happens next', null, h('div.fw-notes', null, h('p', null, 'Five primary school staff in England will test Lab 01, on pastoral practice, before we build another lab. The test will show us what to fix. It will not show whether pupils benefit.')),
-      h('h3.fw-take', null, 'Downloads'), downloads(), h('p.quiet', null, 'Everything in the booklet is also on this page, which works better with a screen reader.')),
+    section('What happens next', null, h('div.fw-next', null, h('div.fw-notes', null, h('p', null, 'Five primary school staff in England will test Lab 01, on pastoral practice, before we build another lab. The test will show us what to fix. It will not show whether pupils benefit.')),
+      h('div', null, h('h3.fw-take', null, 'Downloads'), downloads(), h('p.quiet', null, 'Everything in the booklet is also on this page, which works better with a screen reader.')))),
   ] };
 }

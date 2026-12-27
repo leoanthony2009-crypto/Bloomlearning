@@ -16,11 +16,11 @@ const syllabus = `<section class="course-top"><div class="wrap"><nav class="crum
 <div class="course-start"><a class="btn btn-primary btn-large" href="/#${lab.slug}">Open the course</a><p class="start-note">The lessons need JavaScript. This page does not.</p></div>
 <dl class="fact-strip">${facts.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl></div></section>
 <div class="wrap overview">
-${part('who', 'Who it is for', `<p>${esc(lab.audience)}</p>`)}
-${part('able', 'What you will be able to do', `<ul class="outcome-list">${lab.outcomes.map(o => `<li>${esc(o)}</li>`).join('')}</ul>`)}
-${part('content', 'Learning content', lab.modules.map(m => `<h3>${esc(m.title)}, ${mins(m.minutes)}</h3><ul class="syllabus">${m.lessons.map(l => `<li><a href="/#${lab.slug}-${l.id}">${esc(l.title)}</a></li>`).join('')}</ul>`).join('\n'))}
+<div class="ov-pair">${part('who', 'Who it is for', `<p>${esc(lab.audience)}</p>`)}
+${part('able', 'What you will be able to do', `<ul class="outcome-list">${lab.outcomes.map(o => `<li>${esc(o)}</li>`).join('')}</ul>`)}</div>
+${part('content', 'Learning content', `<div class="syllabus-modules">${lab.modules.map(m => `<div><h3>${esc(m.title)}, ${mins(m.minutes)}</h3><ul class="syllabus">${m.lessons.map(l => `<li><a href="/#${lab.slug}-${l.id}">${esc(l.title)}</a></li>`).join('')}</ul></div>`).join('\n')}</div>`)}
 ${part('complete', 'To complete it', `<ul class="needs">${lab.completion.map(c => `<li>${esc(c.label)}</li>`).join('')}</ul><p>The certificate records course completion. It is not accredited CPD.</p>`)}
-<section id="guidance"><details class="fold"><summary><h2>The guidance it follows</h2><span>${lab.guidance.items.length} national documents</span></summary><div class="ov-body"><p>${esc(lab.guidance.note)}</p><ul class="guidance">${lab.guidance.items.map(g => `<li><h3><a href="${esc(g.url)}">${esc(g.name)}</a></h3><p>${esc(g.use)}</p><p class="quiet">${esc(g.status)}</p></li>`).join('')}</ul><p class="quiet">Checked on ${esc(lab.guidance.checked)}.</p></div></details></section>
+<section id="guidance"><details class="fold"><summary><h2>The guidance it follows</h2><span>${lab.guidance.items.length} national documents</span></summary><div class="fold-body"><p>${esc(lab.guidance.note)}</p><ul class="guidance">${lab.guidance.items.map(g => `<li><h3><a href="${esc(g.url)}">${esc(g.name)}</a></h3><p>${esc(g.use)}</p><p class="quiet">${esc(g.status)}</p></li>`).join('')}</ul><p class="quiet">Checked on ${esc(lab.guidance.checked)}.</p></div></details></section>
 ${part('downloads', 'Resources to download', `<ul class="syllabus">${lab.downloads.map(d => `<li><a href="/labs/${lab.slug}/downloads/${d.file}">${esc(d.title)}</a>, ${esc(d.format)}. ${esc(d.text)}</li>`).join('')}</ul>`)}
 </div>`;
 write(`${lab.slug}/index.html`, page({ title: `${lab.title}, ${lab.number} syllabus`, description: `A free course of ${lab.minutes} minutes for staff in primary schools in England. No account or AI tool needed.`, url: `/${lab.slug}/`, at: 'Learning', main: syllabus }));

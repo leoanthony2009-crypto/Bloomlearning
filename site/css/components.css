@@ -190,7 +190,7 @@ dialog{color:var(--text);border:0}dialog::backdrop{background:rgb(22 48 71/.6)}
 .pause .is-safeguard .block-side{fill:var(--red)}.pause .is-safeguard .block-top{fill:#C9685C}
 .pause .is-found{outline:3px solid var(--red);outline-offset:6px;border-radius:var(--radius)}.stage .pause .is-found{outline-color:var(--red-tint)}
 @media (min-width:60em){.pause .is-found{outline:0}.pause .is-found .pause-letter{outline:3px solid var(--red);outline-offset:4px;border-radius:var(--radius)}.stage .pause .is-found .pause-letter{outline-color:var(--red-tint)}}
-.stage .concern{margin-top:var(--s4);color:var(--ink)}
+.stage .concern{margin-top:var(--s4);color:var(--ink)}.stage .concern,.stage .pause-gate{max-width:none}@media (min-width:60em){.stage .concern{display:grid;grid-template-columns:7fr 5fr;column-gap:var(--s6);padding:var(--s4)}.stage .concern>*{grid-column:1}.stage .concern>.concern-contacts{grid-area:1/2/span 2/3;align-self:center;margin:0}}
 /* The PAUSE stage on the home page */
 .stage .pause-letter{width:clamp(4.5rem,11.5vw,10.5rem);--block-gap:var(--ink)}
 .stage .pause-text,.stage .pause-caption,.stage .pause-when{color:var(--on-ink)}

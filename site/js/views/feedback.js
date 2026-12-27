@@ -24,16 +24,16 @@ export function feedback({ lab, store }) {
       send.removeAttribute('aria-disabled');
       if (res.status === 'sent') { set({ sent: true }); draw(); focusOn(root.querySelector('[data-focus]')); }
       else status.textContent = res.status === 'preview' ? 'This is a preview, so sending is switched off. Nothing was sent.' : 'Your feedback was not sent. It is still here, so you can try again when you have a connection.';
-    } }, problem && errorSummary([[() => root.querySelector('.segmented input'), problem]]),
+    } }, h('div.fb-fields', null, problem && errorSummary([[() => root.querySelector('.segmented input'), problem]]),
       radioGroup({ error: problem, legend: 'Overall, how would you rate this course?', legendClass: 'question', cls: 'segmented', value: r.stars, options: WORDS.map((w, i) => ({ value: i + 1, label: `${i + 1} ${w}` })), onChange: v => { set({ stars: v }); if (problem) { draw(); document.title = document.title.replace(/^Error: /, ''); root.querySelector(`.segmented input[value="${v}"]`).focus(); } } }),
       radioGroup({ legend: ['Which part was most useful?', h('span.optional', null, ' (optional)')], legendClass: 'question', value: r.useful, options: USEFUL.map(u => ({ value: u, label: u })), onChange: v => set({ useful: v }) }),
       radioGroup({ legend: ['Which course would help you most next?', h('span.optional', null, ' (optional)')], legendClass: 'question', value: r.next, options: NEXT.map(n => ({ value: n, label: n })), onChange: v => set({ next: v }) }),
       h('p.quiet', null, 'These are ideas. None has been made yet, and your answers will help us choose.'),
       h('div.field', null, h('label', { for: 'fb-text' }, 'What should we improve or add?', h('span.optional', null, ' (optional)')), h('p.field-privacy', { id: 'fb-help' }, h('strong', null, 'This is sent.'), ' Leave out names, schools and anything about a real child or family.'),
-        h('textarea', { id: 'fb-text', rows: 4, maxlength: 600, value: r.text, 'aria-describedby': 'fb-help', oninput: e => set({ text: e.target.value }) })),
+        h('textarea', { id: 'fb-text', rows: 4, maxlength: 600, value: r.text, 'aria-describedby': 'fb-help', oninput: e => set({ text: e.target.value }) }))),
       h('section.disclosure-plain', null, h('h2', null, 'What sending does'), h('dl.facts', null, [['What is sent', 'Your rating, the part and next course you chose, your comment, and the course code. Not your name, answers or certificate ID.'], ['Also recorded', 'The website host, Netlify, records the IP address and browser type a form is sent from'], ['Why', 'To improve this course and plan the next one'], ['Who receives it', 'BLOOM Learning Labs, through Netlify'], ['How long it is kept', 'No deletion date is set at present']].map(([k, v]) => h('div', null, h('dt', null, k), h('dd', null, v))))),
       h('div.actions', null, send), status));
   };
   draw();
-  return { title: 'Feedback', main: [h('div.wrap.page.narrow', null, h('h1', null, 'How was the course?'), h('p.lead', null, 'Feedback is optional and does not affect your certificate.'), root)] };
+  return { title: 'Feedback', main: [h('div.wrap.page.fb', null, h('h1', null, 'How was the course?'), h('p.lead', null, 'Feedback is optional and does not affect your certificate.'), root)] };
 }
