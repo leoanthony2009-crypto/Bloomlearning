@@ -136,6 +136,12 @@ const suites = {
   async 'POUI GPT logo'() {
     for (const hash of ['lab-01-resources', 'lab-01-poui']) { const t = await open({ hash }); const img = t.page.locator('.external-logo'); await img.scrollIntoViewIfNeeded(); await img.evaluate(i => i.decode()); ok(`The POUI GPT logo loads on ${hash}`, await img.evaluate(i => i.naturalWidth > 0 && Math.abs(i.clientWidth / i.clientHeight - 599 / 110) < .1) && !t.errors.length, t.errors); await t.ctx.close(); }
   },
+  async 'course page'() {
+    const t = await open({ hash: 'lab-01' }), shut = () => t.page.locator('details.module:not([open])').count(); ok('Only the first module is open to begin with', await shut() === 4 && await t.page.locator('details.module').first().evaluate(d => d.open));
+    await t.btn('Show all lessons').click(); ok('Show all lessons opens every module', await shut() === 0 && await t.page.locator('.module .rows a').count() === 13); await t.btn('Hide all lessons').click(); ok('Hide all lessons closes them', await shut() === 5);
+    await t.page.locator('.module summary').nth(3).press('Enter'); ok('A module opens from the keyboard', await t.page.getByRole('link', { name: 'Four appropriate uses' }).isVisible()); ok('Start is offered at the top and after the course content', await t.page.getByRole('link', { name: 'Start learning' }).count() === 2);
+    const r = await open({ seed: F.midway, hash: 'lab-01' }); ok('A returning learner sees their module open and can resume', await r.page.getByRole('link', { name: 'Resume learning' }).count() === 2 && await r.page.locator('details.module[open]').count() === 1 && await r.text('Completed'));
+  },
   async 'how the parts fit together'() {
     for (const [width, shown, hidden] of [[1280, '.is-wide', '.is-tall'], [375, '.is-tall', '.is-wide']]) { const t = await open({ hash: 'framework' }); await t.page.setViewportSize({ width, height: 900 }); const one = t.page.locator(`.parts${shown}`); await one.scrollIntoViewIfNeeded(); ok(`The parts drawing fits at ${width}`, await one.isVisible() && !await t.page.locator(`.parts${hidden}`).isVisible());
       const words = await one.locator('text').allTextContents(); ok(`The parts drawing names every pillar, stage and step at ${width}`, ['Agency', 'Design', 'Learning', 'Responsibility', 'Orientate', 'Explore', 'Practise', 'Review', 'Apply', 'Listen', 'Understand', 'Improve', 'Flourish'].every(w => words.includes(w)), words.join(' ')); }
