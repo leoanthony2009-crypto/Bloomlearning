@@ -17,7 +17,6 @@ export function startAction(lab, course, store) {
 // One catalogue entry per lab. Everything in it comes from the lab's manifest.
 const catalogueEntry = ({ manifest: lab, course, store }) => h('li', null, h('article.entry', null,
   h('div.entry-main', null, courseId(lab), h('h3', null, h('a', { href: `#${lab.slug}` }, lab.title)), h('p', null, lab.summary)),
-  h('dl.entry-facts', null, [['Time', `About ${lab.minutes} minutes`], ['Lessons', courseLength(lab)], ['For', lab.audienceShort], ['Cost', 'Free']].map(([k, v]) => h('div', null, h('dt', null, k), h('dd', null, v)))),
   pathway(course, store.state),
   entryActions(lab, startAction(lab, course, store))));
 const entryActions = (lab, go) => h('div.entry-actions', null, h('a.btn.btn-primary', { href: go.href }, go.card), h('a.quiet-link', { href: `#${lab.slug}` }, 'View the syllabus'), go.next && h('p.start-note', null, go.next));
@@ -51,7 +50,7 @@ export function home({ labs }) {
     lab.pause && h('section.stage', { id: 'pause', 'aria-labelledby': 'pause-title' }, h('div.wrap', null, h('div.stage-head', null, h('h2', { id: 'pause-title', tabindex: '-1' }, lab.home.title), h('p', null, lab.home.text)), pauseGate(lab.pause, { jump: true }), pauseDiagram(lab.pause), pauseCaption(), concernBrief(lab.concern))),
     h('section.wrap.method', null, h('h2', null, 'How the lessons work'), h('ol', null, METHOD.map(([t, d]) => h('li', null, h('h3', null, t), h('p', null, d))))),
     h('section.stage.fw-band', { 'aria-labelledby': 'framework-title' }, h('div.wrap', null, h('div.stage-head', null, h('h2', { id: 'framework-title' }, 'The BLOOM Learning Framework'),
-      h('div', null, h('p', null, 'The framework asks four questions about any use of AI. It explains what our courses teach, how we build them and the rules they follow. It is a working draft that anyone can read.'), h('p', null, h('a.quiet-link', { href: '#framework' }, 'Read the framework')))), frameworkFrame(FRAMEWORK), h('p.fw-copyright', null, SITE.copyright))),
+      h('div', null, h('p', null, 'The framework asks four questions about any use of AI. It explains what our courses teach, how we build them and the rules they follow. It is a working draft that anyone can read.'), h('p', null, h('a.quiet-link', { href: '#framework' }, 'Read the framework')))), frameworkFrame(FRAMEWORK, SITE.copyright))),
     h('section.promises', null, h('div.wrap', null, h('h2', null, 'Privacy, cases and certificates'), h('ul', null, PROMISES.map(([t, d]) => h('li', null, h('h3', null, t), h('p', null, d)))))),
   ] };
 }

@@ -15,5 +15,5 @@ export function pauseDiagram(pause, { level = 3, detail = true } = {}) {
 // Where the drawing is on the same page, the last sentence takes the reader to its S.
 export const pauseGate = ({ gate }, { jump } = {}) => h('p.pause-gate', null, h('strong', null, gate.question), ' ', gate.answer, ' ',
   jump ? h('a', { href: '#pause-s', onclick: e => { e.preventDefault(); showSafeguard(); } }, gate.go) : gate.go, '.');
-export function showSafeguard() { const s = document.getElementById('pause-s'); s?.classList.add('is-found'); focusOn(s); }
+export function showSafeguard() { const s = document.getElementById('pause-s'); if (s) { s.classList.remove('is-found'); void s.offsetWidth; s.classList.add('is-found'); } focusOn(s); }
 export const pauseCaption = () => h('p.pause-caption', null, 'The solid line shows that you are responsible throughout, whether or not you use AI.');

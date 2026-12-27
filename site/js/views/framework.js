@@ -12,7 +12,7 @@ export function framework() {
   const downloads = () => h('ul.fw-downloads', null, F.downloads.map((d, i) => h('li', null, h(`a.btn${i ? '' : '.btn-primary'}`, { href: `framework/${d.file}`, download: d.file }, d.label), h('span', null, d.format))));
   const stages = h('ol.stages', null, F.stages.map(s => { const li = h('li', null, h('p.stage-time', null, h('b', null, s.minutes), ' minutes'), h('div', null, h('h3', null, s.name), h('p', null, s.text), h('p.quiet', null, s.uses))); li.style.setProperty('--share', s.minutes); return li; }));
   return { title: 'Learning Framework', at: 'framework', main: [
-    h('section.stage.fw-top', null, h('div.wrap', null, h('div.stage-head', null, h('h1', null, F.title), h('div', null, h('p.lead', null, F.lead), h('p.fw-status', null, F.status))), frameworkFrame(F), h('p.fw-copyright', null, SITE.copyright))),
+    h('section.stage.fw-top', null, h('div.wrap', null, h('div.stage-head', null, h('h1', null, F.title), h('div', null, h('p.lead', null, F.lead), h('p.fw-status', null, F.status))), frameworkFrame(F, SITE.copyright))),
     section('The four pillars', 'Responsibility applies to the other three pillars, so the diagram shows it as a frame around them.',
       h('div.pillars', null, F.pillars.map(p => h('article', null, letterBlock(p.name[0]), h('div', null, h('h3', null, p.name), h('p.pillar-question', null, p.question), h('p', null, p.purpose)),
         pairs([['Teach', p.teach], ['Practise', p.practise], ['Look for', p.look], ['Red lines', p.lines]]))))),

@@ -49,7 +49,7 @@ const suites = {
     const o = await open({ seed: { ...F.ready, hai: { 5: 'no', 7: 'human' } }, hash: 'lab-01-humanai' }); await o.btn('Check my answers').click(); ok('Answers saved under the earlier three groups still count', await o.text('2 right of 2 answered')); await o.ctx.close();
   },
   async 'framework fits the screen'() {
-    const t = await open({ hash: 'framework' }); let tall = []; for (const [width, height] of [[1280, 585], [1366, 641], [1440, 765], [1920, 945]]) { await t.page.setViewportSize({ width, height }); const end = await t.page.evaluate(() => document.querySelector('.fw-copyright').getBoundingClientRect().bottom); if (end > height) tall.push(`${width}x${height}: ${Math.round(end)}`); }
+    const t = await open({ hash: 'framework' }); let tall = []; for (const [width, height] of [[1280, 585], [1366, 641], [1440, 765], [1920, 945]]) { await t.page.setViewportSize({ width, height }); const end = await t.page.evaluate(() => document.querySelector('.frame-credit').getBoundingClientRect().bottom); if (end > height) tall.push(`${width}x${height}: ${Math.round(end)}`); }
     ok('The whole framework drawing shows without scrolling on laptop screens', !tall.length, tall.join(', ')); await t.ctx.close();
   },
   async 'written for England'() {
@@ -73,7 +73,7 @@ const suites = {
     const t = await open(); await t.link('Read the framework').click(); await t.page.waitForURL(/#framework$/); await t.page.waitForSelector('.fw-top'); ok('Home leads to the framework', await t.h1() === 'The BLOOM Learning Framework' && await t.page.locator('.site-header [aria-current=page]').innerText() === 'Framework');
     ok('It says it is a draft, and that no one has endorsed it', await t.text('Draft version 0.2') && !(await t.text('Draft safeguarding wording')) && await t.text('none of these organisations has reviewed or endorsed it'));
     for (const [n, f, min] of [['Download the booklet', 'booklet.pdf', 50000], ['Download the poster', 'poster.pdf', 10000], ['Download the graphic', 'graphic.png', 10000]]) { const [d] = await Promise.all([t.page.waitForEvent('download'), t.link(n).click()]); await d.saveAs(`${outDir}/framework-${f}`); ok(`Framework ${f} downloads`, fs.statSync(`${outDir}/framework-${f}`).size > min && d.suggestedFilename().endsWith(f)); }
-    ok('The copyright line sits with the framework drawing', await t.page.locator('.fw-top .fw-copyright').innerText() === '© 2027 The Bloom Foundation');
+    ok('The copyright line sits with the framework drawing', await t.page.locator('.fw-top .frame-credit').innerText() === '© 2027 The Bloom Foundation');
     ok('The framework sends nothing and has no errors', t.sent.length === 0 && !t.errors.length, t.errors); await t.ctx.close();
   },
   async 'fictional scenario'() {

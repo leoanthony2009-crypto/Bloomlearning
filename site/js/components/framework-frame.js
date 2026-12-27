@@ -18,11 +18,13 @@ export function draftSheet() {
   return svg;
 }
 
-export function frameworkFrame({ pillars }) {
+// `credit` is the copyright line. It sits inside the frame so that it stays with the drawing in a screenshot.
+export function frameworkFrame({ pillars }, credit) {
   const held = pillars.filter(p => p.id !== 'responsibility'), frame = pillars.find(p => p.id === 'responsibility');
   return h('div.frame', { role: 'group', 'aria-label': 'The four pillars. Responsibility surrounds Agency, Design and Learning.' },
     h('p.frame-bar', null, h('b', null, frame.name), h('span', null, frame.question)),
-    h('ul.frame-held', null, held.map(p => h('li', null, letterBlock(p.name[0]), h('p', null, h('b', null, p.name), h('span', null, p.question))))));
+    h('ul.frame-held', null, held.map(p => h('li', null, letterBlock(p.name[0]), h('p', null, h('b', null, p.name), h('span', null, p.question))))),
+    credit && h('p.frame-credit', null, credit));
 }
 
 // How the parts fit together. A loop with four steps goes round one lab. Inside the lab, the stages run in
