@@ -1,31 +1,40 @@
 import { h } from '../lib/dom.js';
+import { letterBlock } from '../components/framework-frame.js';
 import { courseId, progressMeter, STATUS } from '../components/shell.js';
 import { checklist } from '../components/certificate-panel.js';
-import { lessonsOf, lessonStatus } from '../lib/completion.js';
+import { lessonsOf, lessonStatus, nextLesson } from '../lib/completion.js';
 import { startAction } from './home.js';
-import { downloadsList } from './resources.js';
+import { downloadHref } from './resources.js';
 
 const mins = n => `${n} ${n === 1 ? 'minute' : 'minutes'}`;
 
+// Each outcome opens with what the learner will do, so the verb carries the weight.
+const outcome = text => { const [verb, ...rest] = text.split(' '); return h('li', null, h('strong', null, verb), ` ${rest.join(' ')}`); };
+const part = (title, ...body) => h('section.ov-part', null, h('h2', null, title), h('div.ov-body', null, body));
+const start = go => h('a.btn.btn-primary.btn-large', { href: go.href }, go.label);
+
 export function overview({ lab, course, store }) {
-  const go = startAction(lab, course, store), begun = store.hasProgress(); let n = 0;
+  const go = startAction(lab, course, store), begun = store.hasProgress(), here = begun ? nextLesson(course, store.state)?.id : lab.modules[0].lessons[0].id; let n = 0;
   const lessonRow = l => { const st = lessonStatus(course, l, store.state); n++;
-    return h('li', { class: `is-${st}` }, h('span.state-mark', { 'aria-hidden': true }), h('div', null, h('a', { href: `#${lab.slug}-${l.id}` }, l.title), l.requires?.includes(l.id) && h('span.lesson-tag', null, 'Required activity')),
+    return h('li', { class: `is-${st}` }, begun ? h('span.state-mark', { 'aria-hidden': true }) : h('span.row-number', { 'aria-hidden': true }, n), h('div', null, h('a', { href: `#${lab.slug}-${l.id}` }, l.title), l.requires?.includes(l.id) && h('span.tag', null, 'Required activity')),
       h('span.row-end', null, begun ? STATUS[st] || 'Not started' : mins(l.minutes))); };
+  const modules = course.modules.map((m, i) => h('details.module', { open: m.lessons.some(l => l.id === here) }, h('summary', null, h('span.module-number', { 'aria-hidden': true }, i + 1),
+    h('div', null, h('h3', null, h('span.sr-only', null, `Module ${i + 1}: `), m.title), h('span.quiet', null, `${m.lessons.length} ${m.lessons.length === 1 ? 'lesson' : 'lessons'}`)), h('span.module-time', null, mins(m.minutes))), h('ol.rows', { start: n + 1 }, m.lessons.map(lessonRow))));
+  const all = h('button.btn-text', { type: 'button', onclick: () => { const open = !modules.every(d => d.open); modules.forEach(d => { d.open = open; }); label(); } });
+  const label = () => { all.textContent = modules.every(d => d.open) ? 'Hide all lessons' : 'Show all lessons'; };
+  modules.forEach(d => d.addEventListener('toggle', label)); label();
   return { title: lab.title, at: 'course', main: [
     h('section.course-top', null, h('div.wrap', null, h('nav.crumbs', { 'aria-label': 'Breadcrumb' }, h('ol', null, h('li', null, h('a', { href: '#home' }, 'Courses')), h('li', { 'aria-current': 'page' }, lab.number))),
-      courseId(lab), h('h1', null, lab.title), h('p.lead', null, lab.summary),
+      h('div.course-intro', null, h('div', null, courseId(lab), h('h1', null, lab.title), h('p.lead', null, lab.summary),
+        begun && progressMeter(course, store.state), h('div.course-start', null, start(go), (!begun || go.next) && h('p.start-note', null, begun ? go.next : go.note))),
+      lab.pause && h('div.course-mark', { 'aria-hidden': true }, [...lab.pause.before, ...lab.pause.after].map(s => letterBlock(s.letter)))),
       h('dl.fact-strip', null, [['Time', `About ${lab.minutes} minutes`], ['Lessons', `${lessonsOf(lab).length}, in ${lab.modules.length} modules`], ['Study', 'Online, at your own pace'], ['Record', 'Certificate of completion']].map(([k, v]) => h('div', null, h('dt', null, k), h('dd', null, v)))))),
     h('div.wrap.overview', null,
-      h('div.overview-main', null,
-        h('section', null, h('h2', null, 'What you will be able to do'), h('ol.outcomes', null, lab.outcomes.map(o => h('li', null, o)))),
-        h('section', null, h('h2', null, 'Course content'), h('p', null, 'Lessons run in order, and you can open any of them to look ahead.'),
-          h('ol.outline', null, course.modules.map((m, i) => h('li', null, h('div.outline-head', null, h('h3', null, h('span.quiet', null, `Module ${i + 1} `), m.title), h('span.quiet', null, mins(m.minutes))), h('ol.rows', { start: n + 1 }, m.lessons.map(lessonRow)))))),
-        h('section', null, h('h2', null, 'Who it is for'), h('p', null, lab.audience)),
-        h('section', null, h('h2', null, 'Resources'), downloadsList(lab))),
-      h('aside.overview-side', { 'aria-label': 'Start and complete the course' }, h('div.start-card', null,
-        begun && progressMeter(course, store.state), h('a.btn.btn-primary.btn-large', { href: go.href }, go.label), (!begun || go.next) && h('p.start-note', null, begun ? go.next : go.note),
-        h('h2', null, 'To complete it'), begun ? checklist(course, store.state) : h('ul.needs', null, lab.completion.map(c => h('li', null, c.label))), h('p.quiet', null, lab.recommended), h('p.quiet', null, 'The certificate records course completion. It is not accredited CPD.'),
-        h('p.quiet', null, h('a', { href: '#privacy' }, begun ? 'Privacy, and clearing this device' : 'How your information is handled'))))),
+      part('Who it is for', h('p', null, lab.audience)),
+      part('What you will be able to do', h('ul.outcome-list', null, lab.outcomes.map(outcome))),
+      part('Course content', h('div.outline-top', null, h('p', null, 'Lessons run in order, and you can open any of them to look ahead.'), all), h('div.outline', null, modules)),
+      h('section.finish', null, h('div', null, h('h2', null, 'To complete it'), h('p', null, 'The certificate records course completion. It is not accredited CPD.'), h('p.quiet', null, lab.recommended)),
+        h('div', null, begun ? checklist(course, store.state) : h('ul.needs', null, lab.completion.map(c => h('li', null, c.label))), h('div.course-start', null, start(go), h('a.quiet-link', { href: '#privacy' }, begun ? 'Privacy, and clearing this device' : 'How your information is handled')))),
+      part('Resources', h('ul.resource-cards', null, lab.downloads.map(d => h('li', null, h('img', { src: `labs/${lab.slug}/downloads/${d.preview}`, alt: '', width: 420, height: 594, loading: 'lazy' }), h('div', null, h('h3', null, h('a', { href: downloadHref(lab, d), download: d.file }, d.title)), h('p', null, d.text), h('p.quiet', null, d.format))))))),
   ] };
 }
