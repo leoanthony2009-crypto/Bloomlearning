@@ -12,7 +12,7 @@ export const LATEST_ISSUE = { slug: '2027-01-who-stays-in-control', number: '01'
 // The certificate register and the feedback form are only contacted from these hosts.
 // Anywhere else (local files, deploy previews) the interface works but sends nothing.
 // Add a custom domain here when one is connected.
-export const LIVE_HOSTS = ['bloomlearninglab.netlify.app', 'bloomlearninglabs.netlify.app'];
+export const LIVE_HOSTS = ['bloomlearninglab.netlify.app', 'bloomlearninglabs.netlify.app', 'www.bloomlearninglabs.co.uk', 'bloomlearninglabs.co.uk'];
 export const isLive = LIVE_HOSTS.includes(globalThis.location?.hostname);
 
 // Registering a certificate stores a learner's name, so it is offered only when the site can say
