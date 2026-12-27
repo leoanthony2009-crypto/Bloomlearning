@@ -1,5 +1,6 @@
 // Router and page frame. Addresses are plain hashes: #lab-01, #lab-01-pause, #framework, #privacy.
-import { h, fill } from './lib/dom.js';
+import { h, fill, focusOn } from './lib/dom.js';
+import { showSafeguard } from './components/pause.js';
 import { SITE } from './config.js';
 import { LABS } from '../labs/index.js';
 import { createStore } from './lib/store.js';
@@ -19,7 +20,7 @@ const labs = await Promise.all(LABS.map(async ({ manifest, load }) => { const co
 
 function route() {
   const hash = location.hash.slice(1);
-  if (!hash || hash === 'home' || hash === 'pause') return { view: home({ labs }), lab: labs[0], scrollTo: hash === 'pause' && 'pause' };
+  if (!hash || ['home', 'pause', 'pause-s'].includes(hash)) return { view: home({ labs }), lab: labs[0], scrollTo: hash.startsWith('pause') && hash };
   if (hash === 'privacy') return { view: privacy({ labs, refreshPage }), lab: labs[0] };
   if (hash === 'framework') return { view: framework(), lab: labs[0] };
   const entry = labs.find(l => hash === l.manifest.slug || hash.startsWith(l.manifest.slug + '-'));
@@ -41,12 +42,21 @@ function render(message) {
   document.title = [view.title, SITE.name].filter(Boolean).join(' | ');
   if (view.course) fill(app, view.header, view.layout, lessonFooter(lab.manifest));
   else fill(app, siteHeader(lab.manifest, view.at), h('main', { id: 'main', tabindex: -1 }, message && h('div.wrap', null, h('p.notice', { role: 'status' }, message)), view.main), siteFooter(lab.manifest));
-  if (anchor) { const part = document.getElementById(anchor); part?.scrollIntoView(); part?.querySelector('h2[tabindex]')?.focus({ preventScroll: true }); }
+  if (message) { scrollTo(0, 0); focusOn(app.querySelector('main .notice')); }
+  else if (anchor === 'pause-s') showSafeguard();
+  else if (anchor) { const part = document.getElementById(anchor); part?.scrollIntoView(); part?.querySelector('h2[tabindex]')?.focus({ preventScroll: true }); }
   else if (!first) { scrollTo(0, 0); const t = app.querySelector('h1'); t.tabIndex = -1; t.focus({ preventScroll: true }); }
   first = false;
 }
 const refreshPage = message => render(typeof message === 'string' ? message : undefined);
 
-addEventListener('hashchange', () => render());
+let news; // a message for the next page shown
+addEventListener('hashchange', () => { render(news); news = undefined; });
+// The same course can be open in two tabs. Each follows what the other saves, and clearing one clears both.
+for (const { course, store } of labs) {
+  addEventListener('storage', e => { if (e.key === null || e.key === course.storageKey) store.sync(); });
+  addEventListener('pageshow', e => { if (e.persisted) store.sync(); });
+  store.watch(what => { if (what === 'cleared') { news = 'This device was cleared in another tab.'; if (location.hash === '#privacy') render(news), news = undefined; else location.hash = 'privacy'; } });
+}
 document.querySelector('.skip').addEventListener('click', e => { e.preventDefault(); document.getElementById('main').focus(); });
 render();

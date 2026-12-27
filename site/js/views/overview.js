@@ -1,8 +1,8 @@
 import { h } from '../lib/dom.js';
 import { letterBlock } from '../components/framework-frame.js';
-import { courseId, progressMeter, STATUS } from '../components/shell.js';
+import { courseId, courseLength, progressMeter, STATUS } from '../components/shell.js';
 import { checklist } from '../components/certificate-panel.js';
-import { lessonsOf, lessonStatus, nextLesson } from '../lib/completion.js';
+import { lessonStatus, nextLesson } from '../lib/completion.js';
 import { startAction } from './home.js';
 import { downloadHref } from './resources.js';
 
@@ -15,16 +15,17 @@ const guidanceList = (g, slug) => { const link = x => h('a', { href: x.url, rel:
 
 // Each outcome opens with what the learner will do, so the verb carries the weight.
 const outcome = text => { const [verb, ...rest] = text.split(' '); return h('li', null, h('strong', null, verb), ` ${rest.join(' ')}`); };
+const contents = m => { const k = m.lessons.filter(l => !l.final).length; return `${k} ${k === 1 ? 'lesson' : 'lessons'}${k < m.lessons.length ? ' and your certificate' : ''}`; };
 const part = (title, ...body) => h('section.ov-part', null, h('h2', null, title), h('div.ov-body', null, body));
 const start = go => h('a.btn.btn-primary.btn-large', { href: go.href }, go.label);
 
 export function overview({ lab, course, store }) {
-  const go = startAction(lab, course, store), begun = store.hasProgress(), here = begun ? nextLesson(course, store.state)?.id : lab.modules[0].lessons[0].id; let n = 0;
-  const lessonRow = l => { const st = lessonStatus(course, l, store.state); n++;
-    return h('li', { class: `is-${st}` }, begun ? h('span.state-mark', { 'aria-hidden': true }) : h('span.row-number', { 'aria-hidden': true }, n), h('div', null, h('a', { href: `#${lab.slug}-${l.id}` }, l.title), l.requires?.includes(l.id) && h('span.tag', null, 'Required activity')),
+  const go = startAction(lab, course, store), begun = store.hasStarted(), here = begun ? nextLesson(course, store.state)?.id : lab.modules[0].lessons[0].id; let n = 0;
+  const lessonRow = l => { const st = lessonStatus(course, l, store.state); if (!l.final) n++;
+    return h('li', { class: `is-${st}` }, begun ? h('span.state-mark', { 'aria-hidden': true }) : h('span.row-number', { 'aria-hidden': true }, l.final ? '' : n), h('div', null, h('a', { href: `#${lab.slug}-${l.id}` }, l.title), l.requires?.includes(l.id) && h('span.tag', null, 'Required activity')),
       h('span.row-end', null, begun ? STATUS[st] || 'Not started' : mins(l.minutes))); };
   const modules = course.modules.map((m, i) => h('details.module', { open: m.lessons.some(l => l.id === here) }, h('summary', null, h('span.module-number', { 'aria-hidden': true }, i + 1),
-    h('div', null, h('h3', null, h('span.sr-only', null, `Module ${i + 1}: `), m.title), h('span.quiet', null, `${m.lessons.length} ${m.lessons.length === 1 ? 'lesson' : 'lessons'}`)), h('span.module-time', null, mins(m.minutes))), h('ol.rows', { start: n + 1 }, m.lessons.map(lessonRow))));
+    h('div', null, h('h3', null, h('span.sr-only', null, `Module ${i + 1}: `), m.title), h('span.quiet', null, contents(m))), h('span.module-time', null, mins(m.minutes))), h('ol.rows', { start: n + 1 }, m.lessons.map(lessonRow))));
   const all = h('button.btn-text', { type: 'button', onclick: () => { const open = !modules.every(d => d.open); modules.forEach(d => { d.open = open; }); label(); } });
   const label = () => { all.textContent = modules.every(d => d.open) ? 'Hide all lessons' : 'Show all lessons'; };
   modules.forEach(d => d.addEventListener('toggle', label)); label();
@@ -33,11 +34,11 @@ export function overview({ lab, course, store }) {
       h('div.course-intro', null, h('div', null, courseId(lab), h('h1', null, lab.title), h('p.lead', null, lab.summary),
         begun && progressMeter(course, store.state), h('div.course-start', null, start(go), (!begun || go.next) && h('p.start-note', null, begun ? go.next : go.note))),
       lab.pause && h('div.course-mark', { 'aria-hidden': true }, [...lab.pause.before, ...lab.pause.after].map(s => letterBlock(s.letter)))),
-      h('dl.fact-strip', null, [['Time', `About ${lab.minutes} minutes`], ['Lessons', `${lessonsOf(lab).length}, in ${lab.modules.length} modules`], ['Study', 'Online, at your own pace'], ['Record', 'Certificate of completion']].map(([k, v]) => h('div', null, h('dt', null, k), h('dd', null, v)))))),
+      h('dl.fact-strip', null, [['Time', `About ${lab.minutes} minutes`], ['Lessons', courseLength(lab)], ['Study', 'Online, at your own pace'], ['Cost', 'Free, with no account or AI tool needed']].map(([k, v]) => h('div', null, h('dt', null, k), h('dd', null, v)))))),
     h('div.wrap.overview', null,
       part('Who it is for', h('p', null, lab.audience)),
       part('What you will be able to do', h('ul.outcome-list', null, lab.outcomes.map(outcome))),
-      part('Course content', h('div.outline-top', null, h('p', null, 'Lessons run in order, and you can open any of them to look ahead.'), all), h('div.outline', null, modules)),
+      part('Course content', h('div.outline-top', null, h('p', null, `${courseLength(lab)}, in ${lab.modules.length} modules. Start at the beginning, or open any lesson to look ahead.`), all), h('div.outline', null, modules)),
       h('section.finish', null, h('div', null, h('h2', null, 'To complete it'), h('p', null, 'The certificate records course completion. It is not accredited CPD.'), h('p.quiet', null, lab.recommended)),
         h('div', null, begun ? checklist(course, store.state) : h('ul.needs', null, lab.completion.map(c => h('li', null, c.label))), h('div.course-start', null, start(go), h('a.quiet-link', { href: '#privacy' }, begun ? 'Privacy, and clearing this device' : 'How your information is handled')))),
       guidanceList(lab.guidance, lab.slug),

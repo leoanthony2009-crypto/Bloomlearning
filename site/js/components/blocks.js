@@ -22,7 +22,7 @@ const BLOCKS = {
   steps: b => h('div.block', null, h('h2', null, b.title), b.items.map(s => h('section.step', { class: s.urgent ? 'is-urgent' : null }, h('span.step-letter', { 'aria-hidden': true }, s.letter),
     h('div', null, h('h3', null, s.title), paragraphs(s.text), s.list && bullets(s.list), paragraphs(s.after))))),
   uses: b => h('ol.block.uses', null, b.items.map(u => h('li', null, h('h2', null, u.title), h('p', null, u.text), u.prompt && h('figure.prompt', null, h('figcaption', null, 'Example prompt'), h('blockquote', null, u.prompt)), u.sequence && sequence(u.sequence), paragraphs(u.boundary)))),
-  pause: (b, { course }) => h('div.block', null, pauseGate(course.pause), pauseDiagram(course.pause, { level: 2 }), pauseCaption()),
+  pause: (b, { course }) => h('div.block', null, pauseGate(course.pause, { jump: true }), pauseDiagram(course.pause, { level: 2 }), pauseCaption()),
   gate: (b, { course }) => h('div.block', null, h('h2', null, b.title), pauseGate(course.pause)),
   concern: (b, { course }) => concernPanel(course.concern, b),
   guidanceLink: (b, { course }) => h('div.block', null, h('p', null, `${b.text} `, h('a', { href: `#${course.slug}-guidance` }, 'See the national guidance this course follows'), '.')),

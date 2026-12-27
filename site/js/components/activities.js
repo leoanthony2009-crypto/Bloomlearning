@@ -3,6 +3,7 @@ import { h, fill, rich, paragraphs, bullets, focusOn, nextId } from '../lib/dom.
 import { infoDialog, noteField, radioGroup, stepper } from './fields.js';
 import { quizResult } from '../lib/completion.js';
 import { concernPanel } from './concern.js';
+import { printable } from '../lib/certificate.js';
 
 export function note(b, { store }) {
   return h('div.block', null, h('h2', null, b.title), paragraphs(b.text), noteField({ label: b.label, value: store.state[b.key], onInput: v => store.set({ [b.key]: v }) }));
@@ -83,6 +84,7 @@ function rewriteLine(r, { store }) {
     const field = (id, label, rows) => {
       const errorId = `${r.key}-${id}-error`;
       const f = noteField({ id: `${r.key}-${id}`, label, rows, value: saved()[id], describe: missing[id] && errorId, privacy: r.privacy, onInput: v => keep({ [id]: v }) });
+      if (missing[id]) f.area.setAttribute('aria-invalid', 'true');
       return [f, missing[id] && h('p.field-error', { id: errorId, role: 'alert' }, missing[id])];
     };
     const compare = () => {
@@ -134,6 +136,7 @@ export function guidedPrompts(b, { store, refresh, lesson }) {
         a.revealed && !last && !allDone && h('button.btn.btn-primary', { type: 'button', onclick: () => move(i + 1) }, 'Next prompt'),
         a.revealed && last && !allDone && h('button.btn.btn-primary', { type: 'button', onclick: () => move(b.prompts.findIndex((_, n) => !answers()[n]?.revealed)) }, 'Go to unfinished prompt')),
       ...(allDone ? [h('p.done-line', null, 'All five prompts compared. This part of the course is complete.')] : []));
+    if (nudge) field.area.setAttribute('aria-invalid', 'true');
     if (focus === 'field') field.area.focus(); else if (focus) focusOn(panel.querySelector(`[data-focus="${focus}"]`));
   };
   draw();
@@ -188,25 +191,38 @@ export function results(b, { store, course, go, findBlock }) {
 }
 
 // Three short answers make one sentence: when, what for, and what will be checked. It counts once all three are there.
+// Deciding to do a task without AI is as good a commitment as using it.
 export function commitment(b, { store, refresh }) {
-  const s = store.state; const had = s[b.recall]?.trim(); const earlier = b.plan.some(p => s.plan[p.id]) ? '' : s[b.key]; // from the first release: kept until three answers replace it
+  const s = store.state; const had = s[b.recall]?.trim();
+  // A commitment written in the first release is kept until three new answers replace it.
+  const MODES = { '': { key: 'plan', plan: b.plan, line: p => `${b.plan[0].before} ${p[0]}, ${b.plan[1].before} ${p[1]}. ${b.plan[2].before} ${p[2]}.` }, own: { key: 'planOwn', plan: b.own, line: p => `${b.own[0].before} ${p[0]}, ${b.own[1].before} ${p[1]}. ${b.own[2].before} ${p[2]}.` } };
+  const untouched = !Object.keys(s.plan).length && !Object.keys(s.planOwn).length;
+  if (untouched && s[b.key] && !s.commitEarlier) store.set({ commitEarlier: s[b.key] });
   let met = !!s[b.key].trim();
   const whole = h('p.commitment-line', { role: 'status' });
-  const say = () => fill(whole, store.state[b.key] && [h('strong', null, `${b.label}: `), store.state[b.key]]);
-  const write = (id, v) => {
-    const plan = { ...store.state.plan, [id]: v.slice(0, 160) }; const parts = b.plan.map(p => tidy(plan[p.id], p.before));
-    const text = parts.every(Boolean) ? `${b.plan[0].before} ${parts[0]}, ${b.plan[1].before} ${parts[1]}. ${b.plan[2].before} ${parts[2]}.` : earlier;
-    store.set({ plan, [b.key]: text }); say(); if (!!text !== met) { met = !!text; refresh(); }
+  const say = () => { const line = store.state[b.key]; fill(whole, line && [h('strong', null, `${b.label}: `), line, !printable(line) && h('span.commitment-print', null, 'Some characters here, such as emoji, will not print on the certificate.')]); };
+  const sentence = mode => { const m = MODES[mode], parts = m.plan.map(p => tidy(store.state[m.key][p.id], p.before)); return parts.every(Boolean) ? m.line(parts) : ''; };
+  // The chosen kind comes first. Until its three answers are in, a finished one of the other kind still counts.
+  const settle = () => {
+    const mode = store.state.commitMode, text = sentence(mode) || sentence(mode ? '' : 'own') || store.state.commitEarlier;
+    store.set({ [b.key]: text }); say(); if (!!text !== met) { met = !!text; refresh(); }
   };
+  const fields = h('div.commitment-fields');
+  const drawFields = () => { const mode = store.state.commitMode, m = MODES[mode];
+    fill(fields, m.plan.map(p => { const f = noteField({ id: `commit-${mode ? `${mode}-` : ''}${p.id}`, privacy: ['', p.hint], label: p.label, value: store.state[m.key][p.id], rows: 2, onInput: v => { store.set({ [m.key]: { ...store.state[m.key], [p.id]: v.slice(0, 160) } }); settle(); } }); f.area.maxLength = 160; return f; })); };
+  drawFields();
   say();
   return h('div.block', null, h('h2', null, b.title),
     had && h('p.recall', null, 'At the start you wrote: ', h('q', null, had), ' Does your commitment answer it?'),
     h('p.field-privacy', null, h('strong', null, 'Describe your own practice.'), ' Leave out names and anything about a real child, family or colleague.'),
-    b.plan.map(p => { const f = noteField({ id: `commit-${p.id}`, privacy: ['', p.hint], label: p.label, value: s.plan[p.id], rows: 2, onInput: v => write(p.id, v) }); f.area.maxLength = 160; return f; }),
+    radioGroup({ legend: b.choice, legendClass: 'commitment-choice', value: s.commitMode, options: [{ value: '', label: b.withAI }, { value: 'own', label: b.withoutAI }], onChange: v => { store.set({ commitMode: v }); drawFields(); settle(); } }),
+    fields,
     whole, h('p.quiet', null, 'Your commitment is printed on your certificate. It stays in this browser and is never sent.'));
 }
+// Words that keep their capital in the middle of a sentence.
+const NAMES = /^(Mon|Tues|Wednes|Thurs|Fri|Satur|Sun)day|^(January|February|March|April|May|June|July|August|September|October|November|December|Christmas|Easter|Year|Key|Reception|English|Ofsted)\b/;
 // Fits an answer into the sentence: no repeated opening words, no closing full stop, no stray capital.
 const tidy = (v, before) => {
   let t = (v || '').trim().replace(/\s+/g, ' ').replace(/[.,;\s]+$/, ''); if (t.toLowerCase().startsWith(`${before.toLowerCase()} `)) t = t.slice(before.length + 1);
-  return /^[A-Z][a-z]/.test(t) ? t[0].toLowerCase() + t.slice(1) : t;
+  return /^[A-Z][a-z]/.test(t) && !NAMES.test(t) ? t[0].toLowerCase() + t.slice(1) : t;
 };

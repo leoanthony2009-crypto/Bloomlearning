@@ -8,7 +8,7 @@ const text = (v, max = 4000) => (typeof v === 'string' ? v.slice(0, max) : '');
 
 export const emptyState = () => ({
   screen: '', name: '', openingNote: '', forget: '', completed: {}, poui: {}, hai: {}, quiz: {},
-  commit: '', plan: {}, draft: {}, redraft: {}, commitStep: '', order: [], credId: '', issuedOn: '',
+  commit: '', commitEarlier: '', commitMode: '', plan: {}, planOwn: {}, draft: {}, redraft: {}, commitStep: '', order: [], credId: '', issuedOn: '',
   rating: { stars: 0, useful: '', next: '', text: '', sent: false },
 });
 
@@ -28,7 +28,9 @@ export function sanitise(raw, course) {
   s.screen = lessons.some(l => l.id === screen) ? screen : '';
   s.name = text(raw.name, 120).trim();
   s.openingNote = text(raw.openingNote); s.commit = text(raw.commit, 600);
+  s.commitEarlier = text(raw.commitEarlier, 600); s.commitMode = raw.commitMode === 'own' ? 'own' : '';
   for (const id of ['when', 'use', 'check']) { const v = text(raw.plan?.[id], 160); if (v) s.plan[id] = v; }
+  for (const id of ['when', 'own', 'check']) { const v = text(raw.planOwn?.[id], 160); if (v) s.planOwn[id] = v; }
   s.credId = /^BLL01-([A-Z2-9]{6}|L\d{4,})$/.test(raw.credId) ? raw.credId : '';
   s.issuedOn = text(raw.issuedOn, 40);
   for (const { type, block } of activitiesOf(course)) {
@@ -64,32 +66,48 @@ const SANITISERS = {
   chooseOne: (raw, b) => (b.options.some(o => o.letter === raw) ? raw : ''),
 };
 
-export function createStore(course, storage = safeStorage()) {
-  const { storageKey } = course;
-  let raw = null, readable = !!storage;
-  try { raw = JSON.parse(storage?.getItem(storageKey) ?? 'null'); } catch { raw = null; }
+const filled = v => (typeof v === 'string' ? v.trim() : v && typeof v === 'object' ? Object.keys(v).length : v);
+// What counts as having begun: a finished lesson, or something written or chosen in one. Opening a lesson does not.
+const WORK = ['completed', 'openingNote', 'forget', 'poui', 'hai', 'quiz', 'commit', 'plan', 'planOwn', 'draft', 'redraft', 'order'];
+
+export function createStore(course, storage = browserStorage()) {
+  const { storageKey } = course, keys = [storageKey, `${storageKey}-seq`];
+  const read = () => { try { return JSON.parse(storage?.getItem(storageKey) ?? 'null'); } catch { return null; } };
+  const kept = () => { try { return keys.some(k => storage?.getItem(k) != null); } catch { return false; } };
+  const watchers = new Set(); let saving = canWrite(storage);
   const store = {
-    state: sanitise(raw, course),
-    // false when the browser blocks storage: the course still runs, for this visit only.
-    persistent: readable,
+    state: sanitise(read(), course),
+    // false when the browser blocks or runs out of storage: the course still runs, for this visit only.
+    get persistent() { return saving; },
+    // Called with 'saving' when saving stops or starts again, and 'cleared' when another tab clears this device.
+    watch(fn) { watchers.add(fn); return () => watchers.delete(fn); },
     set(patch) { Object.assign(store.state, typeof patch === 'function' ? patch(store.state) : patch); save(); },
     setItem(key, index, patch) { store.set(s => ({ [key]: { ...s[key], [index]: { ...(s[key][index] || {}), ...patch } } })); },
-    hasProgress() {
-      const { screen, name, openingNote, completed, commit } = store.state;
-      return !!(screen || name || openingNote || commit || Object.keys(completed).length);
-    },
+    hasStarted: () => WORK.some(k => filled(store.state[k])),
+    // Anything at all, including a feedback draft or the last lesson opened. The privacy page goes by this.
+    hasSaved: () => kept() || JSON.stringify(store.state) !== JSON.stringify(emptyState()),
+    // Returns false if the browser would not remove it, so that the page never claims more than happened.
     clear() {
       store.state = emptyState();
-      try { storage?.removeItem(storageKey); storage?.removeItem(storageKey + '-seq'); } catch { /* nothing stored */ }
+      try { keys.forEach(k => storage?.removeItem(k)); } catch { /* checked below */ }
+      return !kept();
+    },
+    // Another tab has changed or cleared what is saved. Without this, the next save here would bring it back.
+    sync() {
+      if (!saving) return;
+      const had = JSON.stringify(store.state) !== JSON.stringify(emptyState()), gone = !kept(); store.state = sanitise(read(), course);
+      if (gone && had) tell('cleared');
     },
   };
+  const tell = what => watchers.forEach(fn => fn(what));
   function save() {
-    try { if (!storage) throw 0; storage.setItem(storageKey, JSON.stringify(store.state)); store.persistent = true; }
-    catch { store.persistent = false; }
+    const before = saving;
+    try { if (!storage) throw 0; storage.setItem(storageKey, JSON.stringify(store.state)); saving = true; } catch { saving = false; }
+    if (before !== saving) tell('saving');
   }
   return store;
 }
 
-function safeStorage() {
-  try { const t = '__bloom__'; localStorage.setItem(t, '1'); localStorage.removeItem(t); return localStorage; } catch { return null; }
-}
+// Reading and writing are tested apart: a full store can still hold a learner's progress.
+function browserStorage() { try { localStorage.getItem('__bloom__'); return localStorage; } catch { return null; } }
+function canWrite(storage) { try { storage.setItem('__bloom__', '1'); storage.removeItem('__bloom__'); return true; } catch { return false; } }

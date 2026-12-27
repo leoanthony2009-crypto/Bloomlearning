@@ -13,8 +13,9 @@ const made = i => (i.status === 'published' ? i.made : 'Draft. AI helped to writ
 const write = (file, text) => { const to = path.join(root, file); fs.mkdirSync(path.dirname(to), { recursive: true }); fs.writeFileSync(to, text); };
 
 // Web pages. No script: the masthead and footer repeat those in site/js/components/shell.js as plain HTML.
-const nav = [['/#lab-01', 'Course'], ['/#framework', 'Framework'], ['/#lab-01-resources', 'Resources'], ['/newsletter/', 'Newsletter'], ['/#privacy', 'Privacy']];
-const page = ({ title, description, url, draft, main, image = true }) => `<!DOCTYPE html>
+const nav = [['/#lab-01', 'Course'], ['/#framework', 'Framework'], ['/#lab-01-resources', 'Resources'], ['/newsletter/', 'Newsletter']];
+const SHARE = { file: '/share.png', alt: 'BLOOM Learning Labs. PAUSE, spelled in lettered blocks. Learn where AI can help in school, and where your judgement comes first.' };
+export const page = ({ title, description, url, draft, main, type = 'website', share = SHARE, at = 'Newsletter' }) => `<!DOCTYPE html>
 <html lang="en-GB">
 <head>
 <meta charset="utf-8">
@@ -25,11 +26,21 @@ ${draft ? '<meta name="robots" content="noindex">\n' : ''}<link rel="canonical" 
 <meta property="og:title" content="${esc(title)}">
 <meta property="og:description" content="${esc(description)}">
 <meta property="og:url" content="${LIVE}${url}">
-<meta property="og:type" content="article">
-${image ? `<meta property="og:image" content="${LIVE}/newsletter/share-01.png">\n` : ''}<meta name="theme-color" content="#163047">
+<meta property="og:site_name" content="BLOOM Learning Labs">
+<meta property="og:locale" content="en_GB">
+<meta property="og:type" content="${type}">
+<meta property="og:image" content="${LIVE}${share.file}">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="${esc(share.alt)}">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#163047">
 <link rel="icon" href="/favicon.ico?v=2" sizes="32x32">
 <link rel="icon" href="/icon.svg?v=2" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=2">
+<link rel="preload" href="/fonts/source-serif-4-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/source-sans-3-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/source-sans-3-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/css/tokens.css">
 <link rel="stylesheet" href="/css/base.css">
 <link rel="stylesheet" href="/css/components.css">
@@ -40,7 +51,7 @@ ${image ? `<meta property="og:image" content="${LIVE}/newsletter/share-01.png">\
 <a class="skip" href="#main">Skip to content</a>
 <div id="app">
 <header class="site-header"><div class="wrap"><a class="logo" href="/"><img src="/logo.svg" alt="BLOOM Learning Labs home" width="456" height="88"></a>
-<nav aria-label="Site"><ul>${nav.map(([href, label]) => `<li><a href="${href}"${label === 'Newsletter' ? ` aria-current="${url === '/newsletter/' ? 'page' : 'true'}"` : ''}>${label}</a></li>`).join('')}</ul></nav></div></header>
+<nav aria-label="Site"><ul>${nav.map(([href, label]) => `<li><a href="${href}"${label === at ? ` aria-current="${/^\/newsletter\/./.test(url) ? 'true' : 'page'}"` : ''}>${label}</a></li>`).join('')}</ul></nav></div></header>
 <main id="main" tabindex="-1">
 ${draft ? '<p class="nl-draft"><span class="wrap">Draft for review. Not published.</span></p>\n' : ''}${main}
 </main>
@@ -55,13 +66,15 @@ ${draft ? '<p class="nl-draft"><span class="wrap">Draft for review. Not publishe
 const parts = i => `<ul class="nl-parts">${i.decision.parts.map(([l, name, text]) => `<li class="is-${name.toLowerCase()}">${LETTERS[l]}<div><h3>${name}</h3><p>${esc(text)}</p></div></li>`).join('')}</ul>`;
 const chart = c => { const max = Math.max(...c.rows.map(r => r[2])); return `<figure class="nl-chart"><figcaption>${esc(c.title)}</figcaption><dl>${c.rows.map(([who, time, n], k) => `<div><dt>${esc(who)}</dt><dd><svg viewBox="0 0 100 10" preserveAspectRatio="none" aria-hidden="true" focusable="false"><rect class="${k ? 'bar-b' : 'bar-a'}" width="${(100 * n / max).toFixed(1)}" height="10"/></svg><span>${esc(time)}</span></dd></div>`).join('')}</dl><p>${esc(c.note)}</p></figure>`; };
 
+const SECTIONS = [['evidence', 'What the research says'], ['decision', 'One decision for your school'], ['try', 'Try it this fortnight'], ['safe', 'Safeguarding reminder'], ['lab', 'Practise with BLOOM'], ['talk', 'For your next staff meeting'], ['sources', 'Sources and corrections']];
 export const issueMain = i => `<article class="nl-issue">
 <header class="nl-top"><div class="wrap"><p class="nl-series"><a href="/newsletter/">${SERIES}</a><span>Issue ${i.number}</span><time datetime="${i.iso}">${i.date}</time><span>${i.minutes} minute read</span></p>
 <h1>${esc(i.title)}</h1><p class="lead">${esc(i.summary)}</p></div></header>
 <div class="wrap nl-body">
-<section class="nl-founder" aria-label="From the founder">${i.founder.map(p => `<p>${esc(p)}</p>`).join('')}<p class="nl-sign"><b>${i.signature[0]}</b>, ${i.signature[1]}</p></section>
+<nav class="nl-jump" aria-labelledby="in-issue"><h2 id="in-issue">In this issue</h2><ul>${SECTIONS.map(([id, t]) => `<li><a href="#${id}">${t}</a></li>`).join('')}</ul></nav>
+<section class="nl-founder" aria-labelledby="from"><h2 id="from">A note from the founder</h2>${i.founder.map(p => `<p>${esc(p)}</p>`).join('')}<p class="nl-sign"><b>${i.signature[0]}</b>, ${i.signature[1]}</p></section>
 <section class="nl-evidence" aria-labelledby="evidence"><h2 id="evidence">What the research says</h2><div><div class="nl-text">${i.evidence.map(p => `<p>${inline(p)}</p>`).join('')}</div>${chart(i.chart)}</div></section>
-<section class="nl-decision" aria-labelledby="decision"><p class="nl-label">One decision for your school</p><h2 id="decision">${esc(i.decision.title)}</h2><p>${esc(i.decision.intro)}</p>${parts(i)}<p class="nl-case"><b>${esc(i.decision.example[0])}</b> ${esc(i.decision.example[1])}</p><p class="nl-note">${esc(i.decision.note)}</p></section>
+<section class="nl-decision" aria-labelledby="decision"><p class="nl-label">One decision for your school</p><h2 id="decision">${esc(i.decision.title)}</h2><p>${esc(i.decision.intro)}</p>${parts(i)}<p class="nl-case"><b>${esc(i.decision.example[0])}</b> ${esc(i.decision.example[1])}</p><p class="nl-rule-note">${esc(i.decision.note)}</p><p class="nl-more"><a href="/#pause">See PAUSE, the five checks to make before and after using AI</a></p></section>
 <section class="nl-try" aria-labelledby="try"><h2 id="try">Try it this fortnight</h2><div class="nl-text"><h3>${esc(i.tryIt.title)}</h3>${i.tryIt.text.map(p => `<p>${esc(p)}</p>`).join('')}
 <figure class="nl-prompt"><figcaption>Question to ask the tool</figcaption><blockquote>${esc(i.tryIt.prompt)}</blockquote></figure>
 <div class="nl-example" id="example"><h3>${esc(i.example.title)}</h3><p>${esc(i.example.intro)}</p><ol>${i.example.items.map(t => `<li>${esc(t)}</li>`).join('')}</ol><details><summary>${esc(i.example.answerTitle)}</summary><ol>${i.example.answers.map(t => `<li>${esc(t)}</li>`).join('')}</ol></details></div></div></section>
@@ -69,7 +82,8 @@ export const issueMain = i => `<article class="nl-issue">
 <section class="nl-lab" aria-labelledby="lab"><div><h2 id="lab">Practise with BLOOM</h2><p>${esc(i.lab.text)}</p></div><p><a class="btn btn-primary btn-large" href="${i.lab.href.replace(LIVE, '')}">${esc(i.lab.button)}</a></p></section>
 <section class="nl-talk" aria-labelledby="talk"><h2 id="talk">For your next staff meeting</h2><div class="nl-text"><p class="lead">${esc(i.discuss)}</p><p>${esc(i.next)}</p></div></section>
 <section class="nl-sources" aria-labelledby="sources"><h2 id="sources">Sources</h2><div><ol>${i.sources.map(([who, name, date, href, note]) => `<li><a href="${href}">${esc(name)}</a><p>${esc(who)}, ${esc(date.replace(/^(Updated|In)/, m => m.toLowerCase()))}. ${esc(note)}</p></li>`).join('')}</ol>
-<p>Sources checked on ${i.checked}. Corrections will be listed here.</p><p>${esc(made(i))}</p><p>For adult staff in schools in England. It does not replace your school’s policies, safeguarding procedures or professional advice. The organisations named here have not endorsed it.</p></div></section>
+<p>Sources checked on ${i.checked}. ${i.corrections?.length ? '' : 'Corrections will be listed here.'}</p>${i.corrections?.length ? `<h3>Corrections</h3><ul>${i.corrections.map(c => `<li>${esc(c)}</li>`).join('')}</ul>` : ''}<p>${esc(made(i))}</p><p>For adult staff in schools in England. It does not replace your school’s policies, safeguarding procedures or professional advice. The organisations named here have not endorsed it.</p></div></section>
+<p class="nl-return"><a href="/newsletter/">All issues of ${SERIES}</a><a href="#main">Back to the top</a></p>
 </div></article>`;
 
 // Wendell Gopaul's own words, 27 December 2026. Only the accordion headings were added.
@@ -85,8 +99,8 @@ export const CLOSED = '<p>Every issue is free to read on this site. You do not n
 export const indexMain = (list, signup = CLOSED) => { const [i] = list; return `<div class="nl-index"><section class="hero wrap"><h1>${SERIES}</h1><p class="nl-strap"><b>${STRAP[0]}</b> ${STRAP[1]}</p><div class="hero-row"><p class="lead">A free newsletter for school staff. Each issue looks at recent research, one decision for your school and one activity you can use.</p><p class="start-note">Published every two weeks in term time.</p></div></section>
 <section class="wrap" aria-labelledby="latest"><h2 id="latest" class="sr-only">Latest issue</h2><article class="nl-latest"><div class="nl-latest-text"><p class="nl-series"><span>Issue ${i.number}</span><time datetime="${i.iso}">${i.date}</time><span>${i.minutes} minute read</span></p><h3><a href="/newsletter/${i.slug}/">${esc(i.title)}</a></h3><p>${esc(i.summary)}</p><p class="nl-read" aria-hidden="true">Read issue ${i.number}</p></div>
 <div class="nl-latest-art" aria-hidden="true">${i.decision.parts.map(([l, name]) => `<p>${LETTERS[l]}<b>${name}</b></p>`).join('')}</div></article></section>
-<section class="nl-note" aria-labelledby="founder"><div class="wrap"><div class="nl-note-lead"><h2 id="founder">A note from the founder</h2><p class="nl-motto">${STRAP[0].split('. ').map(t => `<span>${t.replace(/\.?$/, '.')}</span>`).join(' ')}</p><p class="nl-sign"><b>Wendell Gopaul</b><span>BLOOM Learning Labs</span></p></div>
-<div class="nl-note-text"><p class="lead">${esc(FOUNDER.intro)}</p>${FOUNDER.more.map(([q, t], k) => `<details${k ? '' : ' open'}><summary>${esc(q)}</summary><p>${esc(t)}</p></details>`).join('')}</div></div></section>
+<section class="nl-founder-note" aria-labelledby="founder"><div class="wrap"><div class="nl-founder-lead"><h2 id="founder">A note from the founder</h2><p class="nl-motto">${STRAP[0].split('. ').map(t => `<span>${t.replace(/\.?$/, '.')}</span>`).join(' ')}</p><p class="nl-sign"><b>Wendell Gopaul</b><span>BLOOM Learning Labs</span></p></div>
+<div><p class="lead">${esc(FOUNDER.intro)}</p>${FOUNDER.more.map(([q, t]) => `<details open><summary>${esc(q)}</summary><p>${esc(t)}</p></details>`).join('')}</div></div></section>
 <section class="wrap nl-contents" aria-labelledby="contents"><h2 id="contents">What is in each issue</h2><dl>${CONTENTS.map(([t, d]) => `<div><dt>${t}</dt><dd>${d}</dd></div>`).join('')}</dl></section>
 <section class="nl-signup" id="join" aria-labelledby="join-title"><div class="wrap"><h2 id="join-title">${signup === CLOSED ? 'Email sign-up is not open yet' : 'Get it by email'}</h2><div>${signup}</div></div></section>
 ${list.length > 1 ? `<section class="wrap nl-archive" aria-labelledby="archive"><h2 id="archive">All issues</h2><ul>${list.map(x => `<li><a href="/newsletter/${x.slug}/">${esc(x.title)}</a><span>${x.date}. ${x.pillar}</span></li>`).join('')}</ul></section>` : ''}
@@ -119,10 +133,12 @@ ${row(`<p style="${S.small}"><a href="${url(i)}"${S.a}>Read this issue on the we
 const text = i => [`${SERIES}, from BLOOM Learning Labs`, STRAP.join(' '), `Issue ${i.number}, ${i.date}`, '', i.title.toUpperCase(), '', ...i.founder, '', 'WHAT THE RESEARCH SAYS', '', ...i.evidence.flatMap(p => [plain(p), '']), i.decision.title.toUpperCase(), '', i.decision.intro, '', ...i.decision.parts.flatMap(([, n, t]) => [`${n}: ${t}`, '']), i.decision.example.join(' '), '', i.decision.note, '', 'TRY IT THIS FORTNIGHT', '', ...i.tryIt.text, '', `Question to ask the tool: ${i.tryIt.prompt}`, '', `${i.tryIt.without} ${url(i)}#example`, '', 'SAFEGUARDING REMINDER', '', plain(i.safeguarding), '', 'PRACTISE WITH BLOOM', '', i.lab.text, `${i.lab.button}: ${i.lab.href}`, '', i.reply, '', i.next, '', ...i.signature, '', '--', `Read on the web: ${url(i)}`, made(i), 'For adult staff in schools in England. It does not replace your school’s policies, safeguarding procedures or professional advice.', 'You asked for this newsletter at [sign-up page and date]. Sent by [legal name of the operator], [contact address].', '[Privacy notice link]  [Unsubscribe link]', ''].join('\n');
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
+  const [n] = issues, { LATEST_ISSUE: shown } = await import('../../site/js/config.js').catch(() => ({}));
+  if (!shown || shown.slug !== n.slug || shown.title !== n.title || shown.date !== n.date || shown.number !== n.number || shown.minutes !== n.minutes) throw new Error('LATEST_ISSUE in site/js/config.js does not match the newest issue. The home page would show the wrong one.');
   const anyDraft = issues[0].status !== 'published';
   write('site/newsletter/index.html', page({ title: `${SERIES} newsletter`, description: 'A free newsletter on AI for staff in primary schools in England, with recent research, one decision and one activity in each issue.', url: '/newsletter/', draft: anyDraft, main: indexMain(issues) }));
   for (const i of issues) {
-    write(`site/newsletter/${i.slug}/index.html`, page({ title: i.title, description: i.summary, url: `/newsletter/${i.slug}/`, draft: i.status !== 'published', main: issueMain(i) }));
+    write(`site/newsletter/${i.slug}/index.html`, page({ title: i.title, description: i.summary, url: `/newsletter/${i.slug}/`, draft: i.status !== 'published', main: issueMain(i), type: 'article', share: { file: `/newsletter/${i.share.file}`, alt: i.share.alt } }));
     write(`newsletter-email/issue-${i.number}.html`, email(i)); write(`newsletter-email/issue-${i.number}.txt`, text(i));
     const body = text(i).split('--')[0].replace(/\(https?:[^)]*\)|https?:\S+/g, ''); console.log(`Issue ${i.number}: ${body.split(/\s+/).filter(Boolean).length} words in the email`);
   }

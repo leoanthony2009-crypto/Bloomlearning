@@ -47,7 +47,7 @@ export default {
       'The third is wrong. Four sixths is more than three fifths. It sounds as confident as the other two, which is why a person has to check.',
     ],
   },
-  safeguarding: ['If a real concern about a child comes up, stop the exercise and act immediately. Follow your school’s child protection policy and speak to your designated safeguarding lead (DSL) or a deputy. If a child is in immediate danger, call 999. ', link('Keeping children safe in education 2026, part one', 'https://www.gov.uk/government/publications/keeping-children-safe-in-education--2/part-one-overview-for-all-staff'), ' is statutory guidance for schools and colleges in England.'],
+  safeguarding: ['If a real concern about a child comes up, stop the exercise and act immediately. Follow your school’s child protection policy and speak to your designated safeguarding lead (DSL) or a deputy. If a child is in immediate danger, call 999. ', link('Keeping children safe in education 2026', 'https://www.gov.uk/government/publications/keeping-children-safe-in-education--2'), ' is statutory guidance for schools and colleges in England. All staff must read ', link('part one in full (PDF)', 'https://assets.publishing.service.gov.uk/media/6a9088e19a177a1decf97b01/Keeping_children_safe_in_education_2026_Part_one.pdf'), '. The Department for Education also has a ', link('shorter overview of part one', 'https://www.gov.uk/government/publications/keeping-children-safe-in-education--2/part-one-overview-for-all-staff'), ', which does not replace it.'],
   lab: { text: 'Lab 01 is our free course on using AI in pastoral work. It takes about 30 to 40 minutes, uses fictional cases, and needs no account or AI tool.', button: 'Explore Lab 01', href: 'https://bloomlearninglabs.netlify.app/#lab-01' },
   discuss: 'Which responsibility in your school should never be handed to AI?',
   reply: 'Which responsibility should never be handed to AI? Reply with a general answer, and leave out details of any child, family or colleague.',
@@ -56,10 +56,13 @@ export default {
   // Shown only when status is 'published'. It must be true by then.
   made: 'AI helped to draft this issue. Wendell Gopaul checked the sources and approved the final text.',
   checked: '27 December 2026',
+  corrections: ['27 December 2026: the guidance link was labelled as part one of Keeping children safe in education, but it opens the shorter overview. This page now links to the full guidance, part one and the overview.'],
+  share: { file: 'share-01.png', alt: 'AI in Schools, issue 01: AI is already in schools. Who stays in control?' },
   sources: [
     ['Department for Education', 'Working lives of teachers and leaders: wave 5', '26 November 2026', 'https://www.gov.uk/government/publications/working-lives-of-teachers-and-leaders-wave-5', 'Survey of 10,715 teachers and leaders in state schools in England, January to May 2026. The AI question asked whether they had used AI tools in their role.'],
     ['Education Endowment Foundation and NFER', 'Aila Teacher Choices trial', 'October 2026', 'https://educationendowmentfoundation.org.uk/projects-and-evaluation/projects/aila-teacher-choices-trial', '464 Key Stage 2 teachers in 108 schools took part, and 416 teachers were analysed. Quality was judged on 42 lessons, 21 from each group.'],
     ['Department for Education', 'Generative artificial intelligence (AI) in education', 'Updated 12 August 2025', 'https://www.gov.uk/government/publications/generative-artificial-intelligence-in-education/generative-artificial-intelligence-ai-in-education', 'Recommends that personal data is not used in generative AI tools, and says pupils’ original work must not be used to train AI without permission. Our Stop rule is stricter.'],
-    ['Department for Education', 'Keeping children safe in education 2026, part one', 'In force from 1 September 2026', 'https://www.gov.uk/government/publications/keeping-children-safe-in-education--2/part-one-overview-for-all-staff', 'Statutory guidance for schools and colleges in England.'],
+    ['Department for Education', 'Keeping children safe in education 2026', 'In force from 1 September 2026, updated 17 November 2026', 'https://www.gov.uk/government/publications/keeping-children-safe-in-education--2', 'Statutory guidance for schools and colleges in England. The page has the full guidance and part one.'],
+    ['Department for Education', 'Part one: overview for all staff', 'Updated 17 November 2026', 'https://www.gov.uk/government/publications/keeping-children-safe-in-education--2/part-one-overview-for-all-staff', 'A short overview for England. It says that it complements part one and does not replace it.'],
   ],
 };

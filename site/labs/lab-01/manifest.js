@@ -98,7 +98,7 @@ export default {
     statement: 'They reached the end of all lessons, responded to a guided fictional scenario and finished a knowledge check. Both critical privacy and safeguarding questions were answered correctly, with a re-check allowed.',
   },
   pause: {
-    gate: { question: 'Is a real child possibly at risk?', answer: 'Do not open AI. Go straight to S.' },
+    gate: { question: 'Is a real child possibly at risk?', answer: 'Do not open AI.', go: 'Go straight to S', now: 'Speak to your designated safeguarding lead or a deputy now.' },
     before: [
       { letter: 'P', name: 'Protect privacy', short: 'Never enter identifiable or sensitive information. In a small community, removing a name is not enough.' },
       { letter: 'A', name: 'Ask why AI is needed', short: 'What am I actually trying to achieve?' }],

@@ -29,7 +29,10 @@ export function lessonStatus(course, lesson, state) {
 }
 const started = (course, lesson, s) => (lesson.blocks || []).some(b => b.key && MET[b.type] && Object.keys(s[b.key] || {}).length > 0);
 
-export const completedCount = (course, state) => lessonsOf(course).filter(l => lessonStatus(course, l, state) === 'complete').length;
+// The 13 entries are 12 lessons and the certificate. Progress is counted in lessons.
+export const teachingLessons = course => lessonsOf(course).filter(l => !l.final);
+export const completedCount = (course, state) => teachingLessons(course).filter(l => lessonStatus(course, l, state) === 'complete').length;
+export const allDone = (course, state) => lessonsOf(course).every(l => lessonStatus(course, l, state) === 'complete');
 
 export function requirements(course, state) {
   const before = lessonsOf(course).filter(l => !l.final);

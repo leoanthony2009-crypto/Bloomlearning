@@ -176,12 +176,17 @@ const LESSONS = {
     blocks: [{ phase: 'reflect', type: 'results', quiz: 'quiz', quizLesson: 'quiz' }],
   },
   commit: {
-    intro: 'Choose one appropriate way to use AI this month, and the PAUSE step you most need to remember.',
-    outcomes: ['Commit to one appropriate AI-supported pastoral practice', 'Choose the PAUSE step you most need to remember'],
+    intro: 'Choose one safe practice for this month, with or without AI, and the PAUSE step you most need to remember.',
+    outcomes: ['Commit to one safe pastoral practice, with or without AI', 'Choose the PAUSE step you most need to remember'],
     takeaway: 'Use AI to help you think. You are still responsible for what you do with it.',
     blocks: [
       { phase: 'reflect', type: 'chooseOne', key: 'commitStep', title: 'Which part of PAUSE will you need to remember most?', note: 'Optional', options: steps },
-      { phase: 'apply', type: 'commitment', key: 'commit', title: 'What is one appropriate way you will use AI in your pastoral work this month?', recall: 'openingNote',
+      { phase: 'apply', type: 'commitment', key: 'commit', title: 'What is one safe practice you will use in your pastoral work this month?', recall: 'openingNote',
+        choice: 'What fits your work this month?', withAI: 'I will use AI for one safe task', withoutAI: 'I will do one task without AI',
+        own: [
+          { id: 'when', label: 'When will you do it?', before: 'When', hint: 'For example: I next prepare for a check-in' },
+          { id: 'own', label: 'What will you do yourself?', before: 'I will not use AI. I will', hint: 'For example: write my own questions' },
+          { id: 'check', label: 'What will you check first?', before: 'Before I start, I will check', hint: 'For example: what we have seen, and what we are only assuming' }],
         label: 'My safe-use commitment', plan: [
           { id: 'when', label: 'When will you do it?', before: 'When', hint: 'For example: I next plan a circle time' },
           { id: 'use', label: 'What will you use AI to do?', before: 'I will use AI to', hint: 'For example: draft general check-in questions, or practise a fictional scenario' },

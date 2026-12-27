@@ -7,7 +7,7 @@
     p.after(again);
   };
   const failed = () => stuck('The course could not be loaded. Check your connection, then try again. Anything already saved in this browser is still there.');
-  addEventListener('error', e => { if (e.target.tagName === 'SCRIPT') failed(); }, true);
+  addEventListener('error', e => { if (e.target === window || e.target.tagName === 'SCRIPT') failed(); }, true);
   addEventListener('unhandledrejection', failed);
   setTimeout(() => stuck('This is taking longer than it should. Check your connection, then try again.'), 20000);
 })();

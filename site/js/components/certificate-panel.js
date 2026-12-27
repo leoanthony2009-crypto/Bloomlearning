@@ -5,7 +5,7 @@ import { REGISTER, registrationOpen } from '../config.js';
 import { registerCertificate } from '../lib/services.js';
 import { saveFile } from '../lib/save-file.js';
 
-const today = () => new Date().toLocaleDateString('en-TT', { day: 'numeric', month: 'long', year: 'numeric' });
+const today = () => new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
 
 export const checklist = (course, state, go) => h('ul.checklist', null, requirements(course, state).map(r => h('li', { class: r.met ? 'is-met' : 'is-open' },
   !r.met && go ? h('button.btn-text', { type: 'button', onclick: () => go(r.lesson) }, r.label) : h('span', null, r.label), h('span.check-state', null, r.detail))));
@@ -45,10 +45,10 @@ export function certificate(_, { store, course, go, refresh }) {
   const finished = () => {
     const st = s(), local = isLocalId(st.credId); const status = h('p.response', { role: 'status' }); const art = h('div.certificate-frame');
     const ops = async () => layout({ name: st.name, id: st.credId, issuedOn: st.issuedOn, commitment: st.commit.trim(), course, lettering: await logoLettering(), qr: local ? null : await qrMatrix(verifyUrl(st.credId)) });
-    document.fonts.load("600 20px 'Source Serif 4'").catch(() => {}).then(() => document.fonts.ready).then(ops).then(o => fill(art, toSvg(o, `Certificate of completion for ${st.name}, ${course.title}, issued ${st.issuedOn}, ${local ? 'not registered online' : `credential ID ${st.credId}`}`)));
+    document.fonts.load("600 20px 'Source Serif 4'").catch(() => {}).then(() => document.fonts.ready).then(ops).then(o => fill(art, toSvg(o, `Certificate of completion for ${st.name}, ${course.title}, issued ${st.issuedOn}, ${local ? 'not registered online' : `credential ID ${st.credId}`}. Their safe-use commitment: ${st.commit.trim()}`)));
     const run = (busy, done, job) => async e => {
       const b = e.currentTarget; b.setAttribute('aria-disabled', 'true'); status.textContent = busy;
-      try { await job(); status.textContent = done; } catch { status.textContent = 'That did not work. Check your connection and try again. Your certificate is still saved here.'; }
+      try { await job(); status.textContent = done; } catch { status.textContent = 'That did not work. Check your connection and try again from this page.'; }
       b.removeAttribute('aria-disabled');
     };
     return h('section', { 'data-focus': 'certificate', 'aria-label': 'Your certificate' }, art,

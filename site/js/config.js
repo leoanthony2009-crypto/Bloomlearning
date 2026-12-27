@@ -6,11 +6,14 @@ export const SITE = {
   copyright: '© 2027 The Bloom Foundation',
 };
 
+// The newsletter issue shown on the home page. tools/newsletter/build.mjs stops if this is not the newest one.
+export const LATEST_ISSUE = { slug: '2027-01-who-stays-in-control', number: '01', date: 'January 2027', minutes: 4, title: 'AI is already in schools. Who stays in control?' };
+
 // The certificate register and the feedback form are only contacted from these hosts.
 // Anywhere else (local files, deploy previews) the interface works but sends nothing.
 // Add a custom domain here when one is connected.
 export const LIVE_HOSTS = ['bloomlearninglab.netlify.app', 'bloomlearninglabs.netlify.app'];
-export const isLive = LIVE_HOSTS.includes(location.hostname);
+export const isLive = LIVE_HOSTS.includes(globalThis.location?.hostname);
 
 // Registering a certificate stores a learner's name, so it is offered only when the site can say
 // who runs BLOOM and who will act on a request to remove a record. Fill in both to open it.

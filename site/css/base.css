@@ -26,3 +26,5 @@ button{cursor:pointer}
 .loading{padding:var(--s6) var(--gutter);max-width:var(--page);margin:auto}
 @media (prefers-reduced-motion:no-preference){.btn,a{transition:background-color .12s,color .12s,border-color .12s}}
 @media print{.site-header,.course-header,.site-footer,.course-side,.lesson-foot,.actions{display:none!important}body{background:#fff}}
+@media (scripting:none){.needs-script{display:none}#app:has(>.needs-script){min-height:0}}
+.loading>*+*{margin-top:var(--s2)}.syllabus{padding-left:1.25rem}.syllabus li{padding-block:.375rem}
