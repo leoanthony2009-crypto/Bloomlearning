@@ -51,7 +51,7 @@ export default {
   recommended: '80% overall in the knowledge check is the recommended standard. It is not a condition of completion.',
   downloads: [
     { id: 'poster', title: 'PAUSE poster', file: 'BLOOM-PAUSE-poster.pdf', preview: 'poster.webp', format: 'A4 PDF, one page', text: 'The five checks for a staffroom or office wall.' },
-    { id: 'handout', title: 'Participant handout', file: 'BLOOM-PAUSE-handout.pdf', preview: 'handout.webp', format: 'A4 PDF, one page', text: 'PAUSE in full, what AI can and should not do, and space to write your commitment by hand.' },
+    { id: 'handout', title: 'Participant handout', file: 'BLOOM-PAUSE-handout.pdf', preview: 'handout.webp', format: 'A4 PDF, two sides', text: 'PAUSE in full, what AI can and should not do, and space to write your commitment by hand.' },
   ],
   external: {
     name: 'POUI GPT', url: 'https://chatgpt.com/g/g-696d4b9b682c8191b00cce3da28a61bc-poui-gpt-1-3', host: 'chatgpt.com, run by OpenAI',
