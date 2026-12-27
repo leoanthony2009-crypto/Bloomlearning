@@ -48,6 +48,10 @@ const suites = {
     for (const n of [1, 3, 5, 7]) { await row(n).locator('.choice', { hasText: 'People only' }).click(); } await t.btn('Check my answers').click(); ok('Every decision about a real child is right as "People only, never AI"', await t.text('4 right of 4 answered')); await row(0).locator('.choice', { hasText: 'People only' }).click(); await t.btn('Check my answers').click(); ok('Wrong answer reads as a sentence', await t.text('Not quite: this is something AI may assist with.')); await t.ctx.close();
     const o = await open({ seed: { ...F.ready, hai: { 5: 'no', 7: 'human' } }, hash: 'lab-01-humanai' }); await o.btn('Check my answers').click(); ok('Answers saved under the earlier three groups still count', await o.text('2 right of 2 answered')); await o.ctx.close();
   },
+  async 'framework fits the screen'() {
+    const t = await open({ hash: 'framework' }); let tall = []; for (const [width, height] of [[1280, 585], [1366, 641], [1440, 765], [1920, 945]]) { await t.page.setViewportSize({ width, height }); const end = await t.page.evaluate(() => document.querySelector('.fw-copyright').getBoundingClientRect().bottom); if (end > height) tall.push(`${width}x${height}: ${Math.round(end)}`); }
+    ok('The whole framework drawing shows without scrolling on laptop screens', !tall.length, tall.join(', ')); await t.ctx.close();
+  },
   async 'written for England'() {
     const t = await open({ hash: 'lab-01-boundary' }); const panel = await t.page.locator('.concern').innerText();
     ok('The panel names the DSL, 999, children’s social care and the route for staff concerns', ['designated safeguarding lead', '999', 'children’s social care', 'chair of governors', '0800 028 0285'].every(x => panel.includes(x)), panel);
