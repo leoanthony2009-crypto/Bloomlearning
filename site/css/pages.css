@@ -211,3 +211,5 @@ main:has(>.promises)+.site-footer{margin-top:0}
 .fw-band{margin-top:var(--s7)}.fw-band+.promises{margin-top:0}.fw-band .quiet-link{margin-top:var(--s1);color:var(--white)}.fw-band h2{text-wrap:balance}
 .parts{display:block;width:100%;height:auto}.parts.is-tall{max-width:30rem;margin-inline:auto}.parts.is-wide{display:none}@media (min-width:48em){.parts.is-wide{display:block}.parts.is-tall{display:none}}
 @media print{.course{display:block!important}.lesson{max-width:none;padding:0}.phase-try{padding:0}}
+/* The framework page that needs no JavaScript shows the drawing as a picture. */
+.fw-picture{display:block;width:100%;max-width:60rem;height:auto;margin-inline:auto;border-radius:var(--r2,6px)}
