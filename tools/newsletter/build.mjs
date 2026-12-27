@@ -72,15 +72,23 @@ export const issueMain = i => `<article class="nl-issue">
 <p>Sources checked on ${i.checked}. Corrections will be listed here.</p><p>${esc(made(i))}</p><p>For adult staff in schools in England. It does not replace your school’s policies, safeguarding procedures or professional advice. The organisations named here have not endorsed it.</p></div></section>
 </div></article>`;
 
+// Wendell Gopaul's own words, 27 December 2026.
+const FOUNDER = [
+  'I’m Wendell Gopaul, a headteacher and education researcher exploring the role of technology in education, and founder of BLOOM Learning Labs.',
+  'I created AI in Schools to explore how artificial intelligence can strengthen education without diminishing the human relationships at its heart.',
+  'Every fortnight, I share one piece of evidence, one school decision and one practical resource to help primary educators in England make informed, responsible choices about AI.',
+  'AI assists my research and drafting, but I review the evidence and take responsibility for every edition.',
+];
 const CONTENTS = [['Research', 'Recent evidence, with what it can and cannot tell you.'], ['Decision', 'One choice to make with your team, which may be to leave AI out.'], ['Practice', 'One short activity with fictional or general material.'], ['Safeguarding', 'One reminder, linked to the guidance it comes from.']];
 export const CLOSED = '<p>Every issue is free to read on this site. You do not need an account.</p>';
 export const indexMain = (list, signup = CLOSED) => { const [i] = list; return `<div class="nl-index"><section class="hero wrap"><h1>${SERIES}</h1><p class="nl-strap"><b>${STRAP[0]}</b> ${STRAP[1]}</p><div class="hero-row"><p class="lead">A free newsletter for school staff. Each issue looks at recent research, one decision for your school and one activity you can use.</p><p class="start-note">Published every two weeks in term time.</p></div></section>
 <section class="wrap" aria-labelledby="latest"><h2 id="latest" class="sr-only">Latest issue</h2><article class="nl-latest"><div class="nl-latest-text"><p class="nl-series"><span>Issue ${i.number}</span><time datetime="${i.iso}">${i.date}</time><span>${i.minutes} minute read</span></p><h3><a href="/newsletter/${i.slug}/">${esc(i.title)}</a></h3><p>${esc(i.summary)}</p><p class="nl-read" aria-hidden="true">Read issue ${i.number}</p></div>
 <div class="nl-latest-art" aria-hidden="true">${i.decision.parts.map(([l, name]) => `<p>${LETTERS[l]}<b>${name}</b></p>`).join('')}</div></article></section>
+<section class="wrap nl-note-from" aria-labelledby="founder"><h2 id="founder">A note from the founder</h2><div>${FOUNDER.map(p => `<p>${esc(p)}</p>`).join('')}<p class="nl-motto">${STRAP[0]}</p><p class="nl-sign"><b>Wendell Gopaul</b>, BLOOM Learning Labs</p></div></section>
 <section class="wrap nl-contents" aria-labelledby="contents"><h2 id="contents">What is in each issue</h2><dl>${CONTENTS.map(([t, d]) => `<div><dt>${t}</dt><dd>${d}</dd></div>`).join('')}</dl></section>
 <section class="nl-signup" id="join" aria-labelledby="join-title"><div class="wrap"><h2 id="join-title">${signup === CLOSED ? 'Email sign-up is not open yet' : 'Get it by email'}</h2><div>${signup}</div></div></section>
 ${list.length > 1 ? `<section class="wrap nl-archive" aria-labelledby="archive"><h2 id="archive">All issues</h2><ul>${list.map(x => `<li><a href="/newsletter/${x.slug}/">${esc(x.title)}</a><span>${x.date}. ${x.pillar}</span></li>`).join('')}</ul></section>` : ''}
-<section class="wrap nl-about"><h2>Who makes it</h2><p>Wendell Gopaul edits ${SERIES} for BLOOM Learning Labs. AI helps with research and drafting, and a person checks and approves each issue. It is independent of the Department for Education, the Education Endowment Foundation and any school.</p></section></div>`; };
+<section class="wrap nl-about"><h2>Independence</h2><p>${SERIES} is independent of the Department for Education, the Education Endowment Foundation and any school.</p></section></div>`; };
 
 // Email: tables and inline styles, so that it holds together in Outlook and with images off.
 const S = { h2: 'margin:0 0 10px;font:bold 22px/28px Georgia,serif;color:#163047', p: 'margin:0 0 14px;font:17px/27px Arial,sans-serif;color:#163047', small: 'margin:0 0 10px;font:14px/22px Arial,sans-serif;color:#4A5B69', a: ' style="color:#1A6B69;text-decoration:underline"' };

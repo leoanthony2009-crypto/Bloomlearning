@@ -45,3 +45,5 @@
 .nl-sources{font-size:var(--t-small)}.nl-sources div>*+*{margin-top:var(--s2)}.nl-sources div{max-width:var(--measure)}.nl-sources ol{padding-left:1.25rem;display:grid;gap:var(--s2)}.nl-sources a{overflow-wrap:anywhere}
 /* The invitation on the home page */
 .nl-teaser{padding-top:var(--s7);display:grid;gap:var(--s2) var(--s5)}.nl-teaser p{max-width:33em}@media (min-width:60em){.nl-teaser{grid-template-columns:5fr 7fr;align-items:baseline}}
+.nl-note-from{margin-top:clamp(3.5rem,7vw,6rem);display:grid;gap:var(--s3)}.nl-note-from>div{max-width:var(--measure);display:grid;gap:var(--s2)}.nl-note-from p{margin:0}.nl-note-from .nl-motto{font:600 var(--t-lead)/1.4 var(--serif)}
+@media (min-width:60em){.nl-note-from{grid-template-columns:4fr 8fr;gap:var(--s5)}}
