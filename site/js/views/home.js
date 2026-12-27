@@ -1,5 +1,5 @@
 import { h } from '../lib/dom.js';
-import { LATEST_ISSUE } from '../config.js';
+import { LATEST_ISSUE, SITE } from '../config.js';
 import { courseId, courseLength, pathway } from '../components/shell.js';
 import { pauseDiagram, pauseCaption, pauseGate } from '../components/pause.js';
 import { concernBrief } from '../components/concern.js';
@@ -50,7 +50,8 @@ export function home({ labs }) {
       h('div.nl-teaser-issue', null, h('p.quiet', null, `Issue ${LATEST_ISSUE.number}, ${LATEST_ISSUE.date}, ${LATEST_ISSUE.minutes} minute read`), h('h3', null, h('a', { href: `newsletter/${LATEST_ISSUE.slug}/` }, LATEST_ISSUE.title)), h('p', null, h('a.quiet-link', { href: 'newsletter/' }, 'All about the newsletter')))),
     lab.pause && h('section.stage', { id: 'pause', 'aria-labelledby': 'pause-title' }, h('div.wrap', null, h('div.stage-head', null, h('h2', { id: 'pause-title', tabindex: '-1' }, lab.home.title), h('p', null, lab.home.text)), pauseGate(lab.pause, { jump: true }), pauseDiagram(lab.pause), pauseCaption(), concernBrief(lab.concern))),
     h('section.wrap.method', null, h('h2', null, 'How the lessons work'), h('ol', null, METHOD.map(([t, d]) => h('li', null, h('h3', null, t), h('p', null, d))))),
-    h('section.wrap.fw-teaser', { 'aria-labelledby': 'framework-title' }, h('div', null, h('h2', { id: 'framework-title' }, 'The BLOOM Learning Framework'), h('p', null, 'The framework asks four questions about any use of AI. It explains what our courses teach, how we build them and the rules they follow. It is a working draft that anyone can read.'), h('p', null, h('a.quiet-link', { href: '#framework' }, 'Read the framework'))), frameworkFrame(FRAMEWORK)),
+    h('section.stage.fw-band', { 'aria-labelledby': 'framework-title' }, h('div.wrap', null, h('div.stage-head', null, h('h2', { id: 'framework-title' }, 'The BLOOM Learning Framework'),
+      h('div', null, h('p', null, 'The framework asks four questions about any use of AI. It explains what our courses teach, how we build them and the rules they follow. It is a working draft that anyone can read.'), h('p', null, h('a.quiet-link', { href: '#framework' }, 'Read the framework')))), frameworkFrame(FRAMEWORK), h('p.fw-copyright', null, SITE.copyright))),
     h('section.promises', null, h('div.wrap', null, h('h2', null, 'Privacy, cases and certificates'), h('ul', null, PROMISES.map(([t, d]) => h('li', null, h('h3', null, t), h('p', null, d)))))),
   ] };
 }
