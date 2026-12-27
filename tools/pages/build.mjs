@@ -4,7 +4,7 @@
 import fs from 'node:fs'; import path from 'node:path'; import { fileURLToPath } from 'node:url';
 import { page } from '../newsletter/build.mjs';
 import lab from '../../site/labs/lab-01/manifest.js';
-const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../site'), LIVE = 'https://bloomlearninglabs.netlify.app';
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../site'), LIVE = 'https://www.bloomlearninglabs.co.uk';
 const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const write = (file, text) => { fs.mkdirSync(path.dirname(path.join(root, file)), { recursive: true }); fs.writeFileSync(path.join(root, file), text); };
 const mins = n => `${n} ${n === 1 ? 'minute' : 'minutes'}`, taught = lab.modules.flatMap(m => m.lessons).filter(l => !l.final).length;

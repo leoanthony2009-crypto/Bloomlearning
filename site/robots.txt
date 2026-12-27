@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://bloomlearninglabs.netlify.app/sitemap.xml
+Sitemap: https://www.bloomlearninglabs.co.uk/sitemap.xml
