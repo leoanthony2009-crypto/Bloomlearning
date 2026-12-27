@@ -72,13 +72,12 @@ export const issueMain = i => `<article class="nl-issue">
 <p>Sources checked on ${i.checked}. Corrections will be listed here.</p><p>${esc(made(i))}</p><p>For adult staff in schools in England. It does not replace your school’s policies, safeguarding procedures or professional advice. The organisations named here have not endorsed it.</p></div></section>
 </div></article>`;
 
-// Wendell Gopaul's own words, 27 December 2026. Only the three accordion headings were added.
+// Wendell Gopaul's own words, 27 December 2026. Only the accordion headings were added.
 const FOUNDER = {
   intro: 'I’m Wendell Gopaul, a headteacher and education researcher exploring the role of technology in education, and founder of BLOOM Learning Labs.',
   more: [
     ['Why I created AI in Schools', 'I created AI in Schools to explore how artificial intelligence can strengthen education without diminishing the human relationships at its heart.'],
     ['What I share every fortnight', 'Every fortnight, I share one piece of evidence, one school decision and one practical resource to help primary educators in England make informed, responsible choices about AI.'],
-    ['How I use AI to make it', 'AI assists my research and drafting, but I review the evidence and take responsibility for every edition.'],
   ],
 };
 const CONTENTS = [['Research', 'Recent evidence, with what it can and cannot tell you.'], ['Decision', 'One choice to make with your team, which may be to leave AI out.'], ['Practice', 'One short activity with fictional or general material.'], ['Safeguarding', 'One reminder, linked to the guidance it comes from.']];
