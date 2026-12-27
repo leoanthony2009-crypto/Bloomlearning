@@ -20,7 +20,9 @@
 /* Home */
 .hero{padding-block:clamp(2.5rem,6vw,5.5rem) clamp(2.5rem,5vw,4.5rem)}
 .hero h1{font-size:var(--t-display);line-height:1;letter-spacing:-.028em;max-width:14em}
-section.hero:has(.glance){padding-bottom:0;display:grid;gap:var(--s4) var(--s6)}.hero-text>.lead{margin-top:var(--s3);max-width:30em}.hero .hero-text>.actions{margin-top:var(--s3)}.hero-text h1{font-size:clamp(min(2.375rem,11.5vw),1.2rem + 3.9vw,4.5rem);line-height:1.04;text-wrap:pretty}
+/* Section headings on the home page stay smaller than the headline above them. */
+section.hero:has(.glance)~section{--t-section:clamp(min(1.875rem,9vw),1.25rem + 1.9vw,2.875rem)}
+section.hero:has(.glance){padding-bottom:0;display:grid;gap:var(--s4) var(--s6)}.hero-text>.lead{margin-top:var(--s3);max-width:30em}.hero .hero-text>.actions{margin-top:var(--s3)}.hero-text h1{font-size:clamp(min(2.125rem,10vw),1.35rem + 2.5vw,3.625rem);line-height:1.06;letter-spacing:-.024em;text-wrap:balance}
 .glance{align-self:end;padding:var(--s3) clamp(1.25rem,2.5vw,2rem) var(--s2);background:var(--white);border-radius:var(--radius-lg);border-top:var(--line) solid var(--ink)}.glance h2{font:600 var(--t-body)/1.4 var(--sans);color:var(--teal)}.glance-name{margin-block:.25rem var(--s2);font:600 var(--t-lead)/1.25 var(--serif)}
 .hero-gate{max-width:none}.hero-gate a,.pause-gate a{color:var(--red);font-weight:600}
 @media (min-width:60em){section.hero:has(.glance){grid-template-columns:minmax(0,7.5fr) minmax(19rem,4.5fr)}.glance{grid-area:1/2}.hero-gate{grid-column:1/-1}}
