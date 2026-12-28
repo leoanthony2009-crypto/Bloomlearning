@@ -215,3 +215,11 @@ main:has(>.promises)+.site-footer{margin-top:0}
 .fw-picture{display:block;width:100%;max-width:60rem;height:auto;margin-inline:auto;border-radius:var(--r2,6px)}
 /* The copyright line sits inside the frame, under the blocks. */
 .frame-credit{margin-top:clamp(.25rem,1svh,.5rem);padding-inline:clamp(.5rem,1.4vw,1rem);font-size:var(--t-small);text-align:right;color:var(--ink)}
+/* For school leaders */
+.plan{width:100%;border-collapse:collapse;margin-block:var(--s2)}.plan th,.plan td{padding:.625rem .75rem .625rem 0;text-align:left;vertical-align:top;border-top:1px solid var(--rule)}.plan thead th{font-size:var(--t-small);color:var(--text-quiet);font-weight:400;border-top:0}
+.plan td:first-child{width:4.5rem;font-weight:600}.plan tbody th,.plan tfoot th{width:11rem;font-weight:600}.plan tfoot td,.plan tfoot th{border-top:2px solid var(--ink)}
+@media (max-width:40em){.plan thead{position:absolute;left:-999em}.plan tr{display:grid;grid-template-columns:3rem 1fr;padding-block:.5rem;border-top:1px solid var(--rule)}.plan th,.plan td{border:0;padding:0;width:auto!important}.plan td:last-child{grid-column:2}}
+.ready{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,13rem),1fr));gap:var(--s3)}.ready ul{display:grid;gap:.5rem;list-style:none;padding:0;margin-top:var(--s1)}.ready li{padding-left:1.75rem;position:relative}.ready li::before{content:"";position:absolute;left:0;top:.3em;width:1rem;height:1rem;border:1.5px solid var(--ink);border-radius:2px}
+.follow{display:grid;gap:.5rem;padding-left:1.25rem;font-weight:600}.plain-links{display:grid;gap:.5rem;padding-left:1.25rem}.leaders .btn+.quiet{margin-left:.5rem}
+/* The masthead has room for a fifth link only on a wide screen. On a narrow one it is in the footer and on the course page. */
+@media (max-width:61.99em){.site-header .nav-wide{display:none}}

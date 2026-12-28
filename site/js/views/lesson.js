@@ -3,6 +3,7 @@ import { drawBlock } from '../components/blocks.js';
 import { courseHeader, lessonList, lessonDrawer } from '../components/shell.js';
 import { STATUS } from '../components/shell.js';
 import { lessonsOf, lessonStatus, activityMet, isComplete } from '../lib/completion.js';
+import { updateNotice } from './overview.js';
 
 const PHASE = { understand: 'Understand', try: 'Try', reflect: 'Reflect', apply: 'Apply' };
 let navOpen = true;
@@ -25,7 +26,8 @@ export function lesson({ course, store, go }, id) {
       !met() && next && h('p.quiet', null, L.id === 'results' ? 'The knowledge check still needs your attention before you can complete the course.' : 'This activity is needed to complete the course. You can come back to it.'));
   };
   const drawNav = () => fill(nav, navOpen && h('p.side-title', null, h('a', { href: `#${course.slug}` }, course.title)), navOpen && lessonList(course, state(), id), navOpen && h('p.side-link', null, h('a', { href: `#${course.slug}-resources` }, 'Poster and handout')), navOpen && store.persistent && h('p.side-note', null, 'Saved in this browser as you go.'));
-  const drawNotice = () => fill(notice, !store.persistent && h('p.notice', { role: 'status' }, h('strong', null, 'Your progress is not being saved. '), 'This browser is blocking storage or has run out of room. You can still take the course. Keep this page open, and download your certificate before you close it.'));
+  const drawNotice = () => fill(notice, !store.persistent && h('p.notice', { role: 'status' }, h('strong', null, 'Your progress is not being saved. '), 'This browser is blocking storage or has run out of room. You can still take the course. Keep this page open, and download your certificate before you close it.'),
+    state().updated === 'v2.1' && updateNotice(course, store));
   const drawStatus = () => { status.textContent = STATUS[lessonStatus(course, L, state())] || ''; };
   const refresh = () => { header.draw(); drawStatus(); drawNav(); drawFoot(); drawNotice(); };
   const ctx = { store, course, lesson: L, go, refresh, findBlock: key => all.flatMap(l => l.blocks).find(b => b.key === key) };

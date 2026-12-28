@@ -14,4 +14,4 @@ export const concernPanel = (c, { telling } = {}) => h('section.concern', { 'ari
     h('h3', null, c.colleague.title), h('p', null, `${c.colleague.text} `, phone(c.colleague.number), '.')],
   h('h3', null, c.place),
   numbers(c),
-  h('p', null, c.duty), h('p.quiet', null, c.source), h('p', null, c.elsewhere));
+  h('p', null, c.duty), h('p.quiet', null, c.source, c.sourceLinks && [' Read ', c.sourceLinks.map((x, i) => [i ? ' and ' : '', h('a', { href: x.url, rel: 'noopener noreferrer' }, x.name)]), '.']), h('p', null, c.elsewhere));

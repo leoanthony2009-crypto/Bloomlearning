@@ -2,12 +2,14 @@
 //
 // The storage key and field names are those of the first release, so existing learners keep
 // their progress and the site can be rolled back without losing it.
-import { activitiesOf } from './completion.js';
+import { activitiesOf, completeV20 } from './completion.js';
 
 const text = (v, max = 4000) => (typeof v === 'string' ? v.slice(0, max) : '');
 
 export const emptyState = () => ({
-  screen: '', name: '', openingNote: '', forget: '', completed: {}, poui: {}, hai: {}, quiz: {},
+  screen: '', name: '', openingNote: '', forget: '', completed: {}, poui: {}, hai: {}, quiz: {}, quiz2: {}, transfer: {}, transfer2: {},
+  // Which completion rules apply: 'v2.0' only for someone who finished under them. `updated` asks for a one-off notice.
+  rules: 'v2.1', updated: '',
   commit: '', commitEarlier: '', commitMode: '', plan: {}, planOwn: {}, draft: {}, redraft: {}, commitStep: '', order: [], credId: '', issuedOn: '',
   rating: { stars: 0, useful: '', next: '', text: '', sent: false },
 });
@@ -37,7 +39,13 @@ export function sanitise(raw, course) {
     const value = SANITISERS[type]?.(raw[block.key], block);
     if (value !== undefined) s[block.key] = value;
     if (block.rewrite) s[block.rewrite.key] = rewritten(raw[block.rewrite.key]);
+    if (block.retry) s[block.retry.key] = SANITISERS.quiz(raw[block.retry.key], block.retry);
   }
+  // Progress saved before version 2.1 carries no `rules`. Whoever had met every version 2.0 rule keeps that completion.
+  // Anyone part-way through keeps every answer, and is told once what has been added.
+  const before = raw.rules !== 'v2.0' && raw.rules !== 'v2.1';
+  s.rules = (before || raw.rules === 'v2.0') && completeV20(course, s) ? 'v2.0' : 'v2.1';
+  s.updated = raw.updated === 'seen' ? 'seen' : raw.updated === 'v2.1' || (before && s.rules === 'v2.1' && Object.keys(s.completed).length > 0) ? 'v2.1' : '';
   const r = raw.rating || {};
   s.rating = { stars: [1, 2, 3, 4, 5].includes(r.stars) ? r.stars : 0, useful: text(r.useful, 60), next: text(r.next, 100), text: text(r.text, 600), sent: r.sent === true && r.synced !== false };
   return s;
@@ -55,7 +63,7 @@ const rewritten = v => {
   return out;
 };
 const SANITISERS = {
-  guidedPrompts: (raw, b) => byIndex(raw, b.prompts, v => (typeof v === 'object' ? { answer: text(v.answer), hint: v.hint === true, revealed: v.revealed === true } : null)),
+  guidedPrompts: (raw, b) => byIndex(raw, b.prompts, v => (typeof v === 'object' ? { answer: text(v.answer), hint: v.hint === true, revealed: v.revealed === true, ...(text(v.change, 600) && { change: text(v.change, 600) }) } : null)),
   classify: (raw, b) => byIndex(raw, b.items, v => b.categories.find(c => c.id === v || c.was?.includes(v))?.id),
   quiz: (raw, b) => byIndex(raw, b.questions, (v, q) => {
     const valid = Number.isInteger(v.pick) && v.pick >= 0 && v.pick < q.options.length;
@@ -68,7 +76,7 @@ const SANITISERS = {
 
 const filled = v => (typeof v === 'string' ? v.trim() : v && typeof v === 'object' ? Object.keys(v).length : v);
 // What counts as having begun: a finished lesson, or something written or chosen in one. Opening a lesson does not.
-const WORK = ['completed', 'openingNote', 'forget', 'poui', 'hai', 'quiz', 'commit', 'plan', 'planOwn', 'draft', 'redraft', 'order'];
+const WORK = ['completed', 'openingNote', 'forget', 'poui', 'hai', 'quiz', 'quiz2', 'transfer', 'transfer2', 'commit', 'plan', 'planOwn', 'draft', 'redraft', 'order'];
 
 export function createStore(course, storage = browserStorage()) {
   const { storageKey } = course, keys = [storageKey, `${storageKey}-seq`];

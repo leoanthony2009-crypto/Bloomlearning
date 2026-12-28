@@ -1,7 +1,7 @@
 // Interactive blocks. Each takes (block, ctx) and returns an element. ctx = { store, course, go, refresh, lesson }.
 import { h, fill, rich, paragraphs, bullets, focusOn, nextId } from '../lib/dom.js';
 import { infoDialog, noteField, radioGroup, stepper } from './fields.js';
-import { quizResult } from '../lib/completion.js';
+import { quizResult, setsOf, setResult, activeSet, activityMet } from '../lib/completion.js';
 import { concernPanel } from './concern.js';
 import { printable } from '../lib/certificate.js';
 
@@ -129,7 +129,8 @@ export function guidedPrompts(b, { store, refresh, lesson }) {
       h('h2', { 'data-focus': 'question' }, p.q), field,
       ...(nudge ? [h('p.field-error', { id: nudgeId, role: 'alert' }, 'Write a sentence of your own first, then compare.')] : []),
       ...(a.hint && !a.revealed ? [h('p.hint', { 'data-focus': 'hint' }, h('strong', null, 'Hint: '), p.hint)] : []),
-      ...(a.revealed ? [h('section.model', { 'data-focus': 'model', 'aria-label': 'Model thinking' }, h('h3', null, 'Model thinking'), h('p', null, p.model), h('p.quiet', null, 'You can go back to your own answer and revise it.'))] : []),
+      ...(a.revealed ? [h('section.model', { 'data-focus': 'model', 'aria-label': 'Model thinking' }, h('h3', null, 'Model thinking'), h('p', null, p.model), h('p.quiet', null, 'You can go back to your own answer and revise it.')),
+        noteField({ id: `${b.key}-${i + 1}-change`, label: 'Having compared, what would you change in your answer, and why? (optional)', value: a.change, rows: 2, onInput: v => store.setItem(b.key, i, { change: v.slice(0, 600) }) })] : []),
       h('div.actions', null,
         !a.revealed && h('button.btn.btn-primary', { type: 'button', onclick: reveal }, 'Compare with model thinking'),
         !a.revealed && !a.hint && h('button.btn', { type: 'button', onclick: () => { store.setItem(b.key, i, { hint: true }); draw('hint'); } }, 'Show a hint'),
@@ -144,50 +145,82 @@ export function guidedPrompts(b, { store, refresh, lesson }) {
   return h('div.practice', null, h('div.practice-case', null, caseFile), h('div.practice-work', null, caseAgain, h('p.quiet', null, b.notice), panel));
 }
 
+// A scenario shown above a set of questions. Always marked as fictional.
+const caseCard = sc => h('section.case-card', { 'aria-label': `${sc.title}: ${sc.label.toLowerCase()}` }, h('p.case-tag', null, sc.label), h('h2', null, sc.title), h('p', null, sc.lead), bullets(sc.facts),
+  sc.quoteIntro && h('p', null, sc.quoteIntro), sc.quote && h('blockquote', null, `“${sc.quote}”`), sc.later && h('p', null, sc.later), sc.laterQuote && h('blockquote', null, `“${sc.laterQuote}”`));
+const passRule = (b, set) => { const n = set.questions.filter(q => q.critical).length; return `at least ${b.pass} of ${set.questions.length} correct, including ${n === 2 ? 'both' : `all ${n}`} critical items`; };
+
+// One set of questions at a time. Each answer is checked on its own, with the reason, before the next question.
+// A check with a results lesson reports there. One without reports in place, and offers its second set.
 export function quiz(b, { store, course, refresh, go }) {
-  const root = h('div.block.quiz'); const answers = () => store.state[b.key]; const letters = 'ABCD';
-  let current = b.questions.findIndex((_, i) => !answers()[i]?.revealed); if (current < 0) current = 0; let nudge = false;
+  const root = h('div.block.quiz'); const letters = 'ABCD'; const sets = setsOf(b); const inline = !b.resultsLesson;
+  let set = activeSet(b, store.state);
+  // Arriving with the first set finished and not passed, and the second untouched: show how the first went before starting again.
+  if (inline && set !== sets[0] && !Object.keys(store.state[set.key]).length) set = sets[0];
+  const answers = () => store.state[set.key];
+  let current = set.questions.findIndex((_, i) => !answers()[i]?.revealed); let nudge = false;
+  let summary = inline && current < 0; if (current < 0) current = 0;
+  const startSet = (next, clear) => { if (clear) store.set({ [next.key]: {} }); set = next; current = 0; summary = false; nudge = false; refresh(); draw('question'); };
+  const drawSummary = focus => {
+    const r = setResult(set, store.state, b.pass), second = sets[1], onSecond = set === second;
+    fill(root, set.scenario && caseCard(set.scenario),
+      h('section.result', { 'data-focus': 'summary', 'aria-label': 'Your result' }, h('p.result-score', null, h('b', null, `${r.score} of ${r.total}`)),
+        h('p', null, r.passed ? 'You have met the standard for this task.' : `Not yet. This task needs ${passRule(b, set)}.`)),
+      h('ul.checklist', null, h('li', { class: r.score >= b.pass ? 'is-met' : 'is-open' }, h('span', null, `At least ${b.pass} of ${r.total} correct`), h('span.check-state', null, `${r.score} of ${r.total}`)),
+        r.critical.map(c => h('li', { class: c.state === 'right' ? 'is-met' : 'is-open' }, h('span', null, `Question ${c.i + 1}: ${c.q.short}`), h('span.check-state', null, c.state === 'right' ? 'Correct' : 'Not correct')))),
+      !r.passed && h('section.reteach', null, h('h2', null, 'Read this, then try a parallel case'), set.questions.map((q, i) => answers()[i].pick !== q.answer && h('p', null, h('strong', null, `Question ${i + 1}. `), q.why)),
+        h('p', null, onSecond ? 'The parallel case can be answered again. Your earlier answers to it will be replaced.' : 'The parallel case is a different fictional pupil with the same five decisions.'),
+        h('div.actions', null, second && h('button.btn.btn-primary', { type: 'button', onclick: () => startSet(second, onSecond) }, onSecond ? 'Answer the parallel case again' : 'Try the parallel case'))),
+      r.passed && b.after && h('p', null, b.after),
+      h('div.actions', null, h('button.btn', { type: 'button', onclick: () => { summary = false; current = 0; draw('question'); } }, 'Look back at the questions')));
+    if (focus) focusOn(root.querySelector('[data-focus="summary"]'));
+  };
   const draw = focus => {
-    const i = current, q = b.questions[i], a = answers()[i] || {}; const right = a.pick === q.answer;
-    const left = b.questions.findIndex((_, n) => !answers()[n]?.revealed);
+    if (summary) return drawSummary(focus);
+    const i = current, q = set.questions[i], a = answers()[i] || {}; const right = a.pick === q.answer;
+    const left = set.questions.findIndex((_, n) => !answers()[n]?.revealed);
     const move = n => { current = n; nudge = false; draw('question'); };
-    fill(root, 
-      stepper({ label: 'Questions', noun: 'Question', count: b.questions.length, current: i, onPick: move,
-        stateOf: n => { const x = answers()[n]; return x?.revealed ? (x.pick === b.questions[n].answer ? { kind: 'done', label: 'answered correctly' } : { kind: 'missed', label: 'answered, not correct' }) : { kind: x ? 'started' : 'todo', label: x ? 'chosen, not checked' : 'not answered' }; } }),
+    const done = () => { if (inline) { summary = true; refresh(); draw('summary'); } else { store.set(s => ({ completed: { ...s.completed, quiz: true } })); go(b.resultsLesson); } };
+    fill(root, set.scenario && caseCard(set.scenario),
+      set !== sets[0] && h('p.attempt-note', null, h('strong', null, 'Second attempt. '), inline ? 'A parallel fictional case, with the same five decisions.' : 'Five equivalent questions. The pass rule is the same.'),
+      stepper({ label: 'Questions', noun: 'Question', count: set.questions.length, current: i, onPick: move,
+        stateOf: n => { const x = answers()[n]; return x?.revealed ? (x.pick === set.questions[n].answer ? { kind: 'done', label: 'answered correctly' } : { kind: 'missed', label: 'answered, not correct' }) : { kind: x ? 'started' : 'todo', label: x ? 'chosen, not checked' : 'not answered' }; } }),
       radioGroup({ value: a.pick, disabled: a.revealed, legendClass: 'question', error: nudge && 'Choose an answer first.',
-        legend: [h('span.question-meta', null, `Question ${i + 1} of ${b.questions.length}`, a.revealed && q.critical && `. ${q.critical}`), h('span', { 'data-focus': 'question' }, q.q)],
+        legend: [h('span.question-meta', null, `Question ${i + 1} of ${set.questions.length}`, a.revealed && q.critical && `. ${q.critical}`), h('span', { 'data-focus': 'question' }, q.q)],
         options: q.options.map((label, n) => ({ value: n, mark: letters[n], label, cls: a.revealed ? (n === q.answer ? 'is-answer' : n === a.pick ? 'is-missed' : 'is-other') : null, note: a.revealed ? (n === q.answer ? 'Correct answer' : n === a.pick ? 'Your answer' : null) : null })),
-        onChange: v => { nudge = false; store.setItem(b.key, i, { pick: v, revealed: false }); root.querySelector('.field-error')?.remove(); root.querySelector('.has-error')?.classList.remove('has-error'); } }),
-      ...(a.revealed ? [h('div.model', { 'data-focus': 'feedback', class: right ? 'is-right' : 'is-wrong' }, h('h2.model-title', null, right ? 'Correct' : `Not quite. The answer is ${letters[q.answer]}.`), h('p', null, q.why), q.critical && !right && h('p.again', null, h('strong', null, 'You need this one to complete the course. '), left < 0 ? 'You can answer it again from your results.' : 'You can answer it again from your results, once you have checked all five.')),
+        onChange: v => { nudge = false; store.setItem(set.key, i, { pick: v, revealed: false }); root.querySelector('.field-error')?.remove(); root.querySelector('.has-error')?.classList.remove('has-error'); } }),
+      ...(a.revealed ? [h('div.model', { 'data-focus': 'feedback', class: right ? 'is-right' : 'is-wrong' }, h('h2.model-title', null, right ? 'Correct' : `Not quite. The answer is ${letters[q.answer]}.`), h('p', null, q.why), q.critical && !right && h('p.again', null, h('strong', null, 'This is a critical item. '), `Completion needs it correct, so you will be offered ${inline ? 'a parallel case' : 'five equivalent questions'} once you have checked all ${set.questions.length}.`)),
         ...(q.concern ? [concernPanel(course.concern)] : [])] : []),
       h('div.actions', null,
         !a.revealed && h('button.btn.btn-primary', { type: 'button', onclick: () => {
           if (answers()[i]?.pick === undefined) { nudge = true; draw(); root.querySelector('input')?.focus(); return; }
-          store.setItem(b.key, i, { revealed: true }); refresh(); draw('feedback'); } }, 'Check my answer'),
-        a.revealed && left >= 0 && h('button.btn.btn-primary', { type: 'button', onclick: () => move(b.questions.findIndex((_, n) => n > i && !answers()[n]?.revealed) >= 0 ? b.questions.findIndex((_, n) => n > i && !answers()[n]?.revealed) : left) }, 'Next question'),
-        a.revealed && left < 0 && h('button.btn.btn-primary', { type: 'button', onclick: () => { store.set(s => ({ completed: { ...s.completed, quiz: true } })); go(b.resultsLesson); } }, 'See my results')),
-      !a.revealed ? h('p.quiet', null, 'One attempt per question. The two needed for completion can be answered again afterwards.') : '');
+          store.setItem(set.key, i, { revealed: true }); refresh(); draw('feedback'); } }, 'Check my answer'),
+        a.revealed && left >= 0 && h('button.btn.btn-primary', { type: 'button', onclick: () => move(set.questions.findIndex((_, n) => n > i && !answers()[n]?.revealed) >= 0 ? set.questions.findIndex((_, n) => n > i && !answers()[n]?.revealed) : left) }, 'Next question'),
+        a.revealed && left < 0 && h('button.btn.btn-primary', { type: 'button', onclick: done }, 'See my results')),
+      !a.revealed ? h('p.quiet', null, `One attempt per question. Passing needs ${passRule(b, set)}.`) : '');
     if (focus) focusOn(root.querySelector(`[data-focus="${focus}"]`));
   };
   draw(); return root;
 }
 
 export function results(b, { store, course, go, findBlock }) {
-  const q = findBlock(b.quiz); const r = quizResult(q, store.state); const a = store.state[b.quiz];
-  if (r.answered < r.total) return h('div.block', null, h('h2', null, 'Finish the knowledge check first'), h('p', null, `You have answered ${r.answered} of ${r.total} questions. Your result appears here when all five are answered.`),
+  const q = findBlock(b.quiz); const sets = setsOf(q); const r = quizResult(q, store.state); const set = sets[r.attempt - 1]; const a = store.state[set.key];
+  const met = activityMet(course, q.key, store.state), nth = r.attempt === 2 ? 'second attempt' : 'knowledge check';
+  if (!r.finished) return h('div.block', null, h('h2', null, r.attempt === 2 ? 'Finish your second attempt first' : 'Finish the knowledge check first'), h('p', null, `You have answered ${r.answered} of ${r.total} questions${r.attempt === 2 ? ' in your second attempt' : ''}. Your result appears here when all five are answered.`),
     h('div.actions', null, h('button.btn.btn-primary', { type: 'button', onclick: () => go(b.quizLesson) }, 'Go to the knowledge check')));
   const missed = r.critical.filter(c => c.state === 'wrong');
-  const state = { right: 'Correct', wrong: 'Re-check needed', todo: 'Not answered' };
+  const again = () => { if (r.attempt === 2) store.set({ [set.key]: {} }); go(b.quizLesson); };
   return h('div.block', null,
     h('div.result', null, h('p.result-score', null, h('b', null, `${r.score} of ${r.total}`), ` (${r.percent}%)`),
-      h('p', null, r.percent >= 80 ? 'You reached the recommended standard of 80%.' : 'The recommended standard is 80%. You can complete the course below it, so use the review to look again at what you missed.')),
-    h('h2', null, 'What completion requires'), h('p', null, 'Both critical items correct. Your overall score does not decide completion.'),
-    h('ul.checklist', null, r.critical.map(c => h('li', { class: c.state === 'right' ? 'is-met' : 'is-open' }, h('span', null, `Question ${c.i + 1}: ${c.q.short}`), h('span.check-state', null, state[c.state])))),
-    missed.length ? h('section.reteach', null, h('h2', null, missed.length > 1 ? 'Read these again, then re-check' : 'Read this again, then re-check'), missed.map(c => h('p', null, rich(c.q.reteach))),
-      h('div.actions', null, h('button.btn.btn-primary', { type: 'button', onclick: () => {
-        store.set(s => { const next = { ...s[b.quiz] }; missed.forEach(c => delete next[c.i]); return { [b.quiz]: next }; }); go(b.quizLesson); } }, missed.length > 1 ? 'Re-check the critical questions' : 'Re-check the critical question'))) : '',
-    h('h2', null, 'Question by question'), h('p', null, 'Only the critical items can be re-checked.'),
-    h('ol.review', null, q.questions.map((x, i) => h('li', null, h('p.review-q', null, x.q), h('p', null, h('strong', null, a[i].pick === x.answer ? 'Correct. ' : 'Not correct. '), a[i].pick === x.answer ? x.options[x.answer] : `You chose “${x.options[a[i].pick]}”. The answer is “${x.options[x.answer]}”.`)))));
+      h('p', null, r.passed ? `You passed the ${nth}.` : met ? 'You completed this course under version 2.0, whose rules you met. That completion stands. Version 2.1 asks for more, and you are welcome to try it.' : `You have not passed yet. Your answers and the reasons are below, and you can take a second attempt.`)),
+    h('h2', null, 'What completion requires'), h('p', null, `In one attempt: ${passRule(q, set)}.`),
+    h('ul.checklist', null, h('li', { class: r.score >= q.pass ? 'is-met' : 'is-open' }, h('span', null, `At least ${q.pass} of ${r.total} correct`), h('span.check-state', null, `${r.score} of ${r.total}`)),
+      r.critical.map(c => h('li', { class: c.state === 'right' ? 'is-met' : 'is-open' }, h('span', null, `Question ${c.i + 1}: ${c.q.short}`), h('span.check-state', null, c.state === 'right' ? 'Correct' : 'Not correct')))),
+    !r.passed ? h('section.reteach', null, h('h2', null, 'Read this, then take a second attempt'), missed.map(c => h('p', null, rich(c.q.reteach))),
+      h('p', null, r.attempt === 2 ? 'You can answer the equivalent questions again. Your earlier second-attempt answers will be replaced.' : 'The second attempt has five equivalent questions on the same points. Your first answers stay on record here until you pass.'),
+      h('div.actions', null, sets[1] && h('button.btn.btn-primary', { type: 'button', onclick: again }, r.attempt === 2 ? 'Answer the equivalent questions again' : 'Answer five equivalent questions'))) : '',
+    h('h2', null, 'Question by question'),
+    h('ol.review', null, set.questions.map((x, i) => h('li', null, h('p.review-q', null, x.q), h('p', null, h('strong', null, a[i].pick === x.answer ? 'Correct. ' : 'Not correct. '), a[i].pick === x.answer ? x.options[x.answer] : `You chose “${x.options[a[i].pick]}”. The answer is “${x.options[x.answer]}”.`), a[i].pick !== x.answer && h('p.quiet', null, x.why)))));
 }
 
 // Three short answers make one sentence: when, what for, and what will be checked. It counts once all three are there.

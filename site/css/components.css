@@ -204,3 +204,9 @@ dialog{color:var(--text);border:0}dialog::backdrop{background:rgb(22 48 71/.6)}
 /* "Go straight to S" lands on the S block: the ring pulses twice so the eye finds it, then stays. */
 @keyframes found{0%,100%{outline-width:3px;outline-offset:4px}50%{outline-width:6px;outline-offset:9px}}
 @media (prefers-reduced-motion:no-preference){.pause .is-found,.pause .is-found .pause-letter{animation:found .8s ease-in-out 2}}
+/* A fictional case shown above a set of questions, and the notes around a second attempt. */
+.case-card{padding:var(--s3);background:var(--panel);border-radius:var(--radius);border-top:var(--line) solid var(--ink)}.case-card>*+*{margin-top:var(--s2)}
+.case-card h2{font-size:var(--t-lead)}.case-tag{font:400 var(--t-small)/1.4 var(--sans);color:var(--text-quiet)}
+.case-card ul{padding-left:1.25rem;display:grid;gap:.375rem}.case-card blockquote{font:600 var(--t-lead)/1.35 var(--serif)}
+.attempt-note{padding:var(--s2) var(--s3);background:var(--ochre-tint);border-radius:var(--radius)}
+.update-note{display:grid;gap:var(--s2);justify-items:start;color:var(--text)}

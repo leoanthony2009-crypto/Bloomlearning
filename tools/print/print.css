@@ -38,3 +38,10 @@ h1,h2{font-family:'Source Serif 4';font-weight:600;letter-spacing:-.01em}ol,ul{l
 .commit{margin-top:11mm;padding:5mm 6mm 8mm;background:#fff;border-radius:1.6mm;border:1.8mm solid #1A6B69}.write{height:11mm;border-bottom:.3mm solid #6A7985}
 .draft-sheet path{fill:none;stroke:#CD9B34;stroke-width:5;stroke-linejoin:round}.draft-sheet .sheet-edge{stroke-dasharray:9 6}
 .poster .sheet{padding-top:11mm;padding-bottom:9mm}
+/* Sheets for school leaders */
+.lead-sheet h1{font-size:25pt;line-height:1.1;margin-top:9mm}.lead-sheet .lede{margin-top:3mm;font-size:12pt;max-width:160mm}.lead-sheet h2{font-size:13pt}
+.lead-sheet .groups{margin-top:6mm;display:grid;grid-template-columns:1fr 1fr;gap:5mm 9mm}.ticks{margin-top:2mm;display:grid;gap:1.8mm}.ticks li{position:relative;padding-left:7mm;font-size:10.5pt;line-height:1.35}.ticks li::before{content:"";position:absolute;left:0;top:.6mm;width:3.6mm;height:3.6mm;border:.35mm solid #163047;border-radius:.4mm}
+.lead-sheet .owner{margin-top:7mm}.lead-sheet .write{height:9mm;border-bottom:.3mm solid #C9CFD0}.lead-sheet .small{margin-top:5mm;font-size:9.5pt;color:#4A5B69}
+.lead-sheet .plan{width:100%;margin-top:6mm;border-collapse:collapse;font-size:10.5pt}.lead-sheet .plan th,.lead-sheet .plan td{text-align:left;vertical-align:top;padding:2.4mm 3mm 2.4mm 0;border-top:.3mm solid #C9CFD0}.lead-sheet .plan thead th{border-top:0;font-weight:400;color:#4A5B69;font-size:9.5pt}.lead-sheet .plan td:first-child{width:17mm;font-weight:600}.lead-sheet .plan tbody th{width:38mm;font-weight:600}
+.lead-sheet .plan+p{margin-top:4mm}.lead-sheet .bring{margin-top:6mm}.dots{margin-top:2mm;display:grid;gap:1.5mm;list-style:disc;padding-left:5mm;font-size:10.5pt}
+.ask-write{margin-top:7mm}

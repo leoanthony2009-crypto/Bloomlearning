@@ -12,6 +12,7 @@ import { resources } from './views/resources.js';
 import { feedback } from './views/feedback.js';
 import { privacy } from './views/privacy.js';
 import { framework } from './views/framework.js';
+import { leaders } from './views/leaders.js';
 import { lesson } from './views/lesson.js';
 // The home page keeps the title written in index.html, which says what the site is for people searching.
 const HOME_TITLE = document.title;
@@ -25,6 +26,7 @@ function route() {
   if (!hash || ['home', 'pause', 'pause-s', 'real-concern'].includes(hash)) return { view: home({ labs }), lab: labs[0], scrollTo: hash && hash !== 'home' && hash };
   if (hash === 'privacy') return { view: privacy({ labs, refreshPage }), lab: labs[0] };
   if (hash === 'framework') return { view: framework(), lab: labs[0] };
+  if (hash === 'leaders') return { view: leaders({ lab: labs[0].manifest }), lab: labs[0] };
   const entry = labs.find(l => hash === l.manifest.slug || hash.startsWith(l.manifest.slug + '-'));
   if (entry) {
     const { manifest: lab, course, store } = entry; const page = hash.slice(lab.slug.length + 1);

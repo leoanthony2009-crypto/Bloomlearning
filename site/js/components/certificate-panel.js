@@ -1,5 +1,5 @@
 import { h, fill, focusOn } from '../lib/dom.js';
-import { requirements, isComplete } from '../lib/completion.js';
+import { requirements, isComplete, onV20 } from '../lib/completion.js';
 import { layout, logoLettering, toSvg, toPdf, qrMatrix, isLocalId, localId, verifyUrl, printable } from '../lib/certificate.js';
 import { REGISTER, registrationOpen } from '../config.js';
 import { registerCertificate } from '../lib/services.js';
@@ -43,8 +43,10 @@ export function certificate(_, { store, course, go, refresh }) {
   };
 
   const finished = () => {
-    const st = s(), local = isLocalId(st.credId); const status = h('p.response', { role: 'status' }); const art = h('div.certificate-frame');
-    const ops = async () => layout({ name: st.name, id: st.credId, issuedOn: st.issuedOn, commitment: st.commit.trim(), course, lettering: await logoLettering(), qr: local ? null : await qrMatrix(verifyUrl(st.credId)) });
+    const st = s(), local = isLocalId(st.credId), earlier = onV20(course, st);
+    // A completion under version 2.0 is printed as that version, in the words that were true of it.
+    const printed = earlier ? { ...course, version: 'v2.0', certificate: { ...course.certificate, statement: course.certificate.statementV20 } } : course; const status = h('p.response', { role: 'status' }); const art = h('div.certificate-frame');
+    const ops = async () => layout({ name: st.name, id: st.credId, issuedOn: st.issuedOn, commitment: st.commit.trim(), course: printed, lettering: await logoLettering(), qr: local ? null : await qrMatrix(verifyUrl(st.credId)) });
     document.fonts.load("600 20px 'Source Serif 4'").catch(() => {}).then(() => document.fonts.ready).then(ops).then(o => fill(art, toSvg(o, `Certificate of completion for ${st.name}, ${course.title}, issued ${st.issuedOn}, ${local ? 'not registered online' : `credential ID ${st.credId}`}. Their safe-use commitment: ${st.commit.trim()}`)));
     const run = (busy, done, job) => async e => {
       const b = e.currentTarget; b.setAttribute('aria-disabled', 'true'); status.textContent = busy;
@@ -56,7 +58,8 @@ export function certificate(_, { store, course, go, refresh }) {
         h('button.btn.btn-primary', { type: 'button', onclick: run('Making your PDF…', 'Certificate PDF ready.', async () => saveFile(`BLOOM-${course.slug}-certificate${local ? '' : `-${st.credId}`}.pdf`, await toPdf(await ops(), { title: `Certificate of completion: ${st.name}` }))) }, 'Download certificate (PDF)'),
         h('button.btn', { type: 'button', onclick: run('Making your badge…', 'Badge ready.', async () => saveFile(`BLOOM-${course.slug}-badge.png`, await badgePng(course))) }, 'Download badge (PNG)')),
       status,
-      h('p.quiet', null, 'The certificate and badge record course completion. They are not accredited CPD or evidence of professional competence.'),
+      h('p.quiet', null, 'The certificate and badge record course completion. They are not accredited CPD, carry no CPD points and are not evidence of professional competence. The course does not replace statutory safeguarding training.'),
+      earlier && h('p.notice', null, h('strong', null, 'You completed version 2.0, and that completion stands. '), `Version ${course.version.slice(1)} adds a fresh fictional case in lesson 9 and a pass mark of 4 of 5. `, h('a', { href: `#${course.slug}-boundary` }, 'Try the new case'), '. If you pass both checks, your certificate will show the new version.'),
       local ? h('p', null, h('button.btn-text', { type: 'button', onclick: () => { editing = true; draw(); root.querySelector('#learner-name').focus(); } }, 'Correct the name')) : '',
       registration(st, local),
       h('details.disclosure', null, h('summary', null, 'What you completed'), checklist(course, st)),
