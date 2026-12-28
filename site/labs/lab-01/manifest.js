@@ -5,7 +5,7 @@ export default {
   strand: 'Pastoral practice',
   code: 'BRFS-AI-PAST-01',
   version: 'v2.1',
-  released: 'Draft, not yet released',
+  released: '28 December 2026',
   credentialPrefix: 'BLL01',
   storageKey: 'poui-lab-01-v1', // unchanged from the first release: see js/lib/store.js
   title: 'Exploring AI as a Pastoral Resource',
@@ -96,7 +96,7 @@ export default {
   },
   // Shown on the course page. Add an entry for every release, newest first.
   history: [
-    { version: '2.1', date: 'draft for the January 2027 pilot, not yet released', changes: [
+    { version: '2.1', date: '28 December 2026', changes: [
       'A fresh fictional Year 4 case in lesson 9, with five decisions and a parallel case for a second attempt.',
       'The knowledge check now needs 4 of 5 correct, including both critical items, with a second attempt on five equivalent questions.',
       'A missed critical item blocks completion, whatever the score.',

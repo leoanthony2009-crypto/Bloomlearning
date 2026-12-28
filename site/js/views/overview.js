@@ -44,7 +44,7 @@ export function overview({ lab, course, store }) {
         begun && store.state.updated === 'v2.1' && updateNotice(course, store),
         begun && progressMeter(course, store.state), h('div.course-start', null, start(go), (!begun || go.next) && h('p.start-note', null, begun ? go.next : go.note))),
       lab.pause && h('div.course-mark', { 'aria-hidden': true }, [...lab.pause.before, ...lab.pause.after].map(s => letterBlock(s.letter)))),
-      h('dl.fact-strip', null, [['Time', `About ${lab.minutes} minutes`], ['Lessons', courseLength(lab)], ['Study', 'Online, at your own pace'], ['Cost', 'Free, with no account or AI tool needed'], ['Version', `${lab.version.slice(1)}${lab.released ? `, ${lab.released.toLowerCase()}` : ''}`]].map(([k, v]) => h('div', null, h('dt', null, k), h('dd', null, v)))))),
+      h('dl.fact-strip', null, [['Time', `About ${lab.minutes} minutes`], ['Lessons', courseLength(lab)], ['Study', 'Online, at your own pace'], ['Cost', 'Free, with no account or AI tool needed'], ['Version', `${lab.version.slice(1)}${lab.released ? `, ${lab.released}` : ''}`]].map(([k, v]) => h('div', null, h('dt', null, k), h('dd', null, v)))))),
     h('div.wrap.overview', null,
       h('div.ov-pair', null, part('Who it is for', h('p', null, lab.audience)), part('What you will be able to do', h('ul.outcome-list', null, lab.outcomes.map(outcome)))),
       part('Learning content', h('div.outline-top', null, h('p', null, `${courseLength(lab)}, in ${lab.modules.length} modules. Start at the beginning, or open any lesson to look ahead.`), all), h('div.outline', null, modules)),
