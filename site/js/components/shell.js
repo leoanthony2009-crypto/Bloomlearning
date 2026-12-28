@@ -10,7 +10,7 @@ export const wordmark = () => h('a.wordmark', { href: '#home' }, h('img.wordmark
 // `at` names the current section, so the masthead can show where the visitor is.
 export const siteHeader = (lab, at) => h('header.site-header', null, h('div.wrap', null, logo(),
   h('nav', { 'aria-label': 'Site' }, h('ul', null,
-    [['course', `#${lab.slug}`, 'Learning'], ['framework', '#framework', 'Framework'], ['resources', `#${lab.slug}-resources`, 'Resources'], ['leaders', '#leaders', 'For leaders', 'nav-wide'], ['newsletter', 'newsletter/', 'Newsletter']].map(([key, href, label, cls]) => h('li', { class: cls || null }, h('a', { href, 'aria-current': key === at ? 'page' : null }, label)))))));
+    [['course', `#${lab.slug}`, 'Learning'], ['framework', '#framework', 'Framework'], ['resources', `#${lab.slug}-resources`, 'Resources'], ['leaders', '#leaders', 'Leaders'], ['newsletter', 'newsletter/', 'Newsletter']].map(([key, href, label, cls]) => h('li', { class: cls || null }, h('a', { href, 'aria-current': key === at ? 'page' : null }, label)))))));
 
 const footLinks = (title, items) => h('nav', { 'aria-label': title }, h('p.foot-title', null, title), h('ul', null, items.map(([href, label]) => h('li', null, h('a', { href }, label)))));
 // `base` is the site root, needed when the footer appears on a page of its own such as /verify.

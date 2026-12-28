@@ -238,11 +238,12 @@ main:has(>.promises)+.site-footer{margin-top:0}
 @media (max-width:40em){.plan thead,.ready thead,.files thead{position:absolute;left:-999em}.plan tr,.ready tr,.files tr{display:grid;padding-block:.75rem;border-top:1px solid var(--rule);gap:.25rem .5rem}
   .plan th,.plan td,.ready th,.ready td,.files th,.files td{border:0!important;padding:0;width:auto!important}.plan tr{grid-template-columns:1.75rem 1fr auto}.plan td:last-child{grid-column:2/-1}.plan tfoot tr{border-top:2px solid var(--ink)}.plan tfoot td:last-child{display:none}
   .plan .min::after{content:" min";font-weight:400;color:var(--text-quiet)}.get .quiet{flex-basis:100%}.timeline-ticks{font-size:.75rem}}
-/* The masthead has room for a fifth link only on a wide screen. On a narrow one it is in the footer and on the course page. */
-@media (max-width:61.99em){.site-header .nav-wide{display:none}}
+/* Five links stay on one row down to a 320px screen. */
+@media (max-width:26em){.site-header ul{gap:0 .25rem;font-size:clamp(.8125rem,.2rem + 3.1vw,.9375rem)}.site-header .wrap{padding-inline:.75rem}}
 /* Colour bands on the leaders page. Each runs the full width of the window while its content stays in the page column. */
 .leaders .band{--band:var(--white);background:var(--band);box-shadow:0 0 0 100vmax var(--band);clip-path:inset(0 -100vmax);padding-block:clamp(2.5rem,5vw,4rem)}
 .leaders .band-teal{--band:var(--teal-tint);--rule:#A9BDB8}.leaders .band-sand{--band:var(--sand);--rule:#BFB9AA}
 .leaders .band-teal .timeline-bar span:nth-child(odd){background:var(--ink);color:var(--white)}
 .leaders>.band:last-child{margin-bottom:0}.overview.leaders{padding-bottom:0}.leaders>:last-child:not(.band){padding-bottom:clamp(3rem,6vw,5rem)}
 .leaders .band+.band{margin-top:0}main:has(>.leaders>.band:last-child)+.site-footer{margin-top:0}
+@media (min-width:40.01em) and (max-width:56em){.site-header .wrap{gap:0 var(--s2)}.site-header ul{gap:0 clamp(.75rem,2vw,1.25rem)}}
