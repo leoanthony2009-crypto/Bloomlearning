@@ -226,7 +226,9 @@ const LESSONS = {
     intro: 'This is your record of completing the course. It does not show clinical, counselling or safeguarding-specialist competence.',
     outcomes: ['Confirm every completion step', 'Download your certificate'],
     takeaway: 'AI supports. Humans lead. Protect privacy, use professional judgement, safeguard through human systems and keep relationships at the centre.',
-    blocks: [{ phase: 'apply', type: 'certificate' }],
+    blocks: [{ phase: 'apply', type: 'certificate' },
+      { phase: 'apply', type: 'invite', title: 'Lead a school or a team?', text: ['You can run this course as a 45-minute staff session. The page for school leaders has the session plan, a readiness checklist and a two-week follow-up, all free. You can also ask us to lead the session with your staff.'],
+        links: [['#leaders', 'See the page for school leaders'], ['#leaders-workshop', 'Ask about a facilitated workshop']], note: 'This is optional. It is not part of completing the course, and you do not need to contact us to use anything on this site.' }],
   },
 };
 

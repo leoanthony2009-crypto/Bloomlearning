@@ -247,3 +247,4 @@ main:has(>.promises)+.site-footer{margin-top:0}
 .leaders>.band:last-child{margin-bottom:0}.overview.leaders{padding-bottom:0}.leaders>:last-child:not(.band){padding-bottom:clamp(3rem,6vw,5rem)}
 .leaders .band+.band{margin-top:0}main:has(>.leaders>.band:last-child)+.site-footer{margin-top:0}
 @media (min-width:40.01em) and (max-width:56em){.site-header .wrap{gap:0 var(--s2)}.site-header ul{gap:0 clamp(.75rem,2vw,1.25rem)}}
+.progress-note{margin-top:var(--s1);font-size:var(--t-small);max-width:34em}.course-top .progress-note{color:var(--on-ink)}

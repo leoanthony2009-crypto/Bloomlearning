@@ -210,3 +210,4 @@ dialog{color:var(--text);border:0}dialog::backdrop{background:rgb(22 48 71/.6)}
 .case-card ul{padding-left:1.25rem;display:grid;gap:.375rem}.case-card blockquote{font:600 var(--t-lead)/1.35 var(--serif)}
 .attempt-note{padding:var(--s2) var(--s3);background:var(--ochre-tint);border-radius:var(--radius)}
 .update-note{display:grid;gap:var(--s2);justify-items:start;color:var(--text)}
+.invite{margin-top:var(--s5);padding:var(--s3) var(--s4);background:var(--teal-tint);border-left:4px solid var(--teal);border-radius:0 var(--radius) var(--radius) 0}.invite>*+*{margin-top:var(--s2)}.invite h2{font-size:var(--t-lead)}.invite .actions{display:flex;flex-wrap:wrap;gap:.75rem}

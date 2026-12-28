@@ -1,6 +1,6 @@
 import { h } from '../lib/dom.js';
 import { letterBlock } from '../components/framework-frame.js';
-import { courseId, courseLength, progressMeter, STATUS } from '../components/shell.js';
+import { courseId, courseLength, progressMeter, progressNote, STATUS } from '../components/shell.js';
 import { checklist } from '../components/certificate-panel.js';
 import { lessonStatus, nextLesson } from '../lib/completion.js';
 import { startAction } from './home.js';
@@ -42,7 +42,7 @@ export function overview({ lab, course, store }) {
     h('section.course-top', null, h('div.wrap', null, h('nav.crumbs', { 'aria-label': 'Breadcrumb' }, h('ol', null, h('li', null, h('a', { href: '#home' }, 'Learning')), h('li', { 'aria-current': 'page' }, lab.number))),
       h('div.course-intro', null, h('div', null, courseId(lab), h('h1', null, lab.title), h('p.lead', null, lab.summary),
         begun && store.state.updated === 'v2.1' && updateNotice(course, store),
-        begun && progressMeter(course, store.state), h('div.course-start', null, start(go), (!begun || go.next) && h('p.start-note', null, begun ? go.next : go.note))),
+        begun && progressMeter(course, store.state), begun && progressNote(course, store.state), h('div.course-start', null, start(go), (!begun || go.next) && h('p.start-note', null, begun ? go.next : go.note))),
       lab.pause && h('div.course-mark', { 'aria-hidden': true }, [...lab.pause.before, ...lab.pause.after].map(s => letterBlock(s.letter)))),
       h('dl.fact-strip', null, [['Time', `About ${lab.minutes} minutes`], ['Lessons', courseLength(lab)], ['Study', 'Online, at your own pace'], ['Cost', 'Free, with no account or AI tool needed'], ['Version', `${lab.version.slice(1)}${lab.released ? `, ${lab.released}` : ''}`]].map(([k, v]) => h('div', null, h('dt', null, k), h('dd', null, v)))))),
     h('div.wrap.overview', null,

@@ -154,15 +154,17 @@ const passRule = (b, set) => { const n = set.questions.filter(q => q.critical).l
 // A check with a results lesson reports there. One without reports in place, and offers its second set.
 export function quiz(b, { store, course, refresh, go }) {
   const root = h('div.block.quiz'); const letters = 'ABCD'; const sets = setsOf(b); const inline = !b.resultsLesson;
-  let set = activeSet(b, store.state);
+  // setsOf() builds new objects on every call, so two sets are the same set when their keys match, never when the objects do.
+  const isSecond = s => !!sets[1] && s.key === sets[1].key;
+  let set = sets.find(s => s.key === activeSet(b, store.state).key);
   // Arriving with the first set finished and not passed, and the second untouched: show how the first went before starting again.
-  if (inline && set !== sets[0] && !Object.keys(store.state[set.key]).length) set = sets[0];
+  if (inline && isSecond(set) && !Object.keys(store.state[set.key]).length) set = sets[0];
   const answers = () => store.state[set.key];
   let current = set.questions.findIndex((_, i) => !answers()[i]?.revealed); let nudge = false;
   let summary = inline && current < 0; if (current < 0) current = 0;
   const startSet = (next, clear) => { if (clear) store.set({ [next.key]: {} }); set = next; current = 0; summary = false; nudge = false; refresh(); draw('question'); };
   const drawSummary = focus => {
-    const r = setResult(set, store.state, b.pass), second = sets[1], onSecond = set === second;
+    const r = setResult(set, store.state, b.pass), second = sets[1], onSecond = isSecond(set);
     fill(root, set.scenario && caseCard(set.scenario),
       h('section.result', { 'data-focus': 'summary', 'aria-label': 'Your result' }, h('p.result-score', null, h('b', null, `${r.score} of ${r.total}`)),
         h('p', null, r.passed ? 'You have met the standard for this task.' : `Not yet. This task needs ${passRule(b, set)}.`)),
@@ -182,7 +184,7 @@ export function quiz(b, { store, course, refresh, go }) {
     const move = n => { current = n; nudge = false; draw('question'); };
     const done = () => { if (inline) { summary = true; refresh(); draw('summary'); } else { store.set(s => ({ completed: { ...s.completed, quiz: true } })); go(b.resultsLesson); } };
     fill(root, set.scenario && caseCard(set.scenario),
-      set !== sets[0] && h('p.attempt-note', null, h('strong', null, 'Second attempt. '), inline ? 'A parallel fictional case, with the same five decisions.' : 'Five equivalent questions. The pass rule is the same.'),
+      isSecond(set) && h('p.attempt-note', null, h('strong', null, 'Second attempt. '), inline ? 'A parallel fictional case, with the same five decisions.' : 'Five equivalent questions. The pass rule is the same.'),
       stepper({ label: 'Questions', noun: 'Question', count: set.questions.length, current: i, onPick: move,
         stateOf: n => { const x = answers()[n]; return x?.revealed ? (x.pick === set.questions[n].answer ? { kind: 'done', label: 'answered correctly' } : { kind: 'missed', label: 'answered, not correct' }) : { kind: x ? 'started' : 'todo', label: x ? 'chosen, not checked' : 'not answered' }; } }),
       radioGroup({ value: a.pick, disabled: a.revealed, legendClass: 'question', error: nudge && 'Choose an answer first.',

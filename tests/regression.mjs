@@ -136,6 +136,36 @@ const suites = {
     await t.page.getByLabel(/what would you change in your answer/).fill('I would say less about causes.'); ok('A learner can say what they would change after comparing', (await t.saved()).poui[0].change === 'I would say less about causes.'); await t.ctx.close();
     t = await open({ seed: F.midway, hash: 'lab-01-uses' }); await t.page.locator('.critique input[type=checkbox]').first().check().catch(() => {}); ok('The example rewrite is not on the page before the learner writes one', !(await t.text('We have noticed that your child has missed some work'))); await t.ctx.close();
   },
+  async 'the second attempt label, on each assessment by itself'() {
+    const { transfer, quiz, ...bare } = F.ready; const note = t => t.page.locator('.quiz .attempt-note').count();
+    const wrongQuiz = { ...F.right, 3: { pick: 3, revealed: true } }, wrongCase = { ...F.transferRight, 1: { pick: 0, revealed: true } };
+    let t = await open({ seed: { ...bare, transfer: F.transferRight, screen: 'quiz' }, hash: 'lab-01-quiz' }); await t.page.waitForSelector('.quiz .choice');
+    ok('Knowledge check, nothing answered: no second attempt label', await note(t) === 0 && !(await t.text('Second attempt.')));
+    await t.page.locator('.quiz .choice').nth(1).click(); await t.btn('Check my answer').click(); ok('Knowledge check, first attempt under way: still no label', await note(t) === 0); await t.ctx.close();
+    t = await open({ seed: { ...bare, transfer: F.transferRight, quiz: F.right, screen: 'quiz' }, hash: 'lab-01-quiz' }); await t.page.waitForSelector('.quiz'); ok('Knowledge check passed first time: no label when looking back', await note(t) === 0); await t.ctx.close();
+    t = await open({ seed: { ...bare, transfer: F.transferRight, quiz: wrongQuiz, quiz2: { 0: F.quiz2Right[0] }, screen: 'quiz' }, hash: 'lab-01-quiz' }); await t.page.waitForSelector('.quiz .choice');
+    ok('Knowledge check, second attempt under way: the label shows, on the equivalent questions', await note(t) === 1 && Object.keys((await t.saved()).quiz).length === 5); await t.ctx.close();
+    t = await open({ seed: { ...bare, quiz: wrongQuiz, quiz2: { 0: F.quiz2Right[0] }, screen: 'boundary' }, hash: 'lab-01-boundary' }); await t.page.waitForSelector('.quiz .choice');
+    ok('Fresh case, nothing answered: no label, whatever the knowledge check holds', await note(t) === 0 && await t.text('The Year 4 pupil'));
+    await t.page.locator('.quiz .choice').nth(2).click(); await t.btn('Check my answer').click(); ok('Fresh case, first attempt under way: still no label', await note(t) === 0); await t.ctx.close();
+    t = await open({ seed: { ...bare, quiz: F.right, transfer: wrongCase, transfer2: { 0: F.transfer2Right[0] }, screen: 'boundary' }, hash: 'lab-01-boundary' }); await t.page.waitForSelector('.quiz .choice');
+    ok('Fresh case, parallel case under way: the label shows, on the Year 3 pupil', await note(t) === 1 && await t.text('The Year 3 pupil')); await t.ctx.close();
+    t = await open({ seed: { ...bare, quiz: F.right, transfer: wrongCase, transfer2: { ...F.transfer2Right, 3: { pick: 0, revealed: true } }, screen: 'boundary' }, hash: 'lab-01-boundary' }); await t.page.waitForSelector('.quiz .result');
+    ok('Fresh case, parallel case finished without a pass: the result is for the parallel case and offers it again', await t.text('The Year 3 pupil') && await t.btn('Answer the parallel case again').count() === 1 && await t.btn('Try the parallel case').count() === 0);
+    ok('The knowledge check is untouched by the fresh case', JSON.stringify((await t.saved()).quiz) === JSON.stringify(F.right) && !(await t.saved()).quiz2?.[0]); await t.ctx.close();
+  },
+  async 'visited and completed lessons, and the invitation at the end'() {
+    let t = await open({ seed: F.partV20, hash: 'lab-01' }); await t.page.waitForSelector('.checklist');
+    const meter = tidy(await t.page.locator('.course-top .meter-text').innerText()), list = tidy(await t.page.locator('.checklist li').first().innerText());
+    ok('After the update, the two counts are labelled: lessons completed, and lessons visited', meter.startsWith('8 of 12 lessons completed') && list.includes('9 of 12 visited'), meter + ' | ' + list);
+    ok('A line says why they differ, and nothing is lost', await t.text('9 lessons visited, 8 completed. One visited lesson has a required activity still to do') && Object.keys((await t.saved()).completed).length === 9);
+    ok('The syllabus marks that lesson as visited with an activity to do', (await t.page.locator('main').evaluate(m => m.textContent)).includes('Visited, activity to do')); await t.ctx.close();
+    t = await open({ seed: F.ready, hash: 'lab-01' }); await t.page.waitForSelector('.checklist'); ok('When the counts agree there is no extra line', await t.page.locator('.progress-note').count() === 0); await t.ctx.close();
+    t = await open({ seed: F.ready, hash: 'lab-01-cert' }); await t.page.waitForSelector('.invite');
+    ok('The final screen invites leaders, links to their page and the workshop, and says it is optional', (await t.page.locator('.invite a').evaluateAll(a => a.map(x => x.getAttribute('href')))).join('|') === '#leaders|#leaders-workshop' && await t.text('This is optional. It is not part of completing the course'));
+    ok('The invitation does not gate the certificate', await t.page.locator('#learner-name').count() === 1 && await t.page.locator('.invite input, .invite form').count() === 0);
+    await t.page.locator('.invite a').nth(1).click(); await t.page.waitForFunction(() => document.activeElement?.textContent === 'Ask about a facilitated workshop'); ok('The workshop link opens that part of the leaders page', await t.page.locator('h1').innerText() === 'For school leaders'); await t.ctx.close();
+  },
   async 'the fresh Year 4 case'() {
     const { transfer, ...noCase } = F.ready; const t = await open({ seed: { ...noCase, screen: 'boundary' }, hash: 'lab-01-boundary' });
     const answer = async n => { await t.page.locator('.quiz .choice').nth(n).click(); await t.btn('Check my answer').click(); };
@@ -155,11 +185,11 @@ const suites = {
     let t = await open({ seed: F.madeV20, hash: 'lab-01-cert' }); await t.page.waitForSelector('.certificate-frame svg'); let s = await t.saved();
     ok('A certificate made under version 2.0 still opens, and says which version it is', await t.text('Your certificate is ready') && await t.text('You completed version 2.0, and that completion stands.') && (await t.page.locator('.certificate-frame').innerHTML()).includes('v2.0') && !(await t.page.locator('.certificate-frame').innerHTML()).includes('v2.1'));
     ok('Its record is untouched', s.credId === 'BLL01-L0001' && s.issuedOn === '26 December 2026' && Object.keys(s.quiz).length === 5 && s.completed.boundary === true);
-    await t.page.goto(BASE + '#lab-01'); await t.page.waitForSelector('.checklist'); ok('The course page counts all 12 lessons as done, and explains the new task is not needed', await t.text('12 of 12 done') && await t.text('Added in version 2.1. Not needed for your version 2.0 completion')); await t.ctx.close();
+    await t.page.goto(BASE + '#lab-01'); await t.page.waitForSelector('.checklist'); ok('The course page counts all 12 lessons as done, and explains the new task is not needed', await t.text('12 of 12 visited') && await t.text('Added in version 2.1. Not needed for your version 2.0 completion')); await t.ctx.close();
     t = await open({ seed: F.finishedV20, hash: 'lab-01-cert' }); ok('Someone who had met every version 2.0 rule can still make a certificate', await t.text('Everything is done') && await t.page.locator('#learner-name').count() === 1); await t.ctx.close();
     t = await open({ seed: F.lowV20, hash: 'lab-01-cert' }); ok('A version 2.0 completion at 3 of 5 is kept', await t.text('Everything is done')); await t.ctx.close();
     t = await open({ seed: F.partV20, hash: 'lab-01' }); await t.page.waitForSelector('.update-note'); s = await t.saved() || F.partV20;
-    ok('Someone part-way through is told what changed, and keeps every lesson', await t.text('This course was updated to version 2.1.') && await t.text('Everything you have done is kept.') && await t.text('9 of 12 done'));
+    ok('Someone part-way through is told what changed, and keeps every lesson', await t.text('This course was updated to version 2.1.') && await t.text('Everything you have done is kept.') && await t.text('9 of 12 visited'));
     await t.btn('I have read this').click(); s = await t.saved(); ok('The notice is shown once, and nothing was reset', s.updated === 'seen' && s.rules === 'v2.1' && s.completed.boundary === true && Object.keys(s.poui).length === 5 && await t.page.locator('.update-note').count() === 0);
     await t.page.reload(); await t.page.waitForSelector('h1'); ok('It does not come back', await t.page.locator('.update-note').count() === 0); await t.ctx.close();
     t = await open({ hash: 'lab-01' }); ok('A new learner sees no update notice', await t.page.locator('.update-note').count() === 0); await t.ctx.close();

@@ -28,6 +28,8 @@ const BLOCKS = {
   guidanceLink: (b, { course }) => h('div.block', null, h('p', null, `${b.text} `, h('a', { href: `#${course.slug}-guidance` }, 'See the national guidance this course follows'), '.')),
   debrief: b => h('div.block', null, h('h2', null, b.title), paragraphs(b.text)),
   external: (b, { course }) => h('aside.block.aside', null, externalLogo(course.external), h('h2', null, b.title), paragraphs(b.text), externalNote(course.external), h('p', null, externalLink(course.external))),
+  // An optional next step, after the course. Nothing in it counts towards completion.
+  invite: b => h('section.block.invite', { 'aria-labelledby': 'invite-title' }, h('h2', { id: 'invite-title' }, b.title), b.text.map(t => h('p', null, t)), h('div.actions', null, b.links.map(([href, label], i) => h('a.btn', { href, class: i ? null : 'btn-primary' }, label))), b.note && h('p.quiet', null, b.note)),
   certificate, ...activities,
 };
 export const drawBlock = (b, ctx) => {

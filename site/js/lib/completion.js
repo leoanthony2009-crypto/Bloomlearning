@@ -63,6 +63,8 @@ const started = (course, lesson, s) => (lesson.blocks || []).some(b => b.key && 
 // The 13 entries are 12 lessons and the certificate. Progress is counted in lessons.
 export const teachingLessons = course => lessonsOf(course).filter(l => !l.final);
 export const completedCount = (course, state) => teachingLessons(course).filter(l => lessonStatus(course, l, state) === 'complete').length;
+// Visited means the learner reached the end of the lesson. Completed also needs any required activity in it to be done.
+export const visitedCount = (course, state) => teachingLessons(course).filter(l => state.completed[l.id]).length;
 export const allDone = (course, state) => lessonsOf(course).every(l => lessonStatus(course, l, state) === 'complete');
 
 export function requirements(course, state) {
@@ -70,7 +72,7 @@ export function requirements(course, state) {
   return course.completion.map(rule => {
     if (rule.type === 'lessons') {
       const n = before.filter(l => state.completed[l.id]).length;
-      return { ...rule, met: n === before.length, detail: `${n} of ${before.length} done`, lesson: before.find(l => !state.completed[l.id])?.id };
+      return { ...rule, met: n === before.length, detail: `${n} of ${before.length} visited`, lesson: before.find(l => !state.completed[l.id])?.id };
     }
     const { lesson, block, type } = findActivity(course, rule.key);
     const met = activityMet(course, rule.key, state), legacy = met && !metNow(course, rule.key, state);

@@ -1,7 +1,7 @@
 // The shared frame: masthead, footer, course navigation.
 import { h, fill } from '../lib/dom.js';
 import { SITE } from '../config.js';
-import { lessonsOf, lessonStatus, completedCount, teachingLessons } from '../lib/completion.js';
+import { lessonsOf, lessonStatus, completedCount, visitedCount, teachingLessons } from '../lib/completion.js';
 
 // The full logo is drawn for navy, so it sits on the navy masthead. The white lesson bar uses the light version, and the block alone on a phone.
 export const logo = (href = '#home') => h('a.logo', { href }, h('img', { src: 'logo.svg', alt: 'BLOOM Learning Labs home', width: 456, height: 88 }));
@@ -24,7 +24,7 @@ export const lessonFooter = lab => h('footer.lesson-footer', null, h('p', null, 
 
 export const courseId = lab => h('p.course-id', null, h('b', null, lab.number), h('span', { 'aria-hidden': true }, ' / '), lab.strand);
 
-export const STATUS = { complete: 'Completed', unfinished: 'Unfinished', todo: '' };
+export const STATUS = { complete: 'Completed', unfinished: 'Visited, activity to do', todo: '' };
 
 export function lessonList(course, state, currentId) {
   return h('ol.modules', null, course.modules.map(m => {
@@ -38,6 +38,11 @@ export function lessonList(course, state, currentId) {
   }));
 }
 
+// Says why the two counts differ when a visited lesson still has a required activity to do. Nothing is lost: the visit is kept.
+export function progressNote(course, state) {
+  const done = completedCount(course, state), seen = visitedCount(course, state), open = seen - done;
+  return open > 0 ? h('p.progress-note', null, `${seen} lessons visited, ${done} completed. ${open === 1 ? 'One visited lesson has' : `${open} visited lessons have`} a required activity still to do, shown as “${STATUS.unfinished}” in the syllabus.`) : null;
+}
 export function progressMeter(course, state) {
   const n = completedCount(course, state), total = teachingLessons(course).length;
   return h('div.meter', null, h('span.meter-text', null, `${n} of ${total}`, h('span.meter-long', null, ' lessons completed')),
