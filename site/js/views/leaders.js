@@ -3,8 +3,10 @@ import { LEADERS as L } from '../../leaders/content.js';
 import { SITE } from '../config.js';
 import { downloadHref } from './resources.js';
 
+// Which parts sit on a band of colour, so the page is not one long ivory sheet.
+const BANDS = { ready: '.band.band-teal', session: '.band', workshop: '.band.band-sand' };
 // Each part has an address (#leaders-session and so on), so the route at the top of the page can jump to it.
-const part = (id, title, ...body) => h('section.ov-part', { id: `leaders-${id}` }, h('h2', { tabindex: -1 }, title), h('div.ov-body', null, body));
+const part = (id, title, ...body) => h(`section.ov-part${BANDS[id] || ''}`, { id: `leaders-${id}` }, h('h2', { tabindex: -1 }, title), h('div.ov-body', null, body));
 const dl = d => h('p.get', null, h('a.btn', { href: `leaders/${d.file}`, download: d.file }, d.label), h('span.quiet', null, d.format));
 // The tables keep their meaning for a screen reader when a narrow screen lays the rows out as blocks.
 const cell = (tag, role, attrs, ...body) => h(tag, { role, ...attrs }, body);

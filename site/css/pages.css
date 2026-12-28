@@ -240,3 +240,9 @@ main:has(>.promises)+.site-footer{margin-top:0}
   .plan .min::after{content:" min";font-weight:400;color:var(--text-quiet)}.get .quiet{flex-basis:100%}.timeline-ticks{font-size:.75rem}}
 /* The masthead has room for a fifth link only on a wide screen. On a narrow one it is in the footer and on the course page. */
 @media (max-width:61.99em){.site-header .nav-wide{display:none}}
+/* Colour bands on the leaders page. Each runs the full width of the window while its content stays in the page column. */
+.leaders .band{--band:var(--white);background:var(--band);box-shadow:0 0 0 100vmax var(--band);clip-path:inset(0 -100vmax);padding-block:clamp(2.5rem,5vw,4rem)}
+.leaders .band-teal{--band:var(--teal-tint);--rule:#A9BDB8}.leaders .band-sand{--band:var(--sand);--rule:#BFB9AA}
+.leaders .band-teal .timeline-bar span:nth-child(odd){background:var(--ink);color:var(--white)}
+.leaders>.band:last-child{margin-bottom:0}.overview.leaders{padding-bottom:0}.leaders>:last-child:not(.band){padding-bottom:clamp(3rem,6vw,5rem)}
+.leaders .band+.band{margin-top:0}main:has(>.leaders>.band:last-child)+.site-footer{margin-top:0}
