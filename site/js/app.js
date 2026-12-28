@@ -26,7 +26,7 @@ function route() {
   if (!hash || ['home', 'pause', 'pause-s', 'real-concern'].includes(hash)) return { view: home({ labs }), lab: labs[0], scrollTo: hash && hash !== 'home' && hash };
   if (hash === 'privacy') return { view: privacy({ labs, refreshPage }), lab: labs[0] };
   if (hash === 'framework') return { view: framework(), lab: labs[0] };
-  if (hash === 'leaders') return { view: leaders({ lab: labs[0].manifest }), lab: labs[0] };
+  if (hash === 'leaders' || hash.startsWith('leaders-')) return { view: leaders({ lab: labs[0].manifest }), lab: labs[0], scrollTo: hash !== 'leaders' && hash };
   const entry = labs.find(l => hash === l.manifest.slug || hash.startsWith(l.manifest.slug + '-'));
   if (entry) {
     const { manifest: lab, course, store } = entry; const page = hash.slice(lab.slug.length + 1);

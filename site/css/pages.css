@@ -216,10 +216,27 @@ main:has(>.promises)+.site-footer{margin-top:0}
 /* The copyright line sits inside the frame, under the blocks. */
 .frame-credit{margin-top:clamp(.25rem,1svh,.5rem);padding-inline:clamp(.5rem,1.4vw,1rem);font-size:var(--t-small);text-align:right;color:var(--ink)}
 /* For school leaders */
-.plan{width:100%;border-collapse:collapse;margin-block:var(--s2)}.plan th,.plan td{padding:.625rem .75rem .625rem 0;text-align:left;vertical-align:top;border-top:1px solid var(--rule)}.plan thead th{font-size:var(--t-small);color:var(--text-quiet);font-weight:400;border-top:0}
-.plan td:first-child{width:4.5rem;font-weight:600}.plan tbody th,.plan tfoot th{width:11rem;font-weight:600}.plan tfoot td,.plan tfoot th{border-top:2px solid var(--ink)}
-@media (max-width:40em){.plan thead{position:absolute;left:-999em}.plan tr{display:grid;grid-template-columns:3rem 1fr;padding-block:.5rem;border-top:1px solid var(--rule)}.plan th,.plan td{border:0;padding:0;width:auto!important}.plan td:last-child{grid-column:2}}
-.ready{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,13rem),1fr));gap:var(--s3)}.ready ul{display:grid;gap:.5rem;list-style:none;padding:0;margin-top:var(--s1)}.ready li{padding-left:1.75rem;position:relative}.ready li::before{content:"";position:absolute;left:0;top:.3em;width:1rem;height:1rem;border:1.5px solid var(--ink);border-radius:2px}
-.follow{display:grid;gap:.5rem;padding-left:1.25rem;font-weight:600}.plain-links{display:grid;gap:.5rem;padding-left:1.25rem}.leaders .btn+.quiet{margin-left:.5rem}
+.leaders h2:focus{outline:0}.leaders [id]{scroll-margin-top:1rem}.fits{display:grid;gap:var(--s2) var(--s5)}.fits p{max-width:36em}
+.route ol{list-style:none;padding:0;display:grid;counter-reset:stop}.route li{counter-increment:stop;position:relative;padding:0 0 var(--s3) 3.25rem;display:grid;gap:.125rem}.route li:last-child{padding-bottom:0}
+.route li::before{content:counter(stop);position:absolute;left:0;top:0;width:2.25rem;height:2.25rem;border:1.5px solid var(--on-ink);border-radius:50%;display:grid;place-items:center;font-family:var(--serif);font-weight:600;color:var(--white)}
+.route li:not(:last-child)::after{content:"";position:absolute;left:1.125rem;top:2.25rem;bottom:0;width:1.5px;background:var(--rule-ink)}
+.route a{color:var(--white);font-family:var(--serif);font-weight:600;font-size:var(--t-lead,1.1875rem);min-height:2.75rem;display:inline-flex;align-items:center;justify-self:start;margin-top:-.25rem}.route span{color:var(--on-ink);font-size:var(--t-small)}
+.with-rail{display:grid;gap:var(--s3) var(--s5)}.with-rail>*{min-width:0}.rail{display:grid;gap:var(--s2);align-content:start}.get{display:flex;flex-wrap:wrap;gap:.5rem 1rem;align-items:center}
+.ground-rule{border-left:3px solid var(--red);padding:.25rem 0 .25rem var(--s2);max-width:44em;font-weight:600}
+.timeline{margin-block:var(--s3) var(--s1)}.timeline-bar,.timeline-ticks{display:grid;grid-template-columns:5fr 8fr 10fr 10fr 7fr 5fr}.timeline-bar{height:2.5rem;border:1.5px solid var(--ink)}
+.timeline-bar span{display:grid;place-items:center;font-family:var(--serif);font-weight:600;border-left:1.5px solid var(--ink)}.timeline-bar span:first-child{border-left:0}.timeline-bar span:nth-child(odd){background:var(--teal-tint)}.timeline-bar span:nth-child(even){background:var(--white)}
+.timeline-ticks{position:relative;font-size:var(--t-small);color:var(--text-quiet);padding-top:.25rem}.timeline-ticks span{transform:translateX(-.3em)}.timeline-ticks .end{position:absolute;right:0;top:.25rem;transform:none}
+.plan,.ready,.files{width:100%;border-collapse:collapse}.ready,.files{margin-top:var(--s3)}.plan{margin-top:var(--s2)}.plan th,.plan td,.ready th,.ready td,.files th,.files td{padding:.75rem 1rem .75rem 0;text-align:left;vertical-align:top;border-top:1px solid var(--rule)}
+.plan thead th,.ready thead th,.files thead th{font-size:var(--t-small);color:var(--text-quiet);font-weight:400;border-top:0;padding-block:0 .375rem}.plan tbody th,.plan tfoot th,.ready tbody th,.files tbody th{font-weight:600}
+.plan .no{width:3rem;font-family:var(--serif);font-weight:600}.plan tbody th,.plan tfoot th{width:12rem}.plan .min{width:5.5rem;font-weight:600}.plan td:last-child{max-width:40em}.plan td a{white-space:nowrap}
+.plan tfoot td,.plan tfoot th{border-top:2px solid var(--ink)}.plan tbody tr:last-child td,.plan tbody tr:last-child th{border-bottom:0}
+.ready tbody th{width:12rem}.ready ul{list-style:none;padding:0;display:grid;gap:.375rem}.ready li{padding-left:1.125rem;position:relative}.ready li::before{content:"";position:absolute;left:0;top:.55em;width:.4375rem;height:.4375rem;background:var(--teal)}
+.ready tbody tr:last-child>*,.files tbody tr:last-child>*{border-bottom:1px solid var(--rule)}.files tbody th{width:11rem}.files td:last-child{width:8.5rem;font-size:var(--t-small)}
+.follow{display:grid;gap:0;padding:0;list-style:none;counter-reset:q}.follow li{counter-increment:q;display:grid;grid-template-columns:2.25rem 1fr;padding-block:.75rem;border-top:1px solid var(--rule);font-weight:600}.follow li:last-child{border-bottom:1px solid var(--rule)}.follow li::before{content:counter(q);font-family:var(--serif);color:var(--teal)}
+@media (min-width:48em){.fits{grid-template-columns:1fr 1fr}}
+@media (min-width:60em){.with-rail{grid-template-columns:minmax(0,8fr) minmax(0,4fr)}.rail{padding-top:calc(var(--s2) + 1.5em + 1.4rem)}.leaders-pair{grid-template-columns:minmax(0,5fr) minmax(0,7fr)}}
+@media (max-width:40em){.plan thead,.ready thead,.files thead{position:absolute;left:-999em}.plan tr,.ready tr,.files tr{display:grid;padding-block:.75rem;border-top:1px solid var(--rule);gap:.25rem .5rem}
+  .plan th,.plan td,.ready th,.ready td,.files th,.files td{border:0!important;padding:0;width:auto!important}.plan tr{grid-template-columns:1.75rem 1fr auto}.plan td:last-child{grid-column:2/-1}.plan tfoot tr{border-top:2px solid var(--ink)}.plan tfoot td:last-child{display:none}
+  .plan .min::after{content:" min";font-weight:400;color:var(--text-quiet)}.get .quiet{flex-basis:100%}.timeline-ticks{font-size:.75rem}}
 /* The masthead has room for a fifth link only on a wide screen. On a narrow one it is in the footer and on the course page. */
 @media (max-width:61.99em){.site-header .nav-wide{display:none}}
