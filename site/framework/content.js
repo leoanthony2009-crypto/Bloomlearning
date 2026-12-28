@@ -60,7 +60,7 @@ export const FRAMEWORK = {
     ['Policy source', ['DfE, ', { name: 'Generative AI in education', url: 'https://www.gov.uk/government/publications/generative-artificial-intelligence-in-education/generative-artificial-intelligence-ai-in-education' }, ', updated 12 August 2025.']],
     ['If you are worried about a child', ['Act immediately. Speak to the designated safeguarding lead or a deputy. In immediate danger, call 999. ', { name: 'Keeping children safe in education 2026', url: 'https://www.gov.uk/government/publications/keeping-children-safe-in-education--2' }, '.']],
     ['Personal data', ['DfE recommends not using personal data in generative AI tools.']],
-    ['Permitted tools', ['Use tools the school has approved. Check with its data protection or IT lead.']],
+    ['Permitted tools', ['Use tools the school has approved. Check with its data protection or IT lead. A tool your school has approved is approved for named uses only. If your use is not on the school’s list, treat it as not approved.']],
     ['Everyday terms', ['Year 5, pupil, headteacher, designated safeguarding lead, SENCO.']],
   ],
   downloads: [
