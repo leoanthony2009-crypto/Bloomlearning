@@ -14,7 +14,7 @@ const made = i => (i.status === 'published' ? i.made : 'Draft. AI helped to writ
 const write = (file, text) => { const to = path.join(root, file); fs.mkdirSync(path.dirname(to), { recursive: true }); fs.writeFileSync(to, text); };
 
 // Web pages. No script: the masthead and footer repeat those in site/js/components/shell.js as plain HTML.
-const nav = [['/#lab-01', 'Learning'], ['/#framework', 'Framework'], ['/#lab-01-resources', 'Resources'], ['/newsletter/', 'Newsletter']];
+const nav = [['/#lab-01', 'Learning'], ['/#framework', 'Framework'], ['/#lab-01-resources', 'Resources'], ['/#leaders', 'Leaders'], ['/newsletter/', 'Newsletter']];
 const SHARE = { file: '/share.png', alt: 'BLOOM Learning Labs. PAUSE, spelled in lettered blocks. Learn where AI can help in school, and where your judgement comes first.' };
 export const page = ({ title, description, url, draft, main, type = 'website', share = SHARE, at = 'Newsletter', script = '' }) => `<!DOCTYPE html>
 <html lang="en-GB">
@@ -35,6 +35,8 @@ ${draft ? '<meta name="robots" content="noindex">\n' : ''}<link rel="canonical" 
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="${esc(share.alt)}">
 <meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="${LIVE}${share.file}">
+<meta name="twitter:image:alt" content="${esc(share.alt)}">
 <meta name="theme-color" content="#163047">
 <link rel="icon" href="/favicon.ico?v=2" sizes="32x32">
 <link rel="icon" href="/icon.svg?v=2" type="image/svg+xml">
@@ -57,7 +59,7 @@ ${draft ? '<meta name="robots" content="noindex">\n' : ''}<link rel="canonical" 
 ${draft ? '<p class="nl-draft"><span class="wrap">Draft for review. Not published.</span></p>\n' : ''}${main}
 </main>
 <footer class="site-footer"><div class="wrap"><p class="footer-mission">Building education communities where adults flourish and children bloom.</p>
-<nav aria-label="Learn"><p class="foot-title">Learn</p><ul><li><a href="/">All learning</a></li><li><a href="/#lab-01">Exploring AI as a Pastoral Resource</a></li><li><a href="/#framework">The BLOOM Learning Framework</a></li><li><a href="/#lab-01-resources">Poster and handout</a></li><li><a href="/newsletter/">Newsletter</a></li></ul></nav>
+<nav aria-label="Learn"><p class="foot-title">Learn</p><ul><li><a href="/">All learning</a></li><li><a href="/#lab-01">Exploring AI as a Pastoral Resource</a></li><li><a href="/#framework">The BLOOM Learning Framework</a></li><li><a href="/#lab-01-resources">Poster and handout</a></li><li><a href="/#leaders">For school leaders</a></li><li><a href="/newsletter/">Newsletter</a></li></ul></nav>
 <nav aria-label="This site"><p class="foot-title">This site</p><ul><li><a href="/#privacy">Privacy and your data</a></li><li><a href="/#lab-01-feedback">Give feedback</a></li></ul></nav>
 <p class="footer-base">Never enter identifiable or sensitive pupil information, here or in any AI tool.<span>${COPYRIGHT}</span></p></div></footer>
 </div>
