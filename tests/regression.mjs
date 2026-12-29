@@ -166,6 +166,12 @@ const suites = {
     ok('The invitation does not gate the certificate', await t.page.locator('#learner-name').count() === 1 && await t.page.locator('.invite input, .invite form').count() === 0);
     await t.page.locator('.invite a').nth(1).click(); await t.page.waitForFunction(() => document.activeElement?.textContent === 'Ask about a facilitated workshop'); ok('The workshop link opens that part of the leaders page', await t.page.locator('h1').innerText() === 'For school leaders'); await t.ctx.close();
   },
+  async 'the shared footer of the three sites'() {
+    const t = await open({ hash: 'home' }); await t.page.waitForSelector('.foot-eco');
+    const items = await t.page.locator('.foot-eco li').evaluateAll(l => l.map(x => [x.querySelector('b').textContent, x.querySelector('a')?.getAttribute('href') || 'here', x.firstElementChild.getAttribute('aria-current') || '']).join('|'));
+    ok('The footer lists AISG, BLOOM Learning Labs and GovernorBrief in that order, and this site is marked and is not a link', items === 'AISG,https://aisafegovernance.co.uk/,|BLOOM Learning Labs,here,true|GovernorBrief,https://governorbrief.co.uk/,', items);
+    ok('The three block pictures load from this site', await t.page.locator('.foot-eco img').evaluateAll(i => i.length === 3 && i.every(x => x.complete && x.naturalWidth > 0 && new URL(x.src).origin === location.origin))); await t.ctx.close();
+  },
   async 'the fresh Year 4 case'() {
     const { transfer, ...noCase } = F.ready; const t = await open({ seed: { ...noCase, screen: 'boundary' }, hash: 'lab-01-boundary' });
     const answer = async n => { await t.page.locator('.quiz .choice').nth(n).click(); await t.btn('Check my answer').click(); };
