@@ -4,6 +4,8 @@ export const SITE = {
   mission: 'Building education communities where adults flourish and children bloom.',
   principle: 'AI supports. Humans lead.',
   copyright: '© 2027 The BLOOM Foundation',
+  // The fuller line for the foot of each page. Drawings and PDFs carry the short one above.
+  footerCopyright: '© 2027 The BLOOM Foundation. All rights reserved.',
   // Who is responsible for information sent through the site. The privacy page shows this only when both are set.
   operator: 'Wendell Gopaul',
   contact: 'hello@bloomlearninglabs.co.uk',
