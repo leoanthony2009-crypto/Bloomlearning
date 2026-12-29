@@ -73,7 +73,7 @@ const suites = {
     const t = await open(); await t.link('Read the framework').click(); await t.page.waitForURL(/#framework$/); await t.page.waitForSelector('.fw-top'); ok('Home leads to the framework', await t.h1() === 'The BLOOM Learning Framework' && await t.page.locator('.site-header [aria-current=page]').innerText() === 'Framework');
     ok('It says it is a draft, and that no one has endorsed it', await t.text('Draft version 0.2') && !(await t.text('Draft safeguarding wording')) && await t.text('none of these organisations has reviewed or endorsed it'));
     for (const [n, f, min] of [['Download the booklet', 'booklet.pdf', 50000], ['Download the poster', 'poster.pdf', 10000], ['Download the graphic', 'graphic.png', 10000]]) { const [d] = await Promise.all([t.page.waitForEvent('download'), t.link(n).click()]); await d.saveAs(`${outDir}/framework-${f}`); ok(`Framework ${f} downloads`, fs.statSync(`${outDir}/framework-${f}`).size > min && d.suggestedFilename().endsWith(f)); }
-    ok('The copyright line sits with the framework drawing', await t.page.locator('.fw-top .frame-credit').innerText() === '© 2027 The BLOOM Foundation');
+    ok('The copyright line sits with the framework drawing', await t.page.locator('.fw-top .frame-credit').innerText() === '© 2027 The BLOOM Foundation. All rights reserved.');
     ok('The framework sends nothing and has no errors', t.sent.length === 0 && !t.errors.length, t.errors); await t.ctx.close();
   },
   async 'fictional scenario'() {
