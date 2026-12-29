@@ -174,7 +174,7 @@ const suites = {
     ok('The band has the shared title, says "You are here" in words and shows the improvement cycle', await t.text('One ecosystem. Three complementary capabilities.') && await t.text('You are here') && (await t.page.locator('.be-cycle li').allInnerTexts()).join(' ') === 'Listen Understand Improve Flourish');
     ok('The band comes after the introduction and the learning list, and before everything else', await t.page.evaluate(() => { const m = [...document.querySelector('main').children]; return m.findIndex(x => x.matches('.eco-band')) === 2; }));
     ok('The footer lists the same three in the same order', await read('.foot-eco li') === want, await read('.foot-eco li'));
-    ok('The footer names this site and says it is part of The BLOOM Foundation, as plain text', await t.page.locator('.foot-part').innerText() === 'Part of The BLOOM Foundation' && await t.page.locator('.foot-part a, .be-parent a').count() === 0);
+    ok('The footer names this site and says it is part of The BLOOM Foundation, as plain text', await t.page.locator('.foot-part').innerText() === 'Part of The BLOOM Foundation\u00AE' && await t.page.locator('.foot-part a, .be-parent a').count() === 0);
     ok('The ecosystem loads nothing from another site', await t.page.evaluate(() => performance.getEntriesByType('resource').every(r => new URL(r.name).origin === location.origin)));
     await t.ctx.close(); const l = await open({ hash: 'lab-01-opening' }); await l.page.waitForSelector('h1'); ok('No ecosystem band appears inside a lesson', await l.page.locator('.be').count() === 0); await l.ctx.close();
   },

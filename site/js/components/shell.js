@@ -18,7 +18,7 @@ const footLinks = (title, items) => h('nav', { 'aria-label': title }, h('p.foot-
 // The three services, from the shared kit so that all three sites match. The current site is marked in words and is not a link.
 const footEco = () => h('div.foot-eco', null, fromMarkup(ECOSYSTEM_FOOTER));
 export const siteFooter = (lab, base = '') => h('footer.site-footer', null, h('div.wrap', null,
-  h('div.foot-brand', null, h('img', { src: `${base}logo.svg`, alt: 'BLOOM Learning Labs', width: 228, height: 44 }), h('p.foot-part', null, 'Part of The BLOOM Foundation'), h('p.footer-mission', null, SITE.mission)),
+  h('div.foot-brand', null, h('img', { src: `${base}logo.svg`, alt: 'BLOOM Learning Labs', width: 228, height: 44 }), h('p.foot-part', null, 'Part of The BLOOM Foundation\u00AE'), h('p.footer-mission', null, SITE.mission)),
   footLinks('This site', [[`${base}#privacy`, 'Privacy and your data'], [`${base}#${lab.slug}-feedback`, 'Give feedback'], ...(SITE.contact ? [[`mailto:${SITE.contact}`, 'Contact']] : [])]),
   footEco(),
   h('p.footer-base', null, 'Never enter identifiable or sensitive pupil information, here or in any AI tool.', h('span', null, `${lab.number}: ${lab.code}, ${lab.version}`), h('span', null, SITE.copyright))));
