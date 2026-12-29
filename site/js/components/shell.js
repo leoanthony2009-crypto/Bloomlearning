@@ -1,5 +1,6 @@
 // The shared frame: masthead, footer, course navigation.
-import { h, fill } from '../lib/dom.js';
+import { h, fill, fromMarkup } from '../lib/dom.js';
+import { ECOSYSTEM_FOOTER } from '../ecosystem.js';
 import { SITE } from '../config.js';
 import { lessonsOf, lessonStatus, completedCount, visitedCount, teachingLessons } from '../lib/completion.js';
 
@@ -14,16 +15,13 @@ export const siteHeader = (lab, at) => h('header.site-header', null, h('div.wrap
 
 const footLinks = (title, items) => h('nav', { 'aria-label': title }, h('p.foot-title', null, title), h('ul', null, items.map(([href, label]) => h('li', null, h('a', { href }, label)))));
 // `base` is the site root, needed when the footer appears on a page of its own such as /verify.
-// The three sites of the family, in the same order on each. The site you are on is marked and is not a link.
-const ECO = [['aisg', 'AISG', 'Responsible AI governance', 'https://aisafegovernance.co.uk/'], ['bloom-learning-labs', 'BLOOM Learning Labs', 'Professional learning', null], ['governorbrief', 'GovernorBrief', 'Evidence-led school improvement', 'https://governorbrief.co.uk/']];
-const footEco = base => h('nav.foot-eco', { 'aria-label': 'The BLOOM ecosystem' }, h('p.foot-title', null, 'Explore the BLOOM ecosystem'), h('ul', null, ECO.map(([file, name, what, href]) => {
-  const inner = [h('img', { src: `${base}eco/${file}.svg`, alt: '', width: 36, height: 36 }), h('span', null, h('b', null, name), h('span', null, what))];
-  return h('li', null, href ? h('a', { href }, inner) : h('p', { 'aria-current': 'true' }, inner)); })));
+// The three services, from the shared kit so that all three sites match. The current site is marked in words and is not a link.
+const footEco = () => h('div.foot-eco', null, fromMarkup(ECOSYSTEM_FOOTER));
 export const siteFooter = (lab, base = '') => h('footer.site-footer', null, h('div.wrap', null,
-  h('p.footer-mission', null, SITE.mission),
+  h('div.foot-brand', null, h('img', { src: `${base}logo.svg`, alt: 'BLOOM Learning Labs', width: 228, height: 44 }), h('p.foot-part', null, 'Part of The BLOOM Foundation'), h('p.footer-mission', null, SITE.mission)),
   footLinks('Learn', [[`${base}#home`, 'All learning'], [`${base}#${lab.slug}`, lab.title], [`${base}#framework`, 'The BLOOM Learning Framework'], [`${base}#${lab.slug}-resources`, 'Poster and handout'], [`${base}#leaders`, 'For school leaders'], [`${base}newsletter/`, 'Newsletter']]),
   footLinks('This site', [[`${base}#privacy`, 'Privacy and your data'], [`${base}#${lab.slug}-feedback`, 'Give feedback'], ...(SITE.contact ? [[`mailto:${SITE.contact}`, 'Contact']] : [])]),
-  footEco(base),
+  footEco(),
   h('p.footer-base', null, 'Never enter identifiable or sensitive pupil information, here or in any AI tool.', h('span', null, `${lab.number}: ${lab.code}, ${lab.version}`), h('span', null, SITE.copyright))));
 // Inside a lesson the footer is one line, so nothing competes with the work.
 export const lessonFooter = lab => h('footer.lesson-footer', null, h('p', null, 'Never enter identifiable or sensitive pupil information, here or in any AI tool.'), h('p', null, `${lab.number}: ${lab.code}, ${lab.version}`), h('p', null, SITE.copyright));

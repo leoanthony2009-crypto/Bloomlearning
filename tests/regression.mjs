@@ -166,11 +166,17 @@ const suites = {
     ok('The invitation does not gate the certificate', await t.page.locator('#learner-name').count() === 1 && await t.page.locator('.invite input, .invite form').count() === 0);
     await t.page.locator('.invite a').nth(1).click(); await t.page.waitForFunction(() => document.activeElement?.textContent === 'Ask about a facilitated workshop'); ok('The workshop link opens that part of the leaders page', await t.page.locator('h1').innerText() === 'For school leaders'); await t.ctx.close();
   },
-  async 'the shared footer of the three sites'() {
-    const t = await open({ hash: 'home' }); await t.page.waitForSelector('.foot-eco');
-    const items = await t.page.locator('.foot-eco li').evaluateAll(l => l.map(x => [x.querySelector('b').textContent, x.querySelector('a')?.getAttribute('href') || 'here', x.firstElementChild.getAttribute('aria-current') || '']).join('|'));
-    ok('The footer lists AISG, BLOOM Learning Labs and GovernorBrief in that order, and this site is marked and is not a link', items === 'AISG,https://aisafegovernance.co.uk/,|BLOOM Learning Labs,here,true|GovernorBrief,https://governorbrief.co.uk/,', items);
-    ok('The three block pictures load from this site', await t.page.locator('.foot-eco img').evaluateAll(i => i.length === 3 && i.every(x => x.complete && x.naturalWidth > 0 && new URL(x.src).origin === location.origin))); await t.ctx.close();
+  async 'the shared ecosystem band and footer'() {
+    const t = await open({ hash: 'home' }); await t.page.waitForSelector('.be');
+    const read = sel => t.page.locator(sel).evaluateAll(l => l.map(x => [x.querySelector('b').textContent, x.querySelector('a')?.getAttribute('href') || 'here', x.querySelector('[aria-current]')?.getAttribute('aria-current') || '']).join('|'));
+    const want = 'BLOOM Learning Labs,here,page|AISG,https://aisafegovernance.co.uk/,|GovernorBrief,https://governorbrief.co.uk/,';
+    ok('The home page band lists the three services in the order B, A, G, and this site is not a link', await read('.be-nodes li') === want, await read('.be-nodes li'));
+    ok('The band has the shared title, says "You are here" in words and shows the improvement cycle', await t.text('One ecosystem. Three complementary capabilities.') && await t.text('You are here') && (await t.page.locator('.be-cycle li').allInnerTexts()).join(' ') === 'Listen Understand Improve Flourish');
+    ok('The band comes after the introduction and the learning list, and before everything else', await t.page.evaluate(() => { const m = [...document.querySelector('main').children]; return m.findIndex(x => x.matches('.eco-band')) === 2; }));
+    ok('The footer lists the same three in the same order', await read('.foot-eco li') === want, await read('.foot-eco li'));
+    ok('The footer names this site and says it is part of The BLOOM Foundation, as plain text', await t.page.locator('.foot-part').innerText() === 'Part of The BLOOM Foundation' && await t.page.locator('.foot-part a, .be-parent a').count() === 0);
+    ok('The ecosystem loads nothing from another site', await t.page.evaluate(() => performance.getEntriesByType('resource').every(r => new URL(r.name).origin === location.origin)));
+    await t.ctx.close(); const l = await open({ hash: 'lab-01-opening' }); await l.page.waitForSelector('h1'); ok('No ecosystem band appears inside a lesson', await l.page.locator('.be').count() === 0); await l.ctx.close();
   },
   async 'the fresh Year 4 case'() {
     const { transfer, ...noCase } = F.ready; const t = await open({ seed: { ...noCase, screen: 'boundary' }, hash: 'lab-01-boundary' });

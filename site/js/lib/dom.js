@@ -15,6 +15,8 @@ export function h(spec, props, ...kids) {
   el.append(...flat(kids));
   return el;
 }
+// The one place an HTML string becomes elements: markup this site ships itself, such as the shared ecosystem kit. Never text a person typed.
+export const fromMarkup = markup => { const t = document.createElement('template'); t.innerHTML = markup; return t.content; };
 const flat = kids => kids.flat(Infinity).filter(k => k !== null && k !== undefined && k !== false);
 
 export const fill = (el, ...kids) => el.replaceChildren(...flat(kids));

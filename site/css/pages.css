@@ -248,5 +248,9 @@ main:has(>.promises)+.site-footer{margin-top:0}
 .leaders .band+.band{margin-top:0}main:has(>.leaders>.band:last-child)+.site-footer{margin-top:0}
 @media (min-width:40.01em) and (max-width:56em){.site-header .wrap{gap:0 var(--s2)}.site-header ul{gap:0 clamp(.75rem,2vw,1.25rem)}}
 .progress-note{margin-top:var(--s1);font-size:var(--t-small);max-width:34em}.course-top .progress-note{color:var(--on-ink)}
-.foot-eco ul{display:grid;gap:var(--s1);margin-top:var(--s1)}.foot-eco li>*{display:grid;grid-template-columns:2.25rem 1fr;gap:.75rem;align-items:center;min-height:var(--target)}.foot-eco img{display:block;width:2.25rem;height:auto}.foot-eco li span{display:flex;flex-direction:column}.foot-eco b{font-weight:600;color:var(--white)}.foot-eco li span span{color:var(--on-ink)}.foot-eco a:hover{text-decoration:none}.foot-eco a:hover b{text-decoration:underline}
+/* The shared BLOOM ecosystem kit, in this site's own type and colours. The kit's files are css/bloom-tokens.css and css/bloom-ecosystem.css. */
+.be,.be-mini{--bf-font-serif:var(--serif);--bf-font-sans:var(--sans);--bf-ink:var(--ink);--bf-slate:var(--slate);--bf-soft:var(--teal-tint);--bf-rule:var(--rule);--bf-link:var(--teal);--bf-focus:var(--ink);--bf-focus-on-dark:var(--ochre);--bf-aisg:var(--ink)}
+.eco-band{background:var(--white);padding-block:clamp(3rem,6vw,5rem);border-bottom:1px solid var(--rule)}
+.foot-brand{display:grid;gap:var(--s2);align-content:start}.foot-brand img{width:14.25rem;height:auto}.foot-part{color:var(--on-ink);font-weight:600}
+.foot-eco h2{font:600 var(--t-small)/1.5 var(--sans);color:var(--on-ink);margin-bottom:var(--s1)}.site-footer .foot-eco a,.site-footer .foot-eco p{display:grid;color:var(--white)}.site-footer .foot-eco a:hover{text-decoration:none}
 @media (min-width:60em){.site-footer .wrap{grid-template-columns:5fr 3fr 2fr 3fr}}
