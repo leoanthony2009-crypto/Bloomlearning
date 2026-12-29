@@ -1,4 +1,4 @@
-# BLOOM ecosystem kit 1.0.0
+# BLOOM ecosystem kit 1.0.1
 
 Shared by BLOOM Learning Labs, AISG and GovernorBrief. Built by `python3 course-src/tools/build-ecosystem.py` in the AISG repository. Do not edit the built files by hand.
 
