@@ -6,6 +6,8 @@ const here = path.dirname(fileURLToPath(import.meta.url)), root = path.resolve(h
 const issues = await Promise.all(fs.readdirSync(path.join(here, 'issues')).filter(f => f.endsWith('.mjs')).sort().reverse().map(async f => (await import(`./issues/${f}`)).default));
 const LIVE = 'https://www.bloomlearninglabs.co.uk', SERIES = 'AI in Schools', STRAP = ['AI supports. Humans lead.', 'Practical professional learning for England’s primary schools.'];
 const { operator, contact } = ((s) => ({ operator: s[1], contact: s[2] }))(fs.readFileSync(path.join(root, 'site/js/config.js'), 'utf8').match(/NEWSLETTER = \{ operator: '(.*?)', contact: '(.*?)' \}/));
+// The ecosystem strip is supplied as a file and used as it is.
+const ECO_FOOTER = fs.readFileSync(path.join(root, 'tools/ecosystem/kit/footer-mini-bloom.html'), 'utf8').trim();
 const COPYRIGHT = fs.readFileSync(path.join(root, 'site/js/config.js'), 'utf8').match(/copyright: '(.*)'/)[1];
 const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const inline = (parts, style = '') => [].concat(parts).map(p => (typeof p === 'string' ? esc(p) : `<a href="${p.href}"${style}>${esc(p.text)}</a>`)).join('');
@@ -48,6 +50,8 @@ ${draft ? '<meta name="robots" content="noindex">\n' : ''}<link rel="canonical" 
 <link rel="stylesheet" href="/css/base.css">
 <link rel="stylesheet" href="/css/components.css">
 <link rel="stylesheet" href="/css/pages.css">
+<link rel="stylesheet" href="/css/bloom-tokens.css">
+<link rel="stylesheet" href="/css/bloom-ecosystem.css">
 <link rel="stylesheet" href="/css/newsletter.css">
 </head>
 <body>
@@ -58,9 +62,9 @@ ${draft ? '<meta name="robots" content="noindex">\n' : ''}<link rel="canonical" 
 <main id="main" tabindex="-1">
 ${draft ? '<p class="nl-draft"><span class="wrap">Draft for review. Not published.</span></p>\n' : ''}${main}
 </main>
-<footer class="site-footer"><div class="wrap"><p class="footer-mission">Building education communities where adults flourish and children bloom.</p>
-<nav aria-label="Learn"><p class="foot-title">Learn</p><ul><li><a href="/">All learning</a></li><li><a href="/#lab-01">Exploring AI as a Pastoral Resource</a></li><li><a href="/#framework">The BLOOM Learning Framework</a></li><li><a href="/#lab-01-resources">Poster and handout</a></li><li><a href="/#leaders">For school leaders</a></li><li><a href="/newsletter/">Newsletter</a></li></ul></nav>
+<footer class="site-footer"><div class="wrap"><div class="foot-brand"><img src="/logo.svg" alt="BLOOM Learning Labs" width="228" height="44"><p class="foot-part">Part of The BLOOM Foundation</p><p class="footer-mission">Building education communities where adults flourish and children bloom.</p></div>
 <nav aria-label="This site"><p class="foot-title">This site</p><ul><li><a href="/#privacy">Privacy and your data</a></li><li><a href="/#lab-01-feedback">Give feedback</a></li></ul></nav>
+<div class="foot-eco">${ECO_FOOTER}</div>
 <p class="footer-base">Never enter identifiable or sensitive pupil information, here or in any AI tool.<span>${COPYRIGHT}</span></p></div></footer>
 </div>
 ${script ? `<script type="module" src="${script}"></script>
