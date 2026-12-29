@@ -261,3 +261,4 @@ main:has(>.promises)+.site-footer{margin-top:0}
 @media (max-width:26em){.site-header li:last-child{right:.75rem}}
 @media (max-width:21.5em){.site-header li:last-child{font-size:.75rem;right:.5rem}.site-header .logo img{width:13.75rem}}
 @media (min-width:40.01em) and (max-width:54em){.site-header ul{gap:0 .75rem;font-size:1rem}.site-header .logo img{width:13.75rem}}
+.hero-band .why{margin-top:var(--s3);padding-top:var(--s2);border-top:1px solid rgba(255,255,255,.25);max-width:38rem;color:var(--white);font-weight:600}

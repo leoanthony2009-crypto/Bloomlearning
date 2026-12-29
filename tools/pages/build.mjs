@@ -54,6 +54,6 @@ const missing = `<div class="wrap page narrow"><h1>That page is not here</h1><p>
 write('404.html', page({ title: 'Page not found', description: 'This address does not lead to a page.', url: '/', draft: false, at: '', main: missing }).replace(/<link rel="canonical".*\n/, '<meta name="robots" content="noindex">\n').replace(/<meta property="og:.*\n/g, '').replace(/<meta name="twitter:.*\n/, ''));
 
 const issues = fs.readdirSync(path.join(root, 'newsletter'), { withFileTypes: true }).filter(d => d.isDirectory()).map(d => `/newsletter/${d.name}/`).filter(u => !fs.readFileSync(path.join(root, u, 'index.html'), 'utf8').includes('content="noindex"'));
-write('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${['/', `/${lab.slug}/`, '/framework/', '/newsletter/', ...issues].map(u => `  <url><loc>${LIVE}${u}</loc></url>`).join('\n')}\n</urlset>\n`);
+write('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${['/', `/${lab.slug}/`, '/framework/', ...(fs.existsSync(path.join(root, 'leaders/index.html')) ? ['/leaders/'] : []), '/newsletter/', ...issues].map(u => `  <url><loc>${LIVE}${u}</loc></url>`).join('\n')}\n</urlset>\n`);
 write('robots.txt', `User-agent: *\nAllow: /\n\nSitemap: ${LIVE}/sitemap.xml\n`);
 console.log('Syllabus, framework page, 404 page, site map and robots.txt written.');
