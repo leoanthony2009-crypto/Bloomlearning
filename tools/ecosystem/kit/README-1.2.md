@@ -1,4 +1,4 @@
-# BLOOM ecosystem compact panel 1.2.0 (PREVIEW, from the critique of 29 December 2026)
+# BLOOM ecosystem compact panel 1.2.1 (PREVIEW, from the critique of 29 December 2026)
 
 A quiet panel for the foot of each home page, last before the footer. It replaces the navy and green framed section (1.1.1) only if Wendell approves the previews. Until then 1.1.1 stays live.
 
@@ -8,3 +8,4 @@ A quiet panel for the foot of each home page, last before the footer. It replace
 - Descriptions: "Short professional learning for school staff." / "Plain guidance on AI, safeguarding and governance." / "Briefings and an IDSR tool for governing boards." Each site's thread should check its own line is accurate and tell the AISG thread if not.
 - Class names: bec, bec-head, bec-list, bec-item, bec-mark, bec-t, bec-go.
 - White ground, one hairline above. Put it inside your page wrapper. The footer list (1.0.1) is unchanged.
+- 1.2.1 (21:40): heading is now "Explore the BLOOM ecosystem" and the lead is "Three separate services. They share no logins and no school records." The words "The BLOOM Foundation" are no longer in the panel, so it can sit beside a paid offer. Take the HTML files again.
