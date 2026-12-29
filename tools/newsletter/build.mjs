@@ -56,7 +56,7 @@ ${draft ? '<meta name="robots" content="noindex">\n' : ''}<link rel="canonical" 
 <link rel="stylesheet" href="/css/bloom-ecosystem.css">
 <link rel="stylesheet" href="/css/newsletter.css">
 </head>
-<body>
+<body id="top">
 <a class="skip" href="#main">Skip to content</a>
 <div id="app">
 <header class="site-header"><div class="wrap"><a class="logo" href="/"><img src="/logo.svg" alt="BLOOM Learning Labs home" width="456" height="88"></a>
@@ -64,10 +64,12 @@ ${draft ? '<meta name="robots" content="noindex">\n' : ''}<link rel="canonical" 
 <main id="main" tabindex="-1">
 ${draft ? '<p class="nl-draft"><span class="wrap">Draft for review. Not published.</span></p>\n' : ''}${main}
 </main>
-<footer class="site-footer"><div class="wrap"><div class="foot-brand"><img src="/logo.svg" alt="BLOOM Learning Labs" width="228" height="44"><p class="foot-part">Part of The BLOOM Foundation®</p><p class="footer-mission">Building education communities where adults flourish and children bloom.</p></div>
-<nav aria-label="This site"><p class="foot-title">This site</p><ul><li><a href="/#privacy">Privacy and your data</a></li><li><a href="/#lab-01-feedback">Give feedback</a></li>${SITE_CONTACT ? `<li><a href="mailto:${SITE_CONTACT}">Contact</a></li>` : ''}</ul></nav>
+<footer class="site-footer" id="site-footer"><div class="wrap"><div class="foot-brand"><img src="/logo.svg" alt="BLOOM Learning Labs" width="228" height="44"><p class="foot-strap">${STRAP[0]}</p><p class="foot-part">Part of The BLOOM Foundation®</p>${SITE_CONTACT ? `<p><a class="foot-mail" href="mailto:${SITE_CONTACT}">${SITE_CONTACT}</a></p>` : ''}</div>
 <div class="foot-eco">${ECO_FOOTER}</div>
-<p class="footer-base">Never enter identifiable or sensitive pupil information, here or in any AI tool.<span>${FOOTER_COPYRIGHT}</span></p></div></footer>
+<p class="foot-note">Never enter identifiable or sensitive pupil information, here or in any AI tool.</p>
+<p class="footer-mission">Building education communities where adults flourish and children bloom.</p>
+<nav class="foot-links" aria-label="Footer"><ul><li><a href="/#lab-01">Learning</a></li><li><a href="/leaders/">For school leaders</a></li><li><a href="/#privacy">Privacy and your data</a></li><li><a href="/#lab-01-feedback">Give feedback</a></li>${SITE_CONTACT ? `<li><a href="mailto:${SITE_CONTACT}">Contact</a></li>` : ''}</ul></nav>
+<p class="footer-base"><span>${FOOTER_COPYRIGHT}</span><a class="foot-top" href="#top">Back to top</a></p></div></footer>
 </div>
 ${script ? `<script type="module" src="${script}"></script>
 ` : ''}</body>
