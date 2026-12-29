@@ -3,7 +3,7 @@ export const SITE = {
   name: 'BLOOM Learning Labs',
   mission: 'Building education communities where adults flourish and children bloom.',
   principle: 'AI supports. Humans lead.',
-  copyright: '© 2027 The Bloom Foundation',
+  copyright: '© 2027 The BLOOM Foundation',
   // Who is responsible for information sent through the site. The privacy page shows this only when both are set.
   operator: 'Wendell Gopaul',
   contact: 'hello@bloomlearninglabs.co.uk',

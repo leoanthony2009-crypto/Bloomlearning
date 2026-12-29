@@ -63,7 +63,7 @@ const suites = {
     const { mayIdentify } = await import('../site/js/lib/privacy-check.js'); ok('The privacy nudge knows UK pupil numbers, postcodes and phones, and ignores school terms', ['A123456789012', 'B12 8QX', '0121 496 0000'].every(mayIdentify) && !['Tell the Designated Safeguarding Lead', 'A Year Five class', 'Ask about Family Help'].some(mayIdentify));
     await t.ctx.close(); },
   async 'real concerns'() {
-    const t = await open(); ok('Footer carries the copyright line', await t.text('© 2027 The Bloom Foundation')); ok('Home spells PAUSE in lettered blocks', await t.page.locator('.pause .letter-block text').allTextContents().then(a => a.join('')) === 'PAUSE'); ok('Home asks the safeguarding question before PAUSE', await t.text('Is a real child possibly at risk?'));
+    const t = await open(); ok('Footer carries the copyright line', await t.text('© 2027 The BLOOM Foundation')); ok('Home spells PAUSE in lettered blocks', await t.page.locator('.pause .letter-block text').allTextContents().then(a => a.join('')) === 'PAUSE'); ok('Home asks the safeguarding question before PAUSE', await t.text('Is a real child possibly at risk?'));
     for (const id of ['pausesteps', 'boundary']) { await t.page.goto(BASE + '#lab-01-' + id); ok(`Reporting duty and numbers shown, with no draft label: ${id}`, await t.text('must report it to the police') && await t.link('0808 800 5000').getAttribute('href') === 'tel:08088005000' && !(await t.text('Draft wording'))); }
     await t.page.goto(BASE + '#lab-01-pause'); ok('The question comes before the diagram', await t.page.evaluate(() => !!(document.querySelector('.pause-gate').compareDocumentPosition(document.querySelector('.pause')) & 4))); await t.ctx.close();
   },
@@ -73,7 +73,7 @@ const suites = {
     const t = await open(); await t.link('Read the framework').click(); await t.page.waitForURL(/#framework$/); await t.page.waitForSelector('.fw-top'); ok('Home leads to the framework', await t.h1() === 'The BLOOM Learning Framework' && await t.page.locator('.site-header [aria-current=page]').innerText() === 'Framework');
     ok('It says it is a draft, and that no one has endorsed it', await t.text('Draft version 0.2') && !(await t.text('Draft safeguarding wording')) && await t.text('none of these organisations has reviewed or endorsed it'));
     for (const [n, f, min] of [['Download the booklet', 'booklet.pdf', 50000], ['Download the poster', 'poster.pdf', 10000], ['Download the graphic', 'graphic.png', 10000]]) { const [d] = await Promise.all([t.page.waitForEvent('download'), t.link(n).click()]); await d.saveAs(`${outDir}/framework-${f}`); ok(`Framework ${f} downloads`, fs.statSync(`${outDir}/framework-${f}`).size > min && d.suggestedFilename().endsWith(f)); }
-    ok('The copyright line sits with the framework drawing', await t.page.locator('.fw-top .frame-credit').innerText() === '© 2027 The Bloom Foundation');
+    ok('The copyright line sits with the framework drawing', await t.page.locator('.fw-top .frame-credit').innerText() === '© 2027 The BLOOM Foundation');
     ok('The framework sends nothing and has no errors', t.sent.length === 0 && !t.errors.length, t.errors); await t.ctx.close();
   },
   async 'fictional scenario'() {
