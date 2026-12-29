@@ -23,7 +23,7 @@ const labs = await Promise.all(LABS.map(async ({ manifest, load }) => { const co
 
 function route() {
   const hash = location.hash.slice(1);
-  if (!hash || ['home', 'pause', 'pause-s', 'real-concern'].includes(hash)) return { view: home({ labs }), lab: labs[0], scrollTo: hash && hash !== 'home' && hash };
+  if (!hash || ['home', 'pause', 'pause-s', 'real-concern', 'ecosystem'].includes(hash)) return { view: home({ labs }), lab: labs[0], scrollTo: hash && hash !== 'home' && hash };
   if (hash === 'privacy') return { view: privacy({ labs, refreshPage }), lab: labs[0] };
   if (hash === 'framework') return { view: framework(), lab: labs[0] };
   if (hash === 'leaders' || hash.startsWith('leaders-')) return { view: leaders({ lab: labs[0].manifest }), lab: labs[0], scrollTo: hash !== 'leaders' && hash };

@@ -250,7 +250,14 @@ main:has(>.promises)+.site-footer{margin-top:0}
 .progress-note{margin-top:var(--s1);font-size:var(--t-small);max-width:34em}.course-top .progress-note{color:var(--on-ink)}
 /* The shared BLOOM ecosystem kit, in this site's own type and colours. The kit's files are css/bloom-tokens.css and css/bloom-ecosystem.css. */
 .be,.be-mini{--bf-font-serif:var(--serif);--bf-font-sans:var(--sans);--bf-ink:var(--ink);--bf-slate:var(--slate);--bf-soft:var(--teal-tint);--bf-rule:var(--rule);--bf-link:var(--teal);--bf-focus:var(--ink);--bf-focus-on-dark:var(--ochre);--bf-aisg:var(--ink)}
-.eco-band{background:var(--white);padding-block:clamp(3rem,6vw,5rem);border-bottom:1px solid var(--rule)}
+.bef-band>.bef{max-width:calc(var(--page) + 2*var(--gutter));margin-inline:auto;padding-inline:var(--gutter)}
 .foot-brand{display:grid;gap:var(--s2);align-content:start}.foot-brand img{width:14.25rem;height:auto}.foot-part{color:var(--on-ink);font-weight:600}
 .foot-eco h2{font:600 var(--t-small)/1.5 var(--sans);color:var(--on-ink);margin-bottom:var(--s1)}.site-footer .foot-eco a,.site-footer .foot-eco p{display:grid;color:var(--white)}.site-footer .foot-eco a:hover{text-decoration:none}
 @media (min-width:60em){.site-footer .wrap{grid-template-columns:6fr 2fr 3fr}}
+/* Six links in the top bar: on narrow screens the last reads "Ecosystem" so the row still fits. */
+@media (max-width:64em){.site-header .nav-long{display:none}.site-header .nav-eco{text-transform:capitalize}}
+/* On phones the sixth link sits beside the logo, so the row of five below keeps its size. */
+@media (max-width:40em){.site-header .wrap{position:relative}.site-header li:last-child{position:absolute;top:.5rem;right:var(--gutter)}}
+@media (max-width:26em){.site-header li:last-child{right:.75rem}}
+@media (max-width:21.5em){.site-header li:last-child{font-size:.75rem;right:.5rem}.site-header .logo img{width:13.75rem}}
+@media (min-width:40.01em) and (max-width:54em){.site-header ul{gap:0 .75rem;font-size:1rem}.site-header .logo img{width:13.75rem}}
