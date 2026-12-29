@@ -41,7 +41,7 @@ const PROMISES = [
 // Why choose this course, in one line. It promises nothing the course does not do.
 const WHY = 'A free, independent course for primary pastoral staff. It does not replace the DfE\u2019s materials or your safeguarding training.';
 // AISG has a 30-minute course too. This line says which is which, so nobody takes the wrong one.
-const otherCourse = () => h('p.other-course', null, 'For what to do when AI is part of a safeguarding concern, see ', h('a', { href: 'https://aisafegovernance.co.uk/learning', rel: 'noopener noreferrer' }, 'the learning at AISG'), '.');
+const otherCourse = () => h('p.other-course', null, 'For AI and safeguarding, see ', h('a', { href: 'https://aisafegovernance.co.uk/learning', rel: 'noopener noreferrer' }, 'the 30-minute learning at AISG'), '.');
 export function home({ labs }) {
   const [{ manifest: lab, course, store }] = labs; const go = startAction(lab, course, store);
   return { title: '', at: 'home', main: [
