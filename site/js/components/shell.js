@@ -13,15 +13,20 @@ export const siteHeader = (lab, at) => h('header.site-header', null, h('div.wrap
   h('nav', { 'aria-label': 'Site' }, h('ul', null,
     [['course', `#${lab.slug}`, 'Learning'], ['framework', '#framework', 'Framework'], ['resources', `#${lab.slug}-resources`, 'Resources'], ['leaders', '#leaders', 'Leaders'], ['newsletter', 'newsletter/', 'Newsletter'], ['ecosystem', '#ecosystem', h('span.nav-eco', null, h('span.nav-long', null, 'BLOOM '), 'ecosystem')]].map(([key, href, label, cls]) => h('li', { class: cls || null }, h('a', { href, 'aria-current': key === at ? 'page' : null }, label)))))));
 
-const footLinks = (title, items) => h('nav', { 'aria-label': title }, h('p.foot-title', null, title), h('ul', null, items.map(([href, label]) => h('li', null, h('a', { href }, label)))));
 // `base` is the site root, needed when the footer appears on a page of its own such as /verify.
 // The three services, from the shared kit so that all three sites match. The current site is marked in words and is not a link.
 const footEco = () => h('div.foot-eco', null, fromMarkup(ECOSYSTEM_FOOTER));
-export const siteFooter = (lab, base = '') => h('footer.site-footer', null, h('div.wrap', null,
-  h('div.foot-brand', null, h('img', { src: `${base}logo.svg`, alt: 'BLOOM Learning Labs', width: 228, height: 44 }), h('p.foot-part', null, 'Part of The BLOOM Foundation\u00AE'), h('p.footer-mission', null, SITE.mission)),
-  footLinks('This site', [[`${base}#privacy`, 'Privacy and your data'], [`${base}#${lab.slug}-feedback`, 'Give feedback'], ...(SITE.contact ? [[`mailto:${SITE.contact}`, 'Contact']] : [])]),
+// Addresses here are page names, so going to the top is a button. Focus moves too, for keyboard and screen reader users.
+const toTop = () => { scrollTo(0, 0); document.querySelector('.skip')?.focus(); };
+// One column, the same order on all three BLOOM sites: brand, the three services, the site's own note, the mission, one row of links, the small print.
+export const siteFooter = (lab, base = '') => h('footer.site-footer', { id: 'site-footer' }, h('div.wrap', null,
+  h('div.foot-brand', null, h('img', { src: `${base}logo.svg`, alt: 'BLOOM Learning Labs', width: 228, height: 44 }), h('p.foot-strap', null, SITE.principle), h('p.foot-part', null, 'Part of The BLOOM Foundation\u00AE'),
+    SITE.contact && h('p', null, h('a.foot-mail', { href: `mailto:${SITE.contact}` }, SITE.contact))),
   footEco(),
-  h('p.footer-base', null, 'Never enter identifiable or sensitive pupil information, here or in any AI tool.', h('span', null, `${lab.number}: ${lab.code}, ${lab.version}`), h('span', null, SITE.copyright))));
+  h('p.foot-note', null, 'Never enter identifiable or sensitive pupil information, here or in any AI tool.'),
+  h('p.footer-mission', null, SITE.mission),
+  h('nav.foot-links', { 'aria-label': 'Footer' }, h('ul', null, [[`${base}#${lab.slug}`, 'Learning'], [`${base}#leaders`, 'For school leaders'], [`${base}#privacy`, 'Privacy and your data'], [`${base}#${lab.slug}-feedback`, 'Give feedback'], ...(SITE.contact ? [[`mailto:${SITE.contact}`, 'Contact']] : [])].map(([href, label]) => h('li', null, h('a', { href }, label))))),
+  h('p.footer-base', null, h('span', null, SITE.copyright), h('span', null, `${lab.number}: ${lab.code}, ${lab.version}`), h('button.foot-top', { type: 'button', onclick: toTop }, 'Back to top'))));
 // Inside a lesson the footer is one line, so nothing competes with the work.
 export const lessonFooter = lab => h('footer.lesson-footer', null, h('p', null, 'Never enter identifiable or sensitive pupil information, here or in any AI tool.'), h('p', null, `${lab.number}: ${lab.code}, ${lab.version}`), h('p', null, SITE.copyright));
 
