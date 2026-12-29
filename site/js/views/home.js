@@ -19,7 +19,7 @@ export function startAction(lab, course, store) {
 const catalogueEntry = ({ manifest: lab, course, store }) => h('li', null, h('article.entry', null,
   h('div.entry-main', null, courseId(lab), h('h3', null, h('a', { href: `#${lab.slug}` }, lab.title)), h('p', null, lab.summary)),
   pathway(course, store.state),
-  entryActions(lab, startAction(lab, course, store))));
+  entryActions(lab, startAction(lab, course, store)), otherCourse()));
 const entryActions = (lab, go) => h('div.entry-actions', null, h('a.btn.btn-primary', { href: go.href }, go.card), h('a.quiet-link', { href: `#${lab.slug}` }, 'View the syllabus'), go.next && h('p.start-note', null, go.next));
 
 const glance = lab => h('aside.glance', { 'aria-labelledby': 'glance-title' }, h('h2', { id: 'glance-title' }, `${lab.number} at a glance`), h('p.glance-name', null, lab.title),
@@ -39,13 +39,15 @@ const PROMISES = [
 ];
 
 // Why choose this course, in one line. It promises nothing the course does not do.
-const WHY = 'A free, independent course for primary pastoral staff. Practise on fictional cases. It does not replace the DfE\u2019s materials or your safeguarding training.';
+const WHY = 'A free, independent course for primary pastoral staff. It does not replace the DfE\u2019s materials or your safeguarding training.';
+// AISG has a 30-minute course too. This line says which is which, so nobody takes the wrong one.
+const otherCourse = () => h('p.other-course', null, 'For what to do when AI is part of a safeguarding concern, see ', h('a', { href: 'https://aisafegovernance.co.uk/learning', rel: 'noopener noreferrer' }, 'the 30-minute learning at AISG'), '.');
 export function home({ labs }) {
   const [{ manifest: lab, course, store }] = labs; const go = startAction(lab, course, store);
   return { title: '', at: 'home', main: [
     h('section.hero-band', null, h('div.hero.wrap', null, h('div.hero-text', null, h('h1', null, 'Learn where AI can help in school, and where your judgement comes first.'),
       h('p.lead', null, `${lab.number} is for staff in primary schools in England. You practise on fictional cases, learn the five-step PAUSE check and plan one thing to do at work.`),
-      h('div.actions', null, h('a.btn.btn-primary.btn-large', { href: go.href }, go.label)), h('p.start-note', null, go.note), h('p.why', null, WHY)),
+      h('div.actions', null, h('a.btn.btn-primary.btn-large', { href: go.href }, go.label)), h('p.start-note', null, go.note), h('p.why', null, WHY), otherCourse()),
       lab.pause && h('p.pause-gate.hero-gate', null, h('strong', null, lab.pause.gate.question), ' ', lab.pause.gate.answer, ' ', lab.pause.gate.now, ' ', h('a', { href: '#real-concern' }, 'See what to do'), '.'), glance(lab))),
     h('section.learning-band', { 'aria-labelledby': 'courses-title' }, h('div.wrap.catalogue', null, h('div.section-head', null, h('h2', { id: 'courses-title' }, 'Learning'), h('p', null, 'We will add new labs here when they are ready.')), h('ul.entries', null, labs.map(catalogueEntry)))),
     h('section.wrap.nl-teaser', { 'aria-labelledby': 'newsletter-title' }, h('div', null, h('h2', { id: 'newsletter-title' }, 'AI in Schools, our newsletter'), h('p', null, 'Issue 01 is out now. We plan one issue a month: recent research, one decision for your school and one activity you can use. Free to read, with no account.')),
@@ -55,6 +57,6 @@ export function home({ labs }) {
     h('section.stage.fw-band', { 'aria-labelledby': 'framework-title' }, h('div.wrap', null, h('div.stage-head', null, h('h2', { id: 'framework-title' }, 'The BLOOM Learning Framework'),
       h('div', null, h('p', null, 'The framework asks four questions about any use of AI. It explains what our courses teach, how we build them and the rules they follow. It is a working draft that anyone can read.'), h('p', null, h('a.quiet-link', { href: '#framework' }, 'Read the framework')))), frameworkFrame(FRAMEWORK, SITE.copyright))),
     h('section.promises', null, h('div.wrap', null, h('h2', null, 'Privacy, cases and certificates'), h('ul', null, PROMISES.map(([t, d]) => h('li', null, h('h3', null, t), h('p', null, d)))))),
-    fromMarkup(ECOSYSTEM_BAND),
+    h('div.eco-foot', null, h('div.wrap', null, fromMarkup(ECOSYSTEM_BAND))),
   ] };
 }
