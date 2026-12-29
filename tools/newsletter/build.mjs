@@ -8,6 +8,7 @@ const LIVE = 'https://www.bloomlearninglabs.co.uk', SERIES = 'AI in Schools', ST
 const { operator, contact } = ((s) => ({ operator: s[1], contact: s[2] }))(fs.readFileSync(path.join(root, 'site/js/config.js'), 'utf8').match(/NEWSLETTER = \{ operator: '(.*?)', contact: '(.*?)' \}/));
 // The ecosystem strip is supplied as a file and used as it is.
 const ECO_FOOTER = fs.readFileSync(path.join(root, 'tools/ecosystem/kit/footer-mini-bloom.html'), 'utf8').trim();
+const SITE_CONTACT = (fs.readFileSync(path.join(root, 'site/js/config.js'), 'utf8').match(/SITE = \{[^}]*?contact: '(.*?)'/s) || [])[1] || '';
 const COPYRIGHT = fs.readFileSync(path.join(root, 'site/js/config.js'), 'utf8').match(/copyright: '(.*)'/)[1];
 const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const inline = (parts, style = '') => [].concat(parts).map(p => (typeof p === 'string' ? esc(p) : `<a href="${p.href}"${style}>${esc(p.text)}</a>`)).join('');
@@ -63,7 +64,7 @@ ${draft ? '<meta name="robots" content="noindex">\n' : ''}<link rel="canonical" 
 ${draft ? '<p class="nl-draft"><span class="wrap">Draft for review. Not published.</span></p>\n' : ''}${main}
 </main>
 <footer class="site-footer"><div class="wrap"><div class="foot-brand"><img src="/logo.svg" alt="BLOOM Learning Labs" width="228" height="44"><p class="foot-part">Part of The BLOOM Foundation</p><p class="footer-mission">Building education communities where adults flourish and children bloom.</p></div>
-<nav aria-label="This site"><p class="foot-title">This site</p><ul><li><a href="/#privacy">Privacy and your data</a></li><li><a href="/#lab-01-feedback">Give feedback</a></li></ul></nav>
+<nav aria-label="This site"><p class="foot-title">This site</p><ul><li><a href="/#privacy">Privacy and your data</a></li><li><a href="/#lab-01-feedback">Give feedback</a></li>${SITE_CONTACT ? `<li><a href="mailto:${SITE_CONTACT}">Contact</a></li>` : ''}</ul></nav>
 <div class="foot-eco">${ECO_FOOTER}</div>
 <p class="footer-base">Never enter identifiable or sensitive pupil information, here or in any AI tool.<span>${COPYRIGHT}</span></p></div></footer>
 </div>
