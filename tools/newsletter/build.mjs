@@ -59,7 +59,7 @@ ${draft ? '<meta name="robots" content="noindex">\n' : ''}<link rel="canonical" 
 <a class="skip" href="#main">Skip to content</a>
 <div id="app">
 <header class="site-header"><div class="wrap"><a class="logo" href="/"><img src="/logo.svg" alt="BLOOM Learning Labs home" width="456" height="88"></a>
-<nav aria-label="Site"><ul>${nav.map(([href, label]) => `<li><a href="${href}"${label === at ? ` aria-current="${/^\/newsletter\/./.test(url) ? 'true' : 'page'}"` : ''}>${label}</a></li>`).join('')}</ul></nav></div></header>
+<nav aria-label="Site"><ul>${nav.map(([href, label]) => `<li><a href="${href}"${label === at ? ` aria-current="${/^\/newsletter\/./.test(url) ? 'true' : 'page'}"` : ''}>${label}</a></li>`).join('')}<li><a href="/#ecosystem"><span class="nav-eco"><span class="nav-long">BLOOM </span>ecosystem</span></a></li></ul></nav></div></header>
 <main id="main" tabindex="-1">
 ${draft ? '<p class="nl-draft"><span class="wrap">Draft for review. Not published.</span></p>\n' : ''}${main}
 </main>
