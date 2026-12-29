@@ -19,7 +19,6 @@ const footLinks = (title, items) => h('nav', { 'aria-label': title }, h('p.foot-
 const footEco = () => h('div.foot-eco', null, fromMarkup(ECOSYSTEM_FOOTER));
 export const siteFooter = (lab, base = '') => h('footer.site-footer', null, h('div.wrap', null,
   h('div.foot-brand', null, h('img', { src: `${base}logo.svg`, alt: 'BLOOM Learning Labs', width: 228, height: 44 }), h('p.foot-part', null, 'Part of The BLOOM Foundation'), h('p.footer-mission', null, SITE.mission)),
-  footLinks('Learn', [[`${base}#home`, 'All learning'], [`${base}#${lab.slug}`, lab.title], [`${base}#framework`, 'The BLOOM Learning Framework'], [`${base}#${lab.slug}-resources`, 'Poster and handout'], [`${base}#leaders`, 'For school leaders'], [`${base}newsletter/`, 'Newsletter']]),
   footLinks('This site', [[`${base}#privacy`, 'Privacy and your data'], [`${base}#${lab.slug}-feedback`, 'Give feedback'], ...(SITE.contact ? [[`mailto:${SITE.contact}`, 'Contact']] : [])]),
   footEco(),
   h('p.footer-base', null, 'Never enter identifiable or sensitive pupil information, here or in any AI tool.', h('span', null, `${lab.number}: ${lab.code}, ${lab.version}`), h('span', null, SITE.copyright))));

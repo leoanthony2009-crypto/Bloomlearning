@@ -253,4 +253,4 @@ main:has(>.promises)+.site-footer{margin-top:0}
 .eco-band{background:var(--white);padding-block:clamp(3rem,6vw,5rem);border-bottom:1px solid var(--rule)}
 .foot-brand{display:grid;gap:var(--s2);align-content:start}.foot-brand img{width:14.25rem;height:auto}.foot-part{color:var(--on-ink);font-weight:600}
 .foot-eco h2{font:600 var(--t-small)/1.5 var(--sans);color:var(--on-ink);margin-bottom:var(--s1)}.site-footer .foot-eco a,.site-footer .foot-eco p{display:grid;color:var(--white)}.site-footer .foot-eco a:hover{text-decoration:none}
-@media (min-width:60em){.site-footer .wrap{grid-template-columns:5fr 3fr 2fr 3fr}}
+@media (min-width:60em){.site-footer .wrap{grid-template-columns:6fr 2fr 3fr}}
