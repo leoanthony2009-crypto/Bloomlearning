@@ -15,17 +15,16 @@ export const siteHeader = (lab, at) => h('header.site-header', null, h('div.wrap
 
 // `base` is the site root, needed when the footer appears on a page of its own such as /verify.
 // The three services, from the shared kit so that all three sites match. The current site is marked in words and is not a link.
-const footEco = () => h('div.foot-eco', null, fromMarkup(ECOSYSTEM_FOOTER));
+const footEco = () => { const list = fromMarkup(ECOSYSTEM_FOOTER); list.querySelector('h2')?.setAttribute('tabindex', '-1'); return h('div.foot-eco', { id: 'ecosystem' }, list); };
 // Addresses here are page names, so going to the top is a button. Focus moves too, for keyboard and screen reader users.
 const toTop = () => { scrollTo(0, 0); document.querySelector('.skip')?.focus(); };
-// One column, the same order on all three BLOOM sites: brand, the three services, the site's own note, the mission, one row of links, the small print.
+// One short column, the same order on all three BLOOM sites: logo and contact, the mission as the largest line, the three services, links, the site's own note, the small print.
 export const siteFooter = (lab, base = '') => h('footer.site-footer', { id: 'site-footer' }, h('div.wrap', null,
-  h('div.foot-brand', null, h('img', { src: `${base}logo.svg`, alt: 'BLOOM Learning Labs', width: 228, height: 44 }), h('p.foot-strap', null, SITE.principle), h('p.foot-part', null, 'Part of The BLOOM Foundation\u00AE'),
-    SITE.contact && h('p', null, h('a.foot-mail', { href: `mailto:${SITE.contact}` }, SITE.contact))),
+  h('div.foot-head', null, h('img', { src: `${base}logo.svg`, alt: 'BLOOM Learning Labs', width: 228, height: 44 }), SITE.contact && h('a.foot-mail', { href: `mailto:${SITE.contact}` }, SITE.contact)),
+  h('div.foot-mission', null, h('p.footer-mission', null, SITE.mission), h('p.foot-part', null, 'Part of The BLOOM Foundation\u00AE')),
   footEco(),
+  h('nav.foot-links', { 'aria-label': 'Footer' }, h('ul', null, [[`${base}#${lab.slug}`, 'Learning'], [`${base}#leaders`, 'For school leaders'], [`${base}#privacy`, 'Privacy and your data'], [`${base}#${lab.slug}-feedback`, 'Give feedback']].map(([href, label]) => h('li', null, h('a', { href }, label))))),
   h('p.foot-note', null, 'Never enter identifiable or sensitive pupil information, here or in any AI tool.'),
-  h('p.footer-mission', null, SITE.mission),
-  h('nav.foot-links', { 'aria-label': 'Footer' }, h('ul', null, [[`${base}#${lab.slug}`, 'Learning'], [`${base}#leaders`, 'For school leaders'], [`${base}#privacy`, 'Privacy and your data'], [`${base}#${lab.slug}-feedback`, 'Give feedback'], ...(SITE.contact ? [[`mailto:${SITE.contact}`, 'Contact']] : [])].map(([href, label]) => h('li', null, h('a', { href }, label))))),
   h('p.footer-base', null, h('span', null, SITE.copyright), h('span', null, `${lab.number}: ${lab.code}, ${lab.version}`), h('button.foot-top', { type: 'button', onclick: toTop }, 'Back to top'))));
 // Inside a lesson the footer is one line, so nothing competes with the work.
 export const lessonFooter = lab => h('footer.lesson-footer', null, h('p', null, 'Never enter identifiable or sensitive pupil information, here or in any AI tool.'), h('p', null, `${lab.number}: ${lab.code}, ${lab.version}`), h('p', null, SITE.copyright));

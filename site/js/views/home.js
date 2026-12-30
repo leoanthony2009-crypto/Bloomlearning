@@ -1,5 +1,4 @@
-import { h, fromMarkup } from '../lib/dom.js';
-import { ECOSYSTEM_BAND } from '../ecosystem.js';
+import { h } from '../lib/dom.js';
 import { LATEST_ISSUE, SITE } from '../config.js';
 import { courseId, courseLength, pathway } from '../components/shell.js';
 import { pauseDiagram, pauseCaption, pauseGate } from '../components/pause.js';
@@ -57,6 +56,5 @@ export function home({ labs }) {
       h('div.nl-teaser-issue', null, h('p.quiet', null, `Issue ${LATEST_ISSUE.number}, ${LATEST_ISSUE.date}, ${LATEST_ISSUE.minutes} minute read`), h('h3', null, h('a', { href: `newsletter/${LATEST_ISSUE.slug}/` }, LATEST_ISSUE.title)), h('p', null, h('a.quiet-link', { href: 'newsletter/' }, 'All about the newsletter')))),
     h('section.stage.fw-band', { 'aria-labelledby': 'framework-title' }, h('div.wrap', null, h('div.stage-head', null, h('h2', { id: 'framework-title' }, 'The BLOOM Learning Framework'),
       h('div', null, h('p', null, 'The framework asks four questions about any use of AI. It explains what our courses teach, how we build them and the rules they follow. It is a working draft that anyone can read.'), h('p', null, h('a.quiet-link', { href: '#framework' }, 'Read the framework')))), frameworkFrame(FRAMEWORK, SITE.copyright))),
-    h('div.eco-foot', null, h('div.wrap', null, fromMarkup(ECOSYSTEM_BAND))),
   ] };
 }
