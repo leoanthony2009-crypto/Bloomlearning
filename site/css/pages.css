@@ -306,7 +306,7 @@ main:has(>.eco-foot)+.site-footer .foot-eco{display:none}
 .foot-mission{margin-top:1.5rem;padding-left:1.25rem;border-left:3px solid #2DB5A8}
 .site-footer .footer-mission{max-width:22em;font:600 var(--t-h2)/1.25 var(--serif);color:var(--white);text-wrap:balance}.foot-mission .foot-part{margin-top:.5rem;font-weight:400;color:var(--on-ink)}
 .site-footer .foot-eco,main:has(>.hero-band)+.site-footer .foot-eco{display:block;margin-top:1.75rem;padding-top:1rem;border-top:1px solid var(--rule-ink)}
-.site-footer .foot-eco h2{position:absolute;width:1px;height:1px;margin:-1px;padding:0;border:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.site-footer .foot-eco h2{margin:0 0 .75rem;padding:0;border:0;font:600 var(--t-small)/1.4 var(--sans);letter-spacing:0;text-transform:none;color:var(--on-ink)}.site-footer .foot-eco h2:focus-visible{outline-offset:4px}
 .foot-eco .be-mini ul{gap:0 2rem;grid-template-columns:repeat(auto-fit,minmax(min(100%,18rem),1fr))}
 .site-footer .foot-eco li>*{grid-template-columns:2.25rem 1fr;align-items:center;padding-block:.375rem;min-height:2.75rem}.foot-eco .be-mini .be-mark{width:2.25rem}
 .site-footer .foot-links{margin:1rem 0 0;padding-top:.5rem}
