@@ -279,3 +279,22 @@ main:has(>.promises)+.site-footer{margin-top:0}
 .site-footer .foot-links a,.site-footer a.foot-top,.foot-top{text-decoration:underline;text-underline-offset:3px}.site-footer .foot-links a:hover,.foot-top:hover{text-decoration-thickness:2px}
 .footer-base{align-items:center;padding-top:0;border-top:0}.site-footer .foot-links{margin-bottom:calc(var(--s4) * -1)}.footer-base span:first-child{margin-right:auto}
 .foot-top{min-height:var(--target);padding:0;border:0;background:none;color:var(--white);font:inherit;cursor:pointer}
+
+/* Home page, shorter: six sections on three grounds. The course card carries how the lessons work; privacy and the newsletter share one section. */
+.entry .why{margin-top:var(--s2);color:var(--ink);font-weight:600}
+.entry-method{grid-column:1/-1;padding-top:var(--s3);border-top:1px solid var(--rule)}.entry-method h4{font:600 var(--t-lead)/1.3 var(--serif)}
+.entry-method ol{list-style:none;display:grid;gap:var(--s2) var(--s4);margin-top:var(--s2)}.entry-method li{padding-top:var(--s1);border-top:var(--line) solid var(--ink)}.entry-method b{display:block;font-weight:600}
+@media (min-width:40em){.entry-method ol{grid-template-columns:1fr 1fr}}@media (min-width:64em){.entry-method ol{grid-template-columns:repeat(4,1fr)}}
+.entry h3{font-size:var(--t-h2);line-height:1.2;letter-spacing:0}
+@media (min-width:48em){.pathway li{flex:1 1 0}}
+.promises{margin-top:0;background:none}.promises .wrap{padding-block:clamp(3rem,6vw,5rem) 0}
+.promises+.nl-teaser{margin-top:var(--s6);padding-block:var(--s5) clamp(3rem,6vw,5rem);border-top:1px solid var(--rule)}
+.eco-foot{background:none;border-top:1px solid var(--rule)}
+main:has(>.eco-foot)+.site-footer .foot-eco{display:none}
+/* Fewer text sizes: 16, 18, 22, 28, then the section and page headings. */
+.btn-large{font-size:var(--t-body)}.foot-eco h2{font-size:1rem}.fw-head h2{font-size:var(--t-h2);line-height:1.2;letter-spacing:0}
+@media (max-width:26em){.hero .lead{font-size:var(--t-body)}}
+.site-footer .wrap,.site-footer .wrap:is(*){gap:var(--s4);padding-block:var(--s5) var(--s3)}
+.hero-band~.stage .pause-name{font-size:var(--t-lead)}.hero-band~.fw-band h2{font-size:var(--t-section)}
+.hero-band~.stage .wrap{padding-block:clamp(2.5rem,5vw,4rem)}.hero-band~.fw-band{margin-top:0}.learning-band .catalogue{padding-block:clamp(2.5rem,5vw,4rem)}
+.promises .wrap{padding-block:clamp(2.5rem,5vw,4rem) 0}.promises+.nl-teaser{margin-top:var(--s5);padding-block:var(--s4) clamp(2.5rem,5vw,4rem)}

@@ -17,8 +17,9 @@ export function startAction(lab, course, store) {
 
 // One catalogue entry per lab. Everything in it comes from the lab's manifest.
 const catalogueEntry = ({ manifest: lab, course, store }) => h('li', null, h('article.entry', null,
-  h('div.entry-main', null, courseId(lab), h('h3', null, h('a', { href: `#${lab.slug}` }, lab.title)), h('p', null, lab.summary)),
+  h('div.entry-main', null, courseId(lab), h('h3', null, h('a', { href: `#${lab.slug}` }, lab.title)), h('p', null, lab.summary), h('p.why', null, WHY)),
   pathway(course, store.state),
+  h('div.entry-method', null, h('h4', null, 'How the lessons work'), h('ol', null, METHOD.map(([t, d]) => h('li', null, h('b', null, t), ' ', d)))),
   entryActions(lab, startAction(lab, course, store)), otherCourse()));
 const entryActions = (lab, go) => h('div.entry-actions', null, h('a.btn.btn-primary', { href: go.href }, go.card), h('a.quiet-link', { href: `#${lab.slug}` }, 'View the syllabus'), go.next && h('p.start-note', null, go.next));
 
@@ -48,15 +49,14 @@ export function home({ labs }) {
     h('section.hero-band', null, h('div.hero.wrap', null, h('div.hero-text', null, h('h1', null, 'Learn where AI can help in school, and where your judgement comes first.'),
       h('p.lead', null, `${lab.number} is for staff in primary schools in England. You practise on fictional cases, learn the five-step PAUSE check and plan one thing to do at work.`),
       h('div.actions', null, h('a.btn.btn-primary.btn-large', { href: go.href }, go.label), h('a.hero-second', { href: '#leaders' }, 'Deliver this with your staff')), h('p.start-note', null, go.note)),
-      lab.pause && h('p.pause-gate.hero-gate', null, h('strong', null, lab.pause.gate.question), ' ', lab.pause.gate.answer, ' ', lab.pause.gate.now, ' ', h('a', { href: '#real-concern' }, 'See what to do'), '.'), glance(lab), h('div.hero-more', null, h('p.why', null, WHY), otherCourse()))),
+      lab.pause && h('p.pause-gate.hero-gate', null, h('strong', null, lab.pause.gate.question), ' ', lab.pause.gate.answer, ' ', lab.pause.gate.now, ' ', h('a', { href: '#real-concern' }, 'See what to do'), '.'), glance(lab))),
     h('section.learning-band', { 'aria-labelledby': 'courses-title' }, h('div.wrap.catalogue', null, h('div.section-head', null, h('h2', { id: 'courses-title' }, 'Learning'), h('p', null, 'We will add new labs here when they are ready.')), h('ul.entries', null, labs.map(catalogueEntry)))),
+    lab.pause && h('section.stage', { id: 'pause', 'aria-labelledby': 'pause-title' }, h('div.wrap', null, h('div.stage-head', null, h('h2', { id: 'pause-title', tabindex: '-1' }, lab.home.title), h('p', null, lab.home.text)), pauseGate(lab.pause, { jump: true }), pauseDiagram(lab.pause), pauseCaption(), concernBrief(lab.concern))),
+    h('section.promises', null, h('div.wrap', null, h('h2', null, 'Privacy, cases and certificates'), h('ul', null, PROMISES.map(([t, d]) => h('li', null, h('h3', null, t), h('p', null, d)))))),
     h('section.wrap.nl-teaser', { 'aria-labelledby': 'newsletter-title' }, h('div', null, h('h2', { id: 'newsletter-title' }, 'AI in Schools, our newsletter'), h('p', null, 'Issue 01 is out now. We plan one issue a month: recent research, one decision for your school and one activity you can use. Free to read, with no account.')),
       h('div.nl-teaser-issue', null, h('p.quiet', null, `Issue ${LATEST_ISSUE.number}, ${LATEST_ISSUE.date}, ${LATEST_ISSUE.minutes} minute read`), h('h3', null, h('a', { href: `newsletter/${LATEST_ISSUE.slug}/` }, LATEST_ISSUE.title)), h('p', null, h('a.quiet-link', { href: 'newsletter/' }, 'All about the newsletter')))),
-    lab.pause && h('section.stage', { id: 'pause', 'aria-labelledby': 'pause-title' }, h('div.wrap', null, h('div.stage-head', null, h('h2', { id: 'pause-title', tabindex: '-1' }, lab.home.title), h('p', null, lab.home.text)), pauseGate(lab.pause, { jump: true }), pauseDiagram(lab.pause), pauseCaption(), concernBrief(lab.concern))),
-    h('section.wrap.method', null, h('h2', null, 'How the lessons work'), h('ol', null, METHOD.map(([t, d]) => h('li', null, h('h3', null, t), h('p', null, d))))),
     h('section.stage.fw-band', { 'aria-labelledby': 'framework-title' }, h('div.wrap', null, h('div.stage-head', null, h('h2', { id: 'framework-title' }, 'The BLOOM Learning Framework'),
       h('div', null, h('p', null, 'The framework asks four questions about any use of AI. It explains what our courses teach, how we build them and the rules they follow. It is a working draft that anyone can read.'), h('p', null, h('a.quiet-link', { href: '#framework' }, 'Read the framework')))), frameworkFrame(FRAMEWORK, SITE.copyright))),
-    h('section.promises', null, h('div.wrap', null, h('h2', null, 'Privacy, cases and certificates'), h('ul', null, PROMISES.map(([t, d]) => h('li', null, h('h3', null, t), h('p', null, d)))))),
     h('div.eco-foot', null, h('div.wrap', null, fromMarkup(ECOSYSTEM_BAND))),
   ] };
 }
